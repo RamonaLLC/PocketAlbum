@@ -10,7 +10,7 @@ test('verified deletion requests erase related account data durably and preserve
   const {queueDeletion,deletionProcessor,pendingDeletion}=await import('../server/accountDeletion.ts');
   db.exec('BEGIN');initDatabase({demo:false});initAccountTables();db.exec('COMMIT');
   t.after(()=>db.close());
-  const a=accountForIdentity('delete-target'),b=accountForIdentity('keep-target');
+  const a=accountForIdentity('delete-target','Delete_Target'),b=accountForIdentity('keep-target','Keep_Target');
   const {acceptCommunityRules}=await import('../server/communityRules.ts');
   const {COMMUNITY_RULES_VERSION}=await import('../shared/communityRules.ts');
   acceptCommunityRules(db,a,COMMUNITY_RULES_VERSION);acceptCommunityRules(db,b,COMMUNITY_RULES_VERSION);

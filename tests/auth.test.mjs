@@ -18,12 +18,13 @@ test('Firebase account sessions, actor authorization, and real-account isolation
   assert.equal(db.prepare('SELECT COUNT(*) n FROM users').get().n, 0);
   const origin = 'https://pocketalbum.example';
   const claims = (uid, provider = 'password', verified = true, age = 0) => ({
-    uid, email_verified: verified, firebase: { sign_in_provider: provider }, auth_time: Math.floor(Date.now() / 1000) - age,
+    uid, name: 'Alice Collector', email_verified: verified, firebase: { sign_in_provider: provider }, auth_time: Math.floor(Date.now() / 1000) - age,
   });
   const valid = new Map([
     ['alice-token', claims('alice')],
     ['bob-token', claims('bob', 'google.com')],
-    ['owner-token',claims('test-owner','google.com')],
+    ['owner-token',{...claims('test-owner','google.com'),name:'Owner Example'}],
+    ['no-name-token',{...claims('no-name','google.com'),name:undefined}],
     ['unverified', claims('unverified', 'password', false)],
     ['stale', claims('stale', 'password', true, 600)],
     ['anonymous', claims('anonymous', 'anonymous')],
@@ -94,8 +95,23 @@ test('Firebase account sessions, actor authorization, and real-account isolation
   for (const token of ['forged', 'unverified', 'stale', 'anonymous']) {
     assert.equal((await request('/auth/session', { method: 'POST', cookie:await adultGate(), body: { idToken: token } })).status, 401);
   }
+  const missingName=await request('/auth/session',{method:'POST',cookie:await adultGate(),body:{idToken:'no-name-token'}});
+  assert.equal(missingName.status,422);
+  assert.equal((await missingName.json()).code,'NAME_REQUIRED');
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM users').get().n,0);
   const alice = await login('alice-token');
   const bob = await login('bob-token');
+  assert.equal(db.prepare('SELECT username FROM users WHERE id=?').get(alice.id).username,'Alice_Collector');
+  assert.equal(db.prepare('SELECT username FROM users WHERE id=?').get(bob.id).username,'Alice_Collector1');
+  const third=await request('/auth/session',{method:'POST',cookie:await adultGate(),body:{idToken:'no-name-token',firstName:'ALICE',lastName:'COLLECTOR'}});
+  assert.equal(third.status,200);
+  const thirdId=(await third.json()).userId;
+  assert.equal(db.prepare('SELECT username FROM users WHERE id=?').get(thirdId).username,'ALICE_COLLECTOR2');
+  // Remove only the disposable third test fixture before existing count assertions.
+  db.prepare('DELETE FROM auth_sessions WHERE firebase_uid=?').run('no-name');
+  db.prepare('DELETE FROM age_eligibility_checks WHERE user_id=?').run(thirdId);
+  db.prepare('DELETE FROM auth_identities WHERE user_id=?').run(thirdId);
+  db.prepare('DELETE FROM users WHERE id=?').run(thirdId);
   assert.notEqual(alice.id, bob.id);
   assert.equal((await login('alice-token')).id, alice.id);
   assert.equal((await request('/auth/me', { cookie: alice.cookie })).status, 200);
@@ -123,6 +139,11 @@ test('Firebase account sessions, actor authorization, and real-account isolation
   assert.equal((await request('/auth/community-rules', {method:'POST', cookie:alice.cookie, body:{accepted:true,version:COMMUNITY_RULES_VERSION}})).status,200);
   assert.equal(db.prepare('SELECT COUNT(*) n FROM community_rules_acceptances').get().n,2);
   const profile = await (await request('/users/' + alice.id, { cookie: alice.cookie })).json();
+  assert.equal(profile.username,'Alice_Collector');
+  assert.equal((await request('/users/'+alice.id,{method:'PUT',cookie:alice.cookie,body:{username:' alice_collector1 '}})).status,409);
+  assert.equal((await request('/users/'+alice.id,{method:'PUT',cookie:alice.cookie,body:{username:'ALICE_COLLECTOR'}})).status,200);
+  assert.equal((await login('alice-token')).id,alice.id);
+  assert.equal(db.prepare('SELECT username FROM users WHERE id=?').get(alice.id).username,'ALICE_COLLECTOR');
   assert.equal(profile.is_collection_private, 1);
   assert.equal(profile.is_admin, 0);
   assert.equal(profile.email, undefined);
@@ -222,6 +243,7 @@ test('Firebase account sessions, actor authorization, and real-account isolation
   assert.ok(!(await get('/chat/messages',bob)).some(row=>row.id==='safety-msg-a'));
   assert.equal((await adminReq('/admin/hub/messages/safety-msg-a',{action:'restore',reason:'Test restore'})).status,200);
   assert.ok((await get('/chat/messages',bob)).some(row=>row.id==='safety-msg-a'));
+  assert.equal((await adminReq('/admin/hub/accounts/'+alice.id,{action:'rename',username:'ALICE_COLLECTOR1',reason:'Duplicate test'})).status,409);
   assert.equal((await adminReq('/admin/hub/accounts/'+alice.id,{action:'rename',username:'Renamed collector',reason:'Test name moderation'})).status,200);
   assert.equal((await get('/users/'+alice.id,alice)).username,'Renamed collector');
   assert.equal((await request('/users/'+alice.id,{method:'PUT',cookie:alice.cookie,body:{username:'Devin Jenkins'}})).status,400);

@@ -47,8 +47,8 @@ test('Page publishing starts paused, respects votes and privacy, and sends each 
   const now = new Date();
   const end = new Date(dailyCutoff(now).getTime() + DAY);
   const sunday = new Date(weekStart(now).getTime() + 7*DAY);
-  const insertUser = db.prepare("INSERT INTO users(id,username,created_at,facebook_sharing_pref) VALUES (?,?,?,'auto')");
-  for (const user of ['newowner','viewer1','viewer2']) insertUser.run(user,user,now.toISOString());
+  const insertUser = db.prepare("INSERT INTO users(id,username,username_key,created_at,facebook_sharing_pref) VALUES (?,?,?,?,'auto')");
+  for (const user of ['newowner','viewer1','viewer2']) insertUser.run(user,user,user,now.toISOString());
   const insertCoin = db.prepare("INSERT INTO collection_items(id,owner_id,issue_id,condition_type,created_at,updated_at) SELECT ?,?,id,'raw',?,? FROM coin_issues LIMIT 1");
   for (const id of ['first','second']) insertCoin.run(id,'newowner',now.toISOString(),now.toISOString());
   assert.equal(jobs.onCoinAdded('second','newowner').status,'opt_out');

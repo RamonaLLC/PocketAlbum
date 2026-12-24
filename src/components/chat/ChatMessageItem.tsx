@@ -69,7 +69,7 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
     if (!content) return null;
 
     // Split on mentions
-    const parts = content.split(/(@[a-zA-Z0-9_-]+)/g);
+    const parts = content.split(/(@[\p{L}\p{M}\p{N}_'’\-]+)/gu);
 
     return parts.map((part, idx) => {
       if (part.startsWith('@')) {

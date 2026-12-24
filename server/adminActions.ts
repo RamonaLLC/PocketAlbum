@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import type { Router, RequestHandler } from 'express';
+import { validUsername, usernameKey, usernameTaken, usernameConflict } from './usernames.ts';
 
 export function initAdminActions(db:DatabaseSync){
   db.exec(`
@@ -38,7 +39,7 @@ export function groupRestriction(db:DatabaseSync,id:string){
   return db.prepare("SELECT kind,until_at,reason FROM admin_group_restrictions WHERE group_id=? AND (kind='archive' OR until_at>?)").get(id,new Date().toISOString());
 }
 export function prohibitedName(db:DatabaseSync,id:string,name:string){
-  return !!db.prepare('SELECT 1 FROM admin_name_restrictions WHERE user_id=? AND normalized_name=?').get(id,name.trim().toLocaleLowerCase('en-US'));
+  return db.prepare('SELECT normalized_name FROM admin_name_restrictions WHERE user_id=?').all(id).some(row=>usernameKey(String(row.normalized_name))===usernameKey(name));
 }
 export function recordAdminAction(db:DatabaseSync,operator:string,subject:string,kind:string,ref:string,action:string,reason:string){
   db.prepare('INSERT INTO admin_action_audit VALUES(?,?,?,?,?,?,?,?)').run(randomUUID(),operator,subject,kind,ref,action,reason,new Date().toISOString());
@@ -78,20 +79,23 @@ export function registerAdminActions(router:Router,db:DatabaseSync){
     const expiration=action==='suspend'?validUntil(until):null;
     if(action==='suspend'&&!expiration) return res.status(400).json({error:'Choose a future end time, within one year.'});
     const clean=typeof username==='string'?username.trim():'';
-    if(action==='rename'&&(!clean||clean.length<3||clean.length>40||/[\p{Cc}\p{Cf}]/u.test(clean))) return res.status(400).json({error:'Choose a valid username (3–40 characters).'});
-    if(action==='rename'&&(clean.toLowerCase()===String(user.username).toLowerCase()||prohibitedName(db,target,clean)||db.prepare('SELECT 1 FROM users WHERE LOWER(username)=LOWER(?) AND id<>?').get(clean,target))) return res.status(409).json({error:'Username is unavailable.'});
-    transaction(db,()=>{
+    if(action==='rename'&&!validUsername(clean)) return res.status(400).json({error:'Choose a valid username (3–40 characters).'});
+    if(action==='rename'&&(usernameKey(clean)===usernameKey(String(user.username))||prohibitedName(db,target,clean)||usernameTaken(db,clean,target))) return res.status(409).json({error:'Username is unavailable.'});
+    try { transaction(db,()=>{
       if(action==='restore') db.prepare('DELETE FROM admin_account_restrictions WHERE user_id=?').run(target);
       else if(action==='rename'){
-        db.prepare('INSERT OR IGNORE INTO admin_name_restrictions VALUES(?,?)').run(target,String(user.username).trim().toLocaleLowerCase('en-US'));
-        db.prepare('UPDATE users SET username=? WHERE id=?').run(clean,target);
+        db.prepare('INSERT OR IGNORE INTO admin_name_restrictions VALUES(?,?)').run(target,usernameKey(String(user.username)));
+        db.prepare('UPDATE users SET username=?,username_key=? WHERE id=?').run(clean,usernameKey(clean),target);
       }else{
         db.prepare('INSERT OR REPLACE INTO admin_account_restrictions VALUES(?,?,?,?,?,?)').run(target,action,expiration,why,operator,new Date().toISOString());
         // Existing app sessions cannot continue after a restriction is applied.
         db.prepare('DELETE FROM auth_sessions WHERE firebase_uid IN (SELECT firebase_uid FROM auth_identities WHERE user_id=?)').run(target);
       }
       recordAdminAction(db,operator,target,'account',target,action,why);
-    });
+    }); } catch (error) {
+      if (usernameConflict(error)) return res.status(409).json({error:'Username is unavailable.'});
+      throw error;
+    }
     res.json({success:true});
   });
   router.get('/admin/hub/groups',admin,(req,res)=>{

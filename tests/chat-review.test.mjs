@@ -16,8 +16,8 @@ test('Five distinct reporters hide only the reported message until a moderator d
   initDatabase();
   db.exec('COMMIT');
   const now = new Date().toISOString();
-  const addUser = db.prepare('INSERT INTO users (id, username, created_at) VALUES (?, ?, ?)');
-  for (const name of ['sender', 'r0', 'r1', 'r2', 'r3', 'r4']) addUser.run(name, name, now);
+  const addUser = db.prepare('INSERT INTO users (id, username, username_key, created_at) VALUES (?, ?, ?, ?)');
+  for (const name of ['sender', 'r0', 'r1', 'r2', 'r3', 'r4']) addUser.run(name, name, name, now);
   const addMessage = db.prepare('INSERT INTO chat_messages (id, sender_id, channel_id, content, image_url, created_at) VALUES (?, ?, ?, ?, ?, ?)');
   addMessage.run('photo-message', 'sender', 'universal', 'A caption', 'https://example.com/photo.png', now);
   addMessage.run('other-message', 'sender', 'universal', 'Another message', null, now);

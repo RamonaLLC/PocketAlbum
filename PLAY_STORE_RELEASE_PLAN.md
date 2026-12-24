@@ -36,7 +36,7 @@ Google Play answers must reflect actual deployment and included SDKs. [Google's 
 
 | Data category | Current observed purpose | Preliminary treatment / confirm in release |
 |---|---|---|
-| Email, user ID, username | Real account creation, Google sign-in, recovery, profile, moderation | Collected by Firebase/server; necessary for account management. Confirm Firebase data practices and authentication settings. |
+| Name, email, user ID, username | Real account creation, Google sign-in, recovery, profile, moderation | First/last names generate a public, editable unique username; Firebase may retain the display name. Collected by Firebase/server for account management. Confirm Firebase data practices and authentication settings. |
 | Photos and user-generated content | Coin collection, profile, bullion/colonial entries, chat and images | Collected when uploaded. User-facing sharing depends on settings; confirm sharing classification, content visibility, moderation and deletion. |
 | Community activity | Friends, votes, group membership, chat, reports, blocks, notification history, suggestions | Collected for app functionality and safety. Audit records support security and moderation. Review retention and deletion. |
 | Diagnostics and device/network metadata | Deployment logs and Firebase/provider security signals | Confirm specific logging, crash/analytics SDKs, retention and whether data is linked to identity. Do not claim none until verified. |

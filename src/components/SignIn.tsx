@@ -1,18 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { initializeApp, getApps, type FirebaseOptions } from 'firebase/app';
 import { getAuth, setPersistence, inMemoryPersistence, GoogleAuthProvider, createUserWithEmailAndPassword,
-  signInWithEmailAndPassword, signInWithPopup, sendEmailVerification, sendPasswordResetEmail, signOut, type User as FirebaseUser } from 'firebase/auth';
+  signInWithEmailAndPassword, signInWithPopup, sendEmailVerification, sendPasswordResetEmail, signOut, updateProfile, type User as FirebaseUser } from 'firebase/auth';
 import {AgeScreen} from './AgeScreen';
 import { Coins } from 'lucide-react';
 
 export type AccountConfig = { mode: 'preview' } | { mode: 'firebase'; firebase: FirebaseOptions };
 
-async function startSession(user: FirebaseUser) {
+async function startSession(user: FirebaseUser, names?: {firstName:string;lastName:string}) {
   const response = await fetch('/api/auth/session', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ idToken: await user.getIdToken(true) }),
+    body: JSON.stringify({ idToken: await user.getIdToken(true), ...names }),
   });
   if(response.status===403){const data=await response.json().catch(()=>({}));if(data.code==='AGE_CHECK_REQUIRED')throw Object.assign(new Error('Age check required.'),{code:'pocketalbum/age-check'});}
+  if (response.status===422) throw Object.assign(new Error('Your first and last name are required.'),{code:'pocketalbum/name-required'});
   if (response.status===403) throw Object.assign(new Error('Account access restricted.'),{code:'pocketalbum/restricted'});
   if (!response.ok) throw new Error('Cannot start your session. Verify your email and try again.');
   const { userId } = await response.json();
@@ -26,6 +27,9 @@ export function SignIn({ config, onSignedIn }: {
   const [mode, setMode] = useState<'login' | 'register' | 'reset'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [firstName,setFirstName]=useState('');
+  const [lastName,setLastName]=useState('');
+  const [pendingUser,setPendingUser]=useState<FirebaseUser|null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [problem, setProblem] = useState('');
@@ -43,14 +47,20 @@ export function SignIn({ config, onSignedIn }: {
       .catch(() => setProblem('Sign-in is unavailable. Please try again later.'));
   }, [config,ageEligible]);
 
-  async function run(action: 'submit' | 'google' | 'resend') {
+  async function run(action: 'submit' | 'google' | 'resend' | 'name') {
     if (!auth || busy) return;
     setBusy(true); setMessage(''); setProblem('');
+    let sessionUser: FirebaseUser | null = pendingUser;
     try {
+      if (action === 'name' && pendingUser) {
+        const id=await startSession(pendingUser,{firstName:firstName.trim(),lastName:lastName.trim()});
+        await signOut(auth); setPendingUser(null); await onSignedIn(id); return;
+      }
       if (action === 'google') {
         const provider = new GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
         const result = await signInWithPopup(auth, provider);
+        sessionUser = result.user;
         const id = await startSession(result.user);
         await signOut(auth);
         await onSignedIn(id);
@@ -62,7 +72,9 @@ export function SignIn({ config, onSignedIn }: {
         return;
       }
       if (mode === 'register') {
+        if (!/\p{L}/u.test(firstName.trim()) || !/\p{L}/u.test(lastName.trim())) {setProblem('Enter your first and last name.');return;}
         const result = await createUserWithEmailAndPassword(auth, email.trim(), password);
+        await updateProfile(result.user,{displayName:firstName.trim()+' '+lastName.trim()});
         await sendEmailVerification(result.user);
         await signOut(auth);
         setMode('login');
@@ -77,12 +89,14 @@ export function SignIn({ config, onSignedIn }: {
         await signOut(auth);
         return;
       }
+      sessionUser = result.user;
       const id = await startSession(result.user);
       await signOut(auth);
       await onSignedIn(id);
     } catch (err: any) {
-      await signOut(auth).catch(() => {});
       const code = err?.code;
+      if(code==='pocketalbum/name-required'&&sessionUser){setPendingUser(sessionUser);setProblem('Enter your first and last name to create your username.');return;}
+      await signOut(auth).catch(() => {});setPendingUser(null);
       if(code==='pocketalbum/age-check'){setAgeEligible(false);setProblem('Please confirm eligibility again.');}
       else if (code==='pocketalbum/restricted') {
         setProblem('This PocketAlbum account is restricted. Contact the administrator or request account deletion below.');
@@ -107,6 +121,12 @@ export function SignIn({ config, onSignedIn }: {
   };
   if(ageEligible===null)return <main className="min-h-screen bg-sheet flex items-center justify-center">Checking eligibility…</main>;
   if(!ageEligible)return <AgeScreen onEligible={()=>setAgeEligible(true)}/>;
+  const nameFields = <>
+    <p className="text-sm text-secondary">Your first and last name will form your public PocketAlbum username. You can change it in your profile.</p>
+    <label className="block text-sm text-ink">First name<input required autoComplete="given-name" maxLength={100} value={firstName} onChange={e=>setFirstName(e.target.value)} className="w-full mt-1 rounded-xl border border-rule bg-sheet p-3 text-ink" /></label>
+    <label className="block text-sm text-ink">Last name<input required autoComplete="family-name" maxLength={100} value={lastName} onChange={e=>setLastName(e.target.value)} className="w-full mt-1 rounded-xl border border-rule bg-sheet p-3 text-ink" /></label>
+  </>;
+  if(pendingUser)return <main className="min-h-screen bg-sheet flex items-center justify-center p-5"><section className="bg-paper border border-rule rounded-3xl max-w-md w-full p-7 shadow-xl"><h1 className="font-serif font-bold text-2xl text-ink mb-4">Complete your account</h1>{problem&&<p role="alert" className="text-sm text-red-800 mb-3">{problem}</p>}<form className="space-y-3" onSubmit={e=>{e.preventDefault();void run('name');}}>{nameFields}<button type="submit" disabled={busy} className="w-full bg-pine text-white rounded-xl py-3 font-semibold">Continue</button><button type="button" disabled={busy} className="underline text-pine" onClick={()=>{if(auth)void signOut(auth);setPendingUser(null);setProblem('');}}>Cancel</button></form></section></main>;
   const title = mode === 'register' ? 'Create your account' : mode === 'reset' ? 'Reset your password' : 'Welcome to PocketAlbum';
   return (
     <main className="min-h-screen bg-sheet flex items-center justify-center p-5">
@@ -120,6 +140,7 @@ export function SignIn({ config, onSignedIn }: {
         {message && <p role="status" className="text-sm text-pine bg-sheet p-3 rounded-lg mb-3">{message}</p>}
         {problem && <p role="alert" className="text-sm text-red-800 bg-red-100 p-3 rounded-lg mb-3">{problem}</p>}
         <form onSubmit={e => { e.preventDefault(); void run('submit'); }} className="space-y-3">
+          {mode === 'register' && nameFields}
           <label className="block text-sm text-ink">Email
             <input type="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)}
               className="w-full mt-1 rounded-xl border border-rule bg-sheet p-3 text-ink" />
@@ -144,6 +165,7 @@ export function SignIn({ config, onSignedIn }: {
             className="w-full rounded-xl border border-rule text-ink bg-white py-3 font-semibold disabled:opacity-50">
             Continue with Google
           </button>
+          <p className="text-xs text-secondary mt-2">New Google accounts use your Google profile name as a public username, which you can change later.</p>
         </>}
         <p className="mt-5 text-center text-sm text-secondary">
           {mode === 'login' ? <>New to PocketAlbum? <button className="text-pine underline font-semibold" disabled={busy} onClick={() => switchMode('register')}>Create account</button></>

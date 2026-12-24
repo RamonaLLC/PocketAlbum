@@ -81,7 +81,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
 
     const cursorPos = e.target.selectionStart || val.length;
     const textBeforeCursor = val.slice(0, cursorPos);
-    const lastAtMatch = textBeforeCursor.match(/@([a-zA-Z0-9_-]*)$/);
+    const lastAtMatch = textBeforeCursor.match(/@([\p{L}\p{M}\p{N}_'’\-]*)$/u);
 
     if (lastAtMatch) {
       const q = lastAtMatch[1].toLowerCase();
@@ -104,7 +104,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
     const textBeforeCursor = inputText.slice(0, cursorPos);
     const textAfterCursor = inputText.slice(cursorPos);
 
-    const replacedBefore = textBeforeCursor.replace(/@([a-zA-Z0-9_-]*)$/, `@${username} `);
+    const replacedBefore = textBeforeCursor.replace(/@([\p{L}\p{M}\p{N}_'’\-]*)$/u, `@${username} `);
     setInputText(replacedBefore + textAfterCursor);
     setMentionQuery(null);
     setMentionSuggestions([]);

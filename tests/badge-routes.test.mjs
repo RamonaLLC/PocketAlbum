@@ -15,8 +15,8 @@ test('Activity awards badges through the API and removal preserves them', async 
   db.exec('BEGIN');
   initDatabase();
   db.exec('COMMIT');
-  db.prepare('INSERT INTO users (id, username, created_at, facebook_sharing_pref) VALUES (?, ?, ?, ?)')
-    .run('badge-test', 'Badge Test', new Date().toISOString(), 'never');
+  db.prepare('INSERT INTO users (id, username, username_key, created_at, facebook_sharing_pref) VALUES (?, ?, ?, ?, ?)')
+    .run('badge-test', 'Badge Test', 'badge test', new Date().toISOString(), 'never');
   const issue = db.prepare('SELECT id FROM album_issues LIMIT 1').get();
   const app = express();
   app.use(express.json());

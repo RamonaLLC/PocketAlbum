@@ -10,6 +10,7 @@ import { prepareProofAlbums } from './proofCatalog.ts';
 import {initAdminActions} from './adminActions.ts';
 import { initCommunitySafety } from './communitySafety.ts';
 import { awardBadges } from './badges.ts';
+import { initUsernameUniqueness, usernameKey } from './usernames.ts';
 
 // The production database must be on an explicitly selected persistent disk.
 const configuredPath=process.env.POCKETALBUM_DB_PATH;
@@ -39,6 +40,7 @@ export function initDatabase(options: { demo?: boolean } = {}) {
       created_at TEXT NOT NULL
     );
   `);
+  initUsernameUniqueness(db);
   db.exec(`
     CREATE TABLE IF NOT EXISTS user_badges (
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -910,8 +912,8 @@ function seedInitialUsersAndDemoData() {
   console.log('Seeding initial community collectors and sample collection items...');
 
   const insertUser = db.prepare(`
-    INSERT INTO users (id, username, profile_photo, about_me, account_info, created_at)
-    VALUES (?, ?, ?, ?, ?, ?)
+    INSERT INTO users (id, username, username_key, profile_photo, about_me, account_info, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
   `);
 
   // Default primary user
@@ -923,7 +925,7 @@ function seedInitialUsersAndDemoData() {
     account_info: 'Collector since 2012 • ANA Member #319488 • Specializing in MS Red Cents',
     created_at: new Date(Date.now() - 90 * 86400000).toISOString()
   };
-  insertUser.run(primaryUser.id, primaryUser.username, primaryUser.profile_photo, primaryUser.about_me, primaryUser.account_info, primaryUser.created_at);
+  insertUser.run(primaryUser.id, primaryUser.username, usernameKey(primaryUser.username), primaryUser.profile_photo, primaryUser.about_me, primaryUser.account_info, primaryUser.created_at);
 
   // Other collectors for social, leaderboards, and chat
   const demoUsers = [
@@ -962,7 +964,7 @@ function seedInitialUsersAndDemoData() {
   ];
 
   for (const u of demoUsers) {
-    insertUser.run(u.id, u.username, u.profile_photo, u.about_me, u.account_info, u.created_at);
+    insertUser.run(u.id, u.username, usernameKey(u.username), u.profile_photo, u.about_me, u.account_info, u.created_at);
   }
 
   // Pre-seed friendships

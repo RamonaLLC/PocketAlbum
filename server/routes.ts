@@ -15,6 +15,7 @@ import { registerChatReviewRoutes } from './chatReviews.ts';
 import {registerAdminActions,prohibitedName,groupRestriction} from './adminActions.ts';
 import {registerCommunitySafety,visibleUser,visibleItem,visibleGroup,canInteract} from './communitySafety.ts';
 import { claimWelcome } from './welcome.ts';
+import { validUsername, usernameKey, usernameTaken, usernameConflict } from './usernames.ts';
 
 const router = express.Router({ caseSensitive: true, strict: true });
 
@@ -167,12 +168,9 @@ router.put('/users/:id', (req, res) => {
     }
 
     // Check unique username if changed
-    if (username) {
-      if (typeof username!=='string' || username.trim().length<3 || username.trim().length>40 || /[\p{Cc}\p{Cf}]/u.test(username) || prohibitedName(db,userId,username)) return res.status(400).json({error:'Choose an available username (3–40 characters).'});
-      const existing = db.prepare(`SELECT id FROM users WHERE LOWER(username) = LOWER(?) AND id != ?`).get(username.trim(), userId);
-      if (existing) {
-        return res.status(400).json({ error: 'Username already taken by another account' });
-      }
+    if (username !== undefined) {
+      if (!validUsername(username) || prohibitedName(db,userId,username)) return res.status(400).json({error:'Choose an available username (3–40 characters).'});
+      if (usernameTaken(db,username,userId)) return res.status(409).json({error:'Username already taken by another account.'});
     }
 
     const current = db.prepare(`SELECT * FROM users WHERE id = ?`).get(userId) as any;
@@ -188,9 +186,9 @@ router.put('/users/:id', (req, res) => {
     const updatedFbPref = ['auto', 'ask', 'never'].includes(facebook_sharing_pref) ? facebook_sharing_pref : (current.facebook_sharing_pref || 'auto');
 
     db.prepare(`
-      UPDATE users SET username = ?, profile_photo = ?, about_me = ?, account_info = ?, is_collection_private = ?, facebook_sharing_pref = ?, album_layout = ?
+      UPDATE users SET username = ?, username_key = ?, profile_photo = ?, about_me = ?, account_info = ?, is_collection_private = ?, facebook_sharing_pref = ?, album_layout = ?
       WHERE id = ?
-    `).run(updatedUsername, updatedPhoto, updatedAbout, updatedAccount, updatedPrivate, updatedFbPref, album_layout ?? current.album_layout, userId);
+    `).run(updatedUsername, usernameKey(updatedUsername), updatedPhoto, updatedAbout, updatedAccount, updatedPrivate, updatedFbPref, album_layout ?? current.album_layout, userId);
 
     const updatedUser = db.prepare(`
       SELECT u.*,
@@ -202,6 +200,7 @@ router.put('/users/:id', (req, res) => {
     updatedUser.badges = earnedBadges(db, userId);
     res.json(updatedUser);
   } catch (error: any) {
+    if (usernameConflict(error)) return res.status(409).json({error:'Username already taken by another account.'});
     res.status(500).json({ error: error.message });
   }
 });
@@ -225,15 +224,9 @@ router.put('/users/:id/facebook-pref', (req, res) => {
 router.post('/auth/register', (req, res) => {
   try {
     const { username, profile_photo, about_me, account_info } = req.body;
-    if (!username || !username.trim()) {
-      return res.status(400).json({ error: 'Username is required' });
-    }
-
+    if (!validUsername(username)) return res.status(400).json({error:'Choose a username (3–40 characters).'});
     const cleanUsername = username.trim();
-    const existing = db.prepare(`SELECT * FROM users WHERE LOWER(username) = LOWER(?)`).get(cleanUsername);
-    if (existing) {
-      return res.status(400).json({ error: 'Username is already registered. Please choose another username or log into that account.' });
-    }
+    if (usernameTaken(db,cleanUsername)) return res.status(409).json({error:'Username is already registered. Please choose another username.'});
 
     const newId = generateId('user');
     const photo = profile_photo || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&auto=format&fit=crop&q=80';
@@ -242,9 +235,9 @@ router.post('/auth/register', (req, res) => {
     const createdAt = new Date().toISOString();
 
     db.prepare(`
-      INSERT INTO users (id, username, profile_photo, about_me, account_info, facebook_sharing_pref, created_at)
-      VALUES (?, ?, ?, ?, ?, 'auto', ?)
-    `).run(newId, cleanUsername, photo, about, account, createdAt);
+      INSERT INTO users (id, username, username_key, profile_photo, about_me, account_info, facebook_sharing_pref, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, 'auto', ?)
+    `).run(newId, cleanUsername, usernameKey(cleanUsername), photo, about, account, createdAt);
 
     const user = db.prepare(`
       SELECT u.*, 0 as total_votes, 0 as coins_count FROM users u WHERE id = ?
@@ -252,6 +245,7 @@ router.post('/auth/register', (req, res) => {
 
     res.status(201).json(user);
   } catch (error: any) {
+    if (usernameConflict(error)) return res.status(409).json({error:'Username already taken by another account.'});
     res.status(500).json({ error: error.message });
   }
 });
@@ -2217,7 +2211,7 @@ router.post('/chat/groups/:id/invite', (req, res) => {
     if (target_user_id) {
       targetUser = db.prepare(`SELECT id, username FROM users WHERE id = ?`).get(target_user_id);
     } else {
-      targetUser = db.prepare(`SELECT id, username FROM users WHERE LOWER(username) = LOWER(?)`).get(target_username.trim());
+      targetUser = db.prepare(`SELECT id, username FROM users WHERE username_key = ?`).get(usernameKey(target_username));
     }
 
     if (!targetUser) {
@@ -2532,16 +2526,16 @@ router.post('/chat/messages', (req, res) => {
 
     // Detect @username mentions and notify tagged accounts
     if (cleanContent) {
-      const mentions = cleanContent.match(/@([a-zA-Z0-9_-]+)/g);
+      const mentions = cleanContent.match(/@([\p{L}\p{M}\p{N}_'’\-]+)/gu);
       if (mentions && mentions.length > 0) {
-        const uniqueMentions = Array.from(new Set(mentions.map(m => m.slice(1))));
+        const uniqueMentions = Array.from(new Set(mentions.map(m => usernameKey(m.slice(1)))));
         const senderUser = db.prepare(`SELECT username FROM users WHERE id = ?`).get(sender_id) as any;
         const senderName = senderUser ? senderUser.username : 'Someone';
         const channelName = group ? group.name : 'Universal Chat';
 
         for (const taggedName of uniqueMentions) {
           const nameStr = String(taggedName);
-          const taggedUser = db.prepare(`SELECT id, username FROM users WHERE LOWER(username) = LOWER(?)`).get(nameStr) as any;
+          const taggedUser = db.prepare(`SELECT id, username FROM users WHERE username_key = ?`).get(usernameKey(nameStr)) as any;
           if (taggedUser && taggedUser.id !== sender_id && canInteract(db,res.locals.accountId,taggedUser.id) && (!group || visibleGroup(db,taggedUser.id,group.id))) {
             // Verify if group chat that tagged user is in group
             if (group) {

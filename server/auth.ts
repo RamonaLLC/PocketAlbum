@@ -10,6 +10,7 @@ import { accountRestriction } from './adminActions.ts';
 import { initCommunityRules, acceptedCommunityRules, acceptCommunityRules, requireCommunityRules } from './communityRules.ts';
 import { COMMUNITY_RULES_VERSION } from '../shared/communityRules.ts';
 import { FacebookService } from './facebookService.ts';
+import { availableUsername, nameUsername, usernameFromDisplayName, usernameKey } from './usernames.ts';
 
 const COOKIE = '__Host-pocketalbum_session';
 const LIFETIME = 5 * 24 * 60 * 60 * 1000;
@@ -62,17 +63,17 @@ export function initAccountTables() {
   initAgeTables(db);
 }
 
-export function accountForIdentity(uid: string): string {
+export function accountForIdentity(uid: string, base: string): string {
   const found = db.prepare('SELECT user_id FROM auth_identities WHERE firebase_uid = ?').get(uid);
   if (found) return String(found.user_id);
   // Never attach a verified identity to a legacy username/email automatically.
   const account = randomUUID();
-  const username = 'Collector-' + account.slice(0, 12);
   db.exec('SAVEPOINT create_account');
   try {
-    db.prepare(`INSERT INTO users (id, username, profile_photo, about_me, account_info, created_at,
-      is_collection_private, facebook_sharing_pref) VALUES (?, ?, '/icon.svg', '', '', ?, 1, 'never')`)
-      .run(account, username, new Date().toISOString());
+    const username = availableUsername(db, base);
+    db.prepare(`INSERT INTO users (id, username, username_key, profile_photo, about_me, account_info, created_at,
+      is_collection_private, facebook_sharing_pref) VALUES (?, ?, ?, '/icon.svg', '', '', ?, 1, 'never')`)
+      .run(account, username, usernameKey(username), new Date().toISOString());
     db.prepare('INSERT INTO auth_identities (firebase_uid, user_id) VALUES (?, ?)').run(uid, account);
     db.exec('RELEASE create_account');
     return account;
@@ -150,6 +151,9 @@ export function createAccountAuth(config: NonNullable<ReturnType<typeof authConf
       const token = await auth.verifyIdToken(idToken, !config.localOnly);
       if (!validIdentity(token, true)) return res.status(401).json({ error: 'Verify your email and sign in again.' });
       if (pendingDeletion(db, token.uid)) return res.status(403).json({ error: 'Account deletion is pending.' });
+      const existing = db.prepare('SELECT user_id FROM auth_identities WHERE firebase_uid=?').get(token.uid);
+      const base = usernameFromDisplayName(token.name) ?? nameUsername(req.body?.firstName, req.body?.lastName);
+      if (!existing && !base) return res.status(422).json({error:'Enter your first and last name to create your public username.',code:'NAME_REQUIRED'});
       const sessionLifetime = config.localOnly
         ? Math.min(lifetime, token.exp * 1000 - Date.now()) : lifetime;
       if (!Number.isFinite(sessionLifetime) || sessionLifetime <= 0) {
@@ -162,7 +166,7 @@ export function createAccountAuth(config: NonNullable<ReturnType<typeof authConf
         : await auth.createSessionCookie(idToken, { expiresIn: sessionLifetime });
       if (pendingDeletion(db, token.uid)) return res.status(403).json({ error: 'Account deletion is pending.' });
       if(!hasAgeGate(db,req))return res.status(403).json({error:'Age eligibility check required.',code:'AGE_CHECK_REQUIRED'});
-      const id = accountForIdentity(token.uid);
+      const id = existing ? String(existing.user_id) : accountForIdentity(token.uid, base!);
       if(accountRestriction(db,id)) return res.status(403).json({error:'This PocketAlbum account is restricted. Contact the administrator.'});
       // The UID came from a freshly verified Firebase token, never from
       // browser profile fields. Only the operator-configured owner is elevated.

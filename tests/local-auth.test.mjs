@@ -14,7 +14,7 @@ test('loopback-only auth preview issues opaque sessions without an admin credent
       assert.equal(checkRevoked, false);
       if (value !== 'verified') throw Error('Invalid token');
       const now = Math.floor(Date.now() / 1000);
-      return { uid: 'local-test', email_verified: true, auth_time: now, exp: now + 90,
+      return { uid: 'local-test', name:'Local Tester', email_verified: true, auth_time: now, exp: now + 90,
         firebase: { sign_in_provider: 'google.com' } };
     },
     createSessionCookie: () => { throw Error('Admin API must not be called in keyless preview'); },

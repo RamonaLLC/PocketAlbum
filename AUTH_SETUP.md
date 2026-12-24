@@ -22,7 +22,8 @@ In real-account mode the server refuses to start against databases with legacy/d
 ## What changed
 
 - Email/password creation, verification email, login, resend verification, password reset.
-- Google sign-in with Firebase's web SDK. New accounts are created on first verified sign-in; repeat sign-ins use their existing Firebase UID.
+- Google sign-in with Firebase's web SDK. Email registration asks for first and last name; Google supplies the profile display name. Where a usable name is missing, the app asks for it after verified sign-in. New profiles receive a public First_Last username (e.g. Devin_Jenkins, Devin_Jenkins1, Devin_Jenkins2). Repeat sign-ins use their existing Firebase UID and preserve any username changes.
+- All account creation and profile/admin renames enforce app-wide case-insensitive, Unicode-normalized username uniqueness using a SQLite unique index. Existing profiles retain their names unless two canonical names collide, in which case the oldest keeps its name and later profiles receive numeric suffixes. Back up the database before upgrading. Neither names nor email addresses grant administrator privileges.
 - Firebase ID tokens exchanged only after recent sign-in and verified email, for server-issued Secure/HttpOnly/SameSite session cookies. Session validity and revocation are checked on protected API calls, with hashed server-side session tracking for logout. No Firebase tokens or passwords in local storage.
 - New collector profiles start private, with Facebook publishing disabled. No automatic linkage to demo accounts or admin status based on username.
 - Authentication applies to all collection/community API routes outside explicit local demo. Server-side checks bind actor IDs to the session; validate collection ownership and private collection access; restrict group chat and administrator operations. The existing UI remains intact after login.
