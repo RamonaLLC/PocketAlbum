@@ -28,4 +28,32 @@ test('News refresh imports feeds once, skips disabled sources and records invali
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM news_articles WHERE original_url = ?").get('https://example.test/story').n, 1);
   assert.equal(db.prepare("SELECT status FROM news_sources WHERE id = ?").get('src_coinnews').status, 'CONNECTED');
   assert.equal(db.prepare("SELECT status FROM news_sources WHERE id = ?").get('src_ans').status, 'FAILED');
+  const {demoArticleIds,productionNewsEndpointAllowed}=await import('../server/newsReleasePolicy.ts');
+  assert.ok(db.prepare("SELECT COUNT(*) AS n FROM news_articles WHERE id=? AND status='PUBLISHED'").get(demoArticleIds[0]).n);
+  NewsService.initTables({demo:false});
+  assert.equal(db.prepare("SELECT status FROM news_articles WHERE id=?").get(demoArticleIds[0]).status,'DEMO_ONLY');
+  const env={NODE_ENV:'production',POCKETALBUM_ENABLE_NEWS_INGESTION:'true',POCKETALBUM_APPROVED_NEWS_HOSTS:'example.com'};
+  assert.equal(productionNewsEndpointAllowed('https://example.com/feed',env),true);
+  for(const url of ['http://example.com/feed','https://example.com:8443/feed','https://example.com@evil.com/feed','https://example.com.evil.com/feed','https://127.0.0.1/feed','https://metadata.google.internal/'])assert.equal(productionNewsEndpointAllowed(url,env),false);
+  assert.equal(productionNewsEndpointAllowed('https://example.com/feed',{...env,POCKETALBUM_ENABLE_NEWS_INGESTION:'false'}),false);
+  const oldEnv={NODE_ENV:process.env.NODE_ENV,POCKETALBUM_ENABLE_NEWS_INGESTION:process.env.POCKETALBUM_ENABLE_NEWS_INGESTION,POCKETALBUM_APPROVED_NEWS_HOSTS:process.env.POCKETALBUM_APPROVED_NEWS_HOSTS,POCKETALBUM_NEWS_AUTO_PUBLISH:process.env.POCKETALBUM_NEWS_AUTO_PUBLISH};
+  try{
+    Object.assign(process.env,env,{POCKETALBUM_ENABLE_NEWS_INGESTION:'false',POCKETALBUM_NEWS_AUTO_PUBLISH:'false'});
+    const before=calls.length;
+    assert.equal((await NewsService.verifyEndpoint('https://example.com/feed','OFFICIAL_RSS')).success,false);
+    assert.equal((await NewsService.ingestFromSource('src_coinnews')).success,false);
+    assert.equal(calls.length,before);
+    process.env.POCKETALBUM_ENABLE_NEWS_INGESTION='true';
+    db.prepare("UPDATE news_sources SET endpoint=? WHERE id=?").run('https://example.com/rss','src_coinnews');
+    t.mock.method(globalThis,'fetch',async (_url,opts)=>{
+      assert.equal(opts.redirect,'error');
+      return new Response('<rss><channel><item><title>Approved host story</title><link>https://example.com/story</link><pubDate>Thu, 24 Dec 2026 12:00:00 GMT</pubDate><description>Third-party excerpt</description></item></channel></rss>');
+    });
+    const result=await NewsService.ingestFromSource('src_coinnews');
+    assert.ok(result.success,result.error);
+    const article=db.prepare("SELECT status,summary,image_url FROM news_articles WHERE original_url='https://example.com/story'").get();
+    assert.equal(article.status,'PENDING_REVIEW');
+    assert.equal(article.image_url,null);
+    assert.equal(article.summary,'Read the original story at the publisher.');
+  }finally{for(const [key,value] of Object.entries(oldEnv)){if(value===undefined)delete process.env[key];else process.env[key]=value;}}
 });

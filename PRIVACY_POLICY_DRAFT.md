@@ -23,7 +23,7 @@ For help with data rights, account access or deletion, contact the support addre
 
 - [x] Confirm legal operator (Ramona LLC) and public contact (devinjjenkins90@gmail.com). Confirm any additional legally required address.
 - [ ] Confirm hosting provider, region, Firebase production project and actual logging/analytics configuration.
-- [ ] Confirm exact retention periods and backup expiration, user rights and applicable contact procedures.
+- [ ] Confirm exact retention periods and backup expiration (daily online backup and proposed 30-day rotation support are available), user rights and applicable contact procedures.
 - [x] Confirm minimum age/target audience (18+); neutral age check and community rules implemented. Owner must review final terms and safety procedures.
 - [ ] Verify external post deletion and data processor obligations, and reconcile the policy to final mobile permissions/SDKs.
 - [ ] Publish a non-PDF publicly accessible policy page and enter its URL in Play Console; include an accessible link in the app.

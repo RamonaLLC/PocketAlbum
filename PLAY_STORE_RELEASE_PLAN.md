@@ -45,7 +45,7 @@ Google Play answers must reflect actual deployment and included SDKs. [Google's 
 
 - Verify in-transit encryption on deployed HTTPS; no claims about encryption at rest until actual disk/backup setup verified.
 - Final Data Safety form needs owner review and accurate required/optional data, purposes, sharing, deletion contact/process, provider SDK declarations.
-- Confirm finalized privacy notice can load at `/privacy` and external deletion page at `/account-deletion`, without installing the app. The pre-release privacy page intentionally refuses to pretend an unapproved policy is final.
+- Refer to GOOGLE_CLOUD_HANDOFF.md and deploy/privacy-notice-template.txt for the deployment and approved policy steps. Confirm finalized privacy notice can load at `/privacy` and external deletion page at `/account-deletion`, without installing the app. The pre-release privacy page intentionally refuses to pretend an unapproved policy is final.
 - Owner confirmed Ramona LLC, devinjjenkins90@gmail.com (public privacy/support/safety contact), and minimum age 18. Hosting region, log/backup retention and final policy wording still need confirmation. Do not publish a personal email unless explicitly approved for this purpose.
 
 ## Community safety and moderation
@@ -62,7 +62,10 @@ Google Play answers must reflect actual deployment and included SDKs. [Google's 
 - [ ] Confirm support/privacy policy and user age policy. Complete final Data Safety, App Content, privacy policy and account deletion declarations.
 - [ ] Validate live email signup/verification/password reset, Google signup/login, account linking and role isolation; inspect the Admin Hub on a real device.
 - [ ] Verify spam/report thresholds, group locks, suspensions, content blocking, and full deletion with test accounts only.
-- [ ] Verify asset permissions and third-party references. All 16 preview-only remote series images are blocked in production builds pending permission or licensed substitution.
+- [ ] Verify asset permissions and third-party references. All 16 preview-only remote series images are blocked in production builds pending permission or licensed substitution. All 254 bundled images reconciled against 161 Commons source records; two additional currency-flagged assets omitted. See REFERENCE_IMAGE_RIGHTS.md.
 - [ ] Generate signed AAB and validate package identity, signing and device compatibility; protect keystore, credentials and passwords outside repository.
 - [ ] Confirm Play Console account type, testing eligibility, content rating, review access, screenshots, feature graphic, app listing and tester accounts. [Testing requirements](https://support.google.com/googleplay/android-developer/answer/14151465).
 - [ ] Obtain explicit owner approval before main consolidation and any submission/public rollout.
+
+## Release-news safeguards
+Design-time example articles are hidden for real accounts. Live news ingestion is disabled until the operator enables it and specifies approved HTTPS source hostnames. The production import workflow retains only headline/link and a generic description, with pending review by default and no copied thumbnail. Admin Hub supports review and approval of publisher links; confirm rights before enabling or publishing.

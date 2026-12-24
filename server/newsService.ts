@@ -1,3 +1,4 @@
+import {demoArticleIds,productionNewsEndpointAllowed} from './newsReleasePolicy.ts';
 import { XMLParser } from 'fast-xml-parser';
 import { db, generateId } from './db.ts';
 
@@ -55,7 +56,7 @@ export class NewsService {
   });
 
   // Initialize all News database tables
-  public static initTables() {
+  public static initTables(options:{demo?:boolean}={}) {
     // 1. News Sources
     db.exec(`
       CREATE TABLE IF NOT EXISTS news_sources (
@@ -132,7 +133,13 @@ export class NewsService {
 
     // Seed sources & articles
     this.seedSources();
-    this.seedInitialArticles();
+    if(options.demo!==false) void this.seedInitialArticles();
+    else {
+      // These are illustrative design-time stories, not verified current news.
+      // Preserve the records for review but never present them as real articles.
+      const placeholders=demoArticleIds.map(()=>'?').join(',');
+      db.prepare(`UPDATE news_articles SET status='DEMO_ONLY' WHERE id IN (${placeholders})`).run(...demoArticleIds);
+    }
   }
 
   // Seed Initial 10 Sources + Registry from Prompt requirements
@@ -854,6 +861,7 @@ export class NewsService {
     }
 
     const trimmedUrl = endpointUrl.trim();
+    if(!productionNewsEndpointAllowed(trimmedUrl))return {success:false,status:'NEEDS_VERIFICATION',message:'Live news ingestion is paused or this host has not been approved for release.'};
     if (!trimmedUrl.startsWith('http://') && !trimmedUrl.startsWith('https://')) {
       return {
         success: false,
@@ -867,6 +875,7 @@ export class NewsService {
       const timeoutId = setTimeout(() => controller.abort(), 9000);
 
       const res = await fetch(trimmedUrl, {
+        redirect:process.env.NODE_ENV==='production'?'error':'follow',
         signal: controller.signal,
         headers: {
           'User-Agent': 'PocketAlbumNewsBot/1.0 (+https://pocketalbum.app/news)',
@@ -1041,7 +1050,7 @@ export class NewsService {
     };
   }
 
-  // Extract clean text summary from HTML/RSS description (non-copyright violating excerpt)
+  // Extract a short RSS excerpt for preview/review only; source rights must be verified before public reuse.
   public static extractSummary(rawText: string, maxLength = 260): string {
     if (!rawText) return 'Numismatic news update from official feed.';
     // Strip HTML tags & entities
@@ -1113,12 +1122,14 @@ export class NewsService {
       return { success: false, addedCount: 0, error: 'Source has no configured endpoint.' };
     }
 
+    if(!productionNewsEndpointAllowed(source.endpoint))return {success:false,addedCount:0,error:'Live news ingestion is paused or the source host is not approved.'};
     const now = new Date().toISOString();
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 12000);
     try {
       const res = await fetch(source.endpoint.trim(), {
+        redirect:process.env.NODE_ENV==='production'?'error':'follow',
         signal: controller.signal,
         headers: {
           'User-Agent': 'PocketAlbumNewsBot/1.0 (+https://pocketalbum.app/news)',
@@ -1200,7 +1211,11 @@ export class NewsService {
         const author = item['dc:creator'] || item.author?.name || item.author || source.name;
         const rawDesc = item.description || item.summary || item['content:encoded'] || '';
         const summary = this.extractSummary(typeof rawDesc === 'string' ? rawDesc : JSON.stringify(rawDesc));
-        const imageUrl = this.extractImage(item, typeof rawDesc === 'string' ? rawDesc : '');
+        // Imported thumbnails and copied summaries may require separate rights.
+        // Production stores headline/source links only until an administrator
+        // provides approved material; do not republish external feed media.
+        const release=process.env.NODE_ENV==='production';
+        const imageUrl = release ? null : this.extractImage(item, typeof rawDesc === 'string' ? rawDesc : '');
 
         // Numismatic Entity Matcher
         const detection = this.detectNumismaticEntities(`${title} ${summary}`);
@@ -1225,14 +1240,14 @@ export class NewsService {
           pubDate,
           now,
           imageUrl,
-          summary,
+          release ? 'Read the original story at the publisher.' : summary,
           category,
           JSON.stringify(detection.tags),
           JSON.stringify(detection.coinIds),
           JSON.stringify(detection.seriesIds),
           0,
           0,
-          source.approval_mode === 'REQUIRE_APPROVAL' ? 'PENDING_REVIEW' : 'PUBLISHED',
+          (release && process.env.POCKETALBUM_NEWS_AUTO_PUBLISH!=='true') || source.approval_mode === 'REQUIRE_APPROVAL' ? 'PENDING_REVIEW' : 'PUBLISHED',
           1,
           0,
           now,

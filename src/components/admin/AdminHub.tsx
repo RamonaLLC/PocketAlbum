@@ -4,11 +4,11 @@ import type {User} from '../../types';
 import {safetyRequest} from '../CommunitySafety';
 import {ChatModerationModal} from '../chat/ChatModerationModal';
 
-const tabs=['Accounts','Groups','Messages','Reports','Hidden content','Suggestions','Audit'] as const;
+const tabs=['Accounts','Groups','Messages','Reports','Hidden content','News review','Suggestions','Audit'] as const;
 type Tab=typeof tabs[number];
-const endpoints:Record<Tab,string>={Accounts:'/admin/hub/accounts',Groups:'/admin/hub/groups',Messages:'/admin/hub/messages',Reports:'/admin/community-reports','Hidden content':'/admin/community-hidden',Suggestions:'/admin/hub/suggestions',Audit:'/admin/hub/audit'};
+const endpoints:Record<Tab,string>={Accounts:'/admin/hub/accounts',Groups:'/admin/hub/groups',Messages:'/admin/hub/messages',Reports:'/admin/community-reports','Hidden content':'/admin/community-hidden','News review':'/admin/hub/news',Suggestions:'/admin/hub/suggestions',Audit:'/admin/hub/audit'};
 type Restriction={kind:string;until_at?:string;reason?:string};
-type Row={id?:string;username?:string;name?:string;kind?:string;content_id?:string;subject_username?:string;operator_username?:string;action?:string;reason?:string;created_at?:string;hidden_at?:string;subject_kind?:string;subject_ref?:string;channel_id?:string;content?:string;image_url?:string;state?:string;is_admin?:number;is_mod?:number;restriction?:Restriction|null;members_count?:number;leader_username?:string;evidence?:Record<string,unknown>;photos?:unknown[];available?:boolean};
+type Row={original_url?:string;source_name?:string;id?:string;username?:string;name?:string;kind?:string;content_id?:string;subject_username?:string;operator_username?:string;action?:string;reason?:string;created_at?:string;hidden_at?:string;subject_kind?:string;subject_ref?:string;channel_id?:string;content?:string;image_url?:string;state?:string;is_admin?:number;is_mod?:number;restriction?:Restriction|null;members_count?:number;leader_username?:string;evidence?:Record<string,unknown>;photos?:unknown[];available?:boolean};
 type Action={label:string;path:string;method?:string;action?:string;needsUntil?:boolean;needsName?:boolean;review?:boolean};
 const btn='px-3 py-2 border border-rule rounded-lg font-semibold text-xs disabled:opacity-50';
 const Photo:React.FC<{value:unknown}>=({value})=>{
@@ -34,7 +34,7 @@ export function AdminHub({currentUser,onClose,onFacebook,onNews}:{currentUser:Us
   async function load(next=tab,q=query,c=channel){
     setBusy(true);setError('');
     try{
-      const suffix=['Accounts','Groups','Messages','Suggestions'].includes(next)?'?'+new URLSearchParams({q,channel:c}):'';
+      const suffix=['Accounts','Groups','Messages','Suggestions','News review'].includes(next)?'?'+new URLSearchParams({q,channel:c}):'';
       const data=await safetyRequest<Row[]>(endpoints[next]+suffix);
       setRows(data);
     }catch(e){setError((e as Error).message);setRows([]);}finally{setBusy(false);}
@@ -70,6 +70,10 @@ export function AdminHub({currentUser,onClose,onFacebook,onNews}:{currentUser:Us
       const path='/admin/hub/messages/'+id;
       return row.state==='removed'?actionButton('Restore message',path,'restore'):actionButton('Remove message',path,'remove');
     }
+    if(tab==='News review'&&isAdmin){
+      const path='/admin/hub/news/'+id;
+      return <>{actionButton('Approve headline/link (rights verified)',path,'publish')}{actionButton('Reject news item',path,'reject')}</>;
+    }
     if(tab==='Suggestions'&&isAdmin){
       const path='/admin/hub/suggestions/'+id;
       return <>{actionButton('Mark reviewed',path,'reviewed')}{actionButton('Mark resolved',path,'resolved')}{row.state!=='submitted'&&actionButton('Reopen suggestion',path,'submitted')}</>;
@@ -91,7 +95,7 @@ export function AdminHub({currentUser,onClose,onFacebook,onNews}:{currentUser:Us
       <div className="overflow-y-auto p-4 space-y-4">
         <div className="flex flex-wrap gap-2"><button className={btn} onClick={()=>setChatReviews(true)}>Chat report queue</button>{isAdmin&&<button className={btn} onClick={()=>{onClose();onFacebook();}}>Facebook automation</button>}{isAdmin&&<button className={btn} onClick={()=>{onClose();onNews();}}>News management</button>}</div>
         <nav aria-label="Admin Hub sections" className="flex flex-wrap gap-2">{tabs.filter(t=>isAdmin||['Reports','Hidden content'].includes(t)).map(t=><button className={btn+(tab===t?' bg-pine text-sheet':' bg-sheet')} key={t} aria-pressed={tab===t} disabled={busy} onClick={()=>{setTab(t);setQuery('');setChannel('');setSelected(null);setRows([]);}}>{t}</button>)}</nav>
-        {['Accounts','Groups','Messages','Suggestions'].includes(tab)&&<form className="space-y-2" onSubmit={e=>{e.preventDefault();void load();}}>
+        {['Accounts','Groups','Messages','Suggestions','News review'].includes(tab)&&<form className="space-y-2" onSubmit={e=>{e.preventDefault();void load();}}>
           <label className="text-sm block">Search {tab.toLowerCase()}<input className="w-full block border border-rule rounded-lg p-2" value={query} onChange={e=>setQuery(e.target.value)} /></label>
           {tab==='Messages'&&<label className="text-sm block">Channel ID (optional)<input className="w-full block border border-rule rounded-lg p-2" value={channel} onChange={e=>setChannel(e.target.value)} placeholder="universal or group:ID"/></label>}
           <button className={btn} disabled={busy}>Search</button>
@@ -113,6 +117,7 @@ export function AdminHub({currentUser,onClose,onFacebook,onNews}:{currentUser:Us
           {row.restriction&&<p className="text-sm text-red-800">{row.restriction.kind}{row.restriction.until_at?' until '+new Date(row.restriction.until_at).toLocaleString():''} · {row.restriction.reason}</p>}
           {row.leader_username&&<p className="text-xs">Host: {row.leader_username} · {row.members_count} members</p>}
           {row.state&&<p className="text-xs text-secondary">{row.state} · {row.channel_id}</p>}
+          {row.original_url&&/^https?:\/\//.test(row.original_url)&&<a className="block text-pine underline" href={row.original_url} target="_blank" rel="noreferrer">Review original source: {row.source_name||'Publisher'}</a>}
           {row.content&&<p className="break-words whitespace-pre-wrap">{row.content}</p>}<Photo value={row.image_url}/>
           {row.evidence&&<Evidence row={row}/>}
           {row.reason&&<p className="text-sm break-words">Reason: {row.reason}</p>}

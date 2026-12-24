@@ -1,3 +1,4 @@
+import {demoArticleIds} from './newsReleasePolicy.ts';
 import { randomUUID } from 'node:crypto';
 import { voteState, weekStart, DAY } from './pageEvents.ts';
 import express from 'express';
@@ -3038,7 +3039,9 @@ router.get('/news/articles/:id', (req, res) => {
     const articleId = req.params.id;
     const userId = req.query.current_user_id ? String(req.query.current_user_id) : '';
 
-    // Record view
+    // A direct ID cannot reveal unpublished or sample stories to collectors.
+    const viewerAdmin=res.locals.accountId&&db.prepare('SELECT 1 FROM users WHERE id=? AND is_admin=1').get(res.locals.accountId);
+    if(res.locals.accountId&&!viewerAdmin&&!db.prepare("SELECT 1 FROM news_articles WHERE id=? AND status='PUBLISHED'").get(articleId))return res.status(404).json({error:'Article not found.'});
     db.prepare(`UPDATE news_articles SET views_count = views_count + 1 WHERE id = ?`).run(articleId);
 
     let sql = `
@@ -3078,6 +3081,7 @@ router.get('/news/articles/:id', (req, res) => {
 router.post('/news/articles/:id/react', (req, res) => {
   try {
     const articleId = req.params.id;
+    if(res.locals.accountId&&!db.prepare("SELECT 1 FROM news_articles WHERE id=? AND status='PUBLISHED'").get(articleId))return res.status(404).json({error:'Article not found.'});
     const { user_id, reaction } = req.body;
     if (!user_id) {
       return res.status(400).json({ error: 'User ID is required to react' });
@@ -3272,6 +3276,7 @@ router.put('/news/articles/:id', (req, res) => {
   try {
     const articleId = req.params.id;
     const { is_breaking, is_featured, status, category, related_series_ids, summary, title } = req.body;
+    if(res.locals.accountId && status==='PUBLISHED' && demoArticleIds.some(id=>id===articleId))return res.status(400).json({error:'Example news cannot be published as a live article. Import a genuine source instead.'});
     const now = new Date().toISOString();
 
     db.prepare(`

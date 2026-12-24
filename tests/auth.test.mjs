@@ -9,10 +9,12 @@ test('Firebase account sessions, actor authorization, and real-account isolation
   const { createAccountAuth, initAccountTables, authConfiguration } = await import('../server/auth.ts');
   const { authorizeAccount } = await import('../server/accountAccess.ts');
   const { default: api } = await import('../server/routes.ts');
+  const {NewsService}=await import('../server/newsService.ts');
   db.exec('BEGIN');
   initDatabase({ demo: false });
   initAccountTables();
   db.exec('COMMIT');
+  NewsService.initTables({demo:false});
   assert.equal(db.prepare('SELECT COUNT(*) n FROM users').get().n, 0);
   const origin = 'https://pocketalbum.example';
   const claims = (uid, provider = 'password', verified = true, age = 0) => ({
@@ -238,6 +240,15 @@ test('Firebase account sessions, actor authorization, and real-account isolation
   assert.equal((await request('/admin/hub/suggestions',{cookie:bob.cookie})).status,403);
   assert.equal((await adminReq('/admin/hub/suggestions/'+suggestion.id,{action:'resolved',reason:'Test review'})).status,200);
   assert.equal((await get('/admin/hub/suggestions',owner)).find(row=>row.id===suggestion.id).state,'resolved');
+  db.prepare(`INSERT INTO news_articles(id,source_id,source_name,original_url,title,publication_date,imported_date,image_url,summary,category,status,created_at,updated_at) VALUES('test-news','src_coinnews','Test Publisher','https://example.com/review','Test headline',?,?,'https://example.com/photo','Reserved pending summary','U.S. Coins','PENDING_REVIEW',?,?)`).run(now,now,now,now);
+  assert.equal((await request('/news/articles/test-news',{cookie:bob.cookie})).status,404);
+  assert.equal((await request('/admin/hub/news',{cookie:bob.cookie})).status,403);
+  assert.equal((await get('/admin/hub/news',owner))[0].id,'test-news');
+  assert.equal((await adminReq('/admin/hub/news/test-news',{action:'publish',reason:'Verified source rights'})).status,200);
+  const approved=await get('/news/articles/test-news',bob);
+  assert.equal(approved.status,'PUBLISHED');
+  assert.equal(approved.image_url,null);
+  assert.equal(approved.summary,'Read the original story at the publisher.');
   assert.ok((await get('/admin/hub/audit',owner)).length>=10);
   assert.equal(db.prepare("SELECT COUNT(*) n FROM chat_messages WHERE id LIKE 'safety-msg-%'").get().n,2);
   assert.ok(db.prepare("SELECT 1 FROM chat_groups WHERE id='safety-group'").get());

@@ -1,0 +1,6 @@
+# Replace pocketalbum.example with the permanent HTTPS hostname you own.
+# Point DNS at the VM and expose only HTTPS/HTTP and protected administrator SSH.
+pocketalbum.example {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:3000
+}

@@ -236,6 +236,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           <a href="/community-rules" className="text-brass underline font-semibold mr-5">Community rules</a>
           <a href="/account-deletion" className="text-red-800 underline font-semibold">Delete account and data</a>
           <a className="block mt-2 underline text-pine" href="/child-safety">Safety and reporting contact</a>
+          <a className="block mt-2 underline text-pine" href="/licenses/README.txt" target="_blank" rel="noreferrer">Image credits and licenses</a>
           <BlockedCollectors />
         </div>}
         {error && (

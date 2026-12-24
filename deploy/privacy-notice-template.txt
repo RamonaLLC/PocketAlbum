@@ -1,0 +1,31 @@
+POCKETALBUM PRIVACY NOTICE — OWNER REVIEW TEMPLATE
+Effective: [APPROVED EFFECTIVE DATE]
+
+1. About us
+PocketAlbum is operated by Ramona LLC. Our confirmed public privacy, support and safety contact is devinjjenkins90@gmail.com. The service is for people aged 18 and over.
+
+2. Information we use
+We ask for a self-reported birth date before account access to determine adult eligibility. PocketAlbum does not retain the submitted date of birth in its app database; it retains a short-lived eligibility token and, for eligible accounts, a confirmation and its timestamp.
+
+Firebase Authentication processes email, authentication provider and account identifiers for account creation, email verification, sign-in and account recovery. Passwords are handled by Firebase, not stored in the PocketAlbum database. PocketAlbum verifies identities and maintains secure server-managed sessions.
+
+You may provide a collector username, profile photograph and description, coin/bullion/colonial collection details, photographs, grading, certification and notes. Community activity includes friends, votes, group membership, messages and image attachments, mentions, reports, blocks, submissions and notifications. We record acceptance of community rules and moderation information, including action reasons and account or content restrictions, to operate the community and respond to safety issues.
+
+[CONFIRM ACTUAL INFRASTRUCTURE, REGION, LOGGING AND ANY ANALYTICS OR CRASH REPORTING. DO NOT CLAIM AN UNVERIFIED PROVIDER OR SETTINGS.]
+
+3. How information is used
+We use information to authenticate and secure accounts, operate collection records and community features, respond to support/safety requests, prevent abuse and administer the service. Collections default to private on new real accounts; your chosen profile and community activity may be visible to others depending on settings and where you post.
+
+Firebase/Google provide authentication services. The hosting provider operates the service infrastructure. Approved news links and publicly available reference material may lead to third-party services. If you expressly enable optional Facebook Page sharing, selected public collection achievements may be published on that Page; new real accounts default to sharing off. Those services have their own privacy practices.
+
+4. Retention and deletion
+We retain account and collection data while needed to provide the service and process verified deletion requests. You can request deletion in account settings or via the PocketAlbum website's account-deletion page.
+
+The deletion process revokes app access and removes the Firebase identity and associated PocketAlbum profile, collection items, uploads and social records. Shared groups may remain under another leader. Controlled external posts are processed for removal; third parties may retain independent copies. Failed deletion operations are retained for retry and review, not represented as complete before they finish.
+
+[CONFIRM ACTUAL LOG AND BACKUP EXPIRATION. PROPOSED: DAILY ENCRYPTED/OWNER-RESTRICTED BACKUPS WITH 30-DAY ROTATION, AND APPROPRIATE SHORT LOG RETENTION; DO NOT PUBLISH THIS AS AN ESTABLISHED PRACTICE UNTIL VERIFIED. ACCOUNT DATA REQUIRED FOR LEGAL/SECURITY PURPOSES MAY BE RETAINED ONLY AS NECESSARY.]
+
+5. Your choices and contact
+Manage your profile visibility, optional sharing and blocked accounts in PocketAlbum. The privacy notice and community/safety standards are available without signing in. For help with rights, deletion, privacy or safety, email devinjjenkins90@gmail.com. Do not send passwords or verification codes.
+
+[CONFIRM APPLICABLE REGIONAL RIGHTS, LEGAL BASES, TRANSFER AND BUSINESS CONTACT DETAILS WITH THE OPERATOR BEFORE APPROVAL.]

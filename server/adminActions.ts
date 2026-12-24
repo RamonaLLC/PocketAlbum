@@ -138,6 +138,27 @@ export function registerAdminActions(router:Router,db:DatabaseSync){
     });
     res.json({success:true});
   });
+  router.get('/admin/hub/news',admin,(req,res)=>{
+    const q=String(req.query.q||'').trim().slice(0,100);
+    res.json(db.prepare(`SELECT id,title AS name,source_name,original_url,summary AS content,status AS state,created_at
+      FROM news_articles WHERE status IN ('PENDING_REVIEW','REJECTED') AND (title LIKE ? OR source_name LIKE ?)
+      ORDER BY created_at DESC LIMIT 100`).all('%'+q+'%','%'+q+'%'));
+  });
+  router.post('/admin/hub/news/:id',admin,(req,res)=>{
+    const {action,reason}=req.body,id=req.params.id;
+    if(!reasonText(reason)||!['publish','reject'].includes(action))return res.status(400).json({error:'Choose a decision and review reason.'});
+    const article=db.prepare("SELECT id FROM news_articles WHERE id=? AND status IN ('PENDING_REVIEW','REJECTED')").get(id);
+    if(!article)return res.status(404).json({error:'Article not awaiting review.'});
+    // The admin confirms publication rights to the headline and link; do not
+    // automatically republish a third party's image or excerpt.
+    const operator=String(res.locals.accountId);
+    transaction(db,()=>{
+      db.prepare(`UPDATE news_articles SET status=?,image_url=NULL,summary='Read the original story at the publisher.',updated_at=? WHERE id=?`)
+        .run(action==='publish'?'PUBLISHED':'REJECTED',new Date().toISOString(),id);
+      recordAdminAction(db,operator,operator,'news',id,action,reasonText(reason)!);
+    });
+    res.json({success:true});
+  });
   router.get('/admin/hub/suggestions',admin,(req,res)=>{
     const q=String(req.query.q||'').trim().slice(0,100);
     res.json(db.prepare(`SELECT id,username,suggestion AS content,status AS state,created_at FROM app_suggestions WHERE username LIKE ? OR suggestion LIKE ? ORDER BY created_at DESC LIMIT 100`).all('%'+q+'%','%'+q+'%'));

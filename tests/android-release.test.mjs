@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {androidAssetLinks} from '../server/androidLinks.ts';
+import {releaseReferenceHolds} from '../src/referenceImageRelease.ts';
 import {canDisplaySeriesPhoto,seriesPhotos} from '../src/seriesPhotos.ts';
 
 test('Android links only advertise an explicitly valid package and public signing fingerprint',()=>{
@@ -25,7 +26,7 @@ test('Android manifest assets exist with declared PNG dimensions and preview-onl
   assert.ok(manifest.icons.some(i=>i.purpose==='maskable'));
   const references=Object.values(seriesPhotos);
   assert.ok(references.some(p=>p.src.startsWith('https://')));
-  assert.ok(references.every(p=>p.src.startsWith('/specimens/series/')===canDisplaySeriesPhoto(p,true)));
+  assert.ok(references.every(p=>(p.src.startsWith('/specimens/series/')&&!releaseReferenceHolds.includes(p.src))===canDisplaySeriesPhoto(p,true)));
   assert.ok(references.every(p=>canDisplaySeriesPhoto(p,false)));
 });
 

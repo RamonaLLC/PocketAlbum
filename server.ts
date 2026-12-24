@@ -27,7 +27,7 @@ async function startServer() {
   }
   initDatabase({ demo: !authConfig });
   if (authConfig) initAccountTables();
-  NewsService.initTables();
+  NewsService.initTables({demo:!authConfig});
 
   const app = express();
   app.disable('x-powered-by');
@@ -103,7 +103,7 @@ async function startServer() {
   }
 
   const bindHost = authConfig?.localOnly ? '127.0.0.1'
-    : authConfig ? '0.0.0.0'
+    : authConfig ? (process.env.POCKETALBUM_BIND_HOST==='127.0.0.1'?'127.0.0.1':'0.0.0.0')
     : (process.env.POCKETALBUM_PREVIEW_BIND === '0.0.0.0' ? '0.0.0.0' : '127.0.0.1');
   app.listen(PORT, bindHost, () => {
     console.log(`PocketAlbum server running at ${authConfig?.localOnly ? authConfig.origin : 'http://' + bindHost + ':' + PORT}`);
@@ -130,8 +130,10 @@ async function startServer() {
         newsRefreshRunning = false;
       }
     };
-    void refreshNews();
-    setInterval(() => void refreshNews(), 15 * 60 * 1000);
+    if(process.env.NODE_ENV!=='production'||process.env.POCKETALBUM_ENABLE_NEWS_INGESTION==='true'){
+      void refreshNews();
+      setInterval(() => void refreshNews(), 15 * 60 * 1000);
+    }
   });
 }
 

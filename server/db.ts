@@ -11,13 +11,13 @@ import {initAdminActions} from './adminActions.ts';
 import { initCommunitySafety } from './communitySafety.ts';
 import { awardBadges } from './badges.ts';
 
-// Ensure data directory exists
-const DATA_DIR = path.join(process.cwd(), 'data');
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
+// The production database must be on an explicitly selected persistent disk.
+const configuredPath=process.env.POCKETALBUM_DB_PATH;
+if(process.env.NODE_ENV==='production'&&(!configuredPath||!path.isAbsolute(configuredPath))){
+  throw new Error('Production requires an absolute persistent POCKETALBUM_DB_PATH.');
 }
-
-const DB_PATH = process.env.POCKETALBUM_DB_PATH || path.join(DATA_DIR, 'coin_collector.db');
+const DB_PATH=configuredPath||path.join(process.cwd(),'data','coin_collector.db');
+if(DB_PATH!==':memory:') fs.mkdirSync(path.dirname(path.resolve(DB_PATH)),{recursive:true});
 export const db = new DatabaseSync(DB_PATH);
 
 // Helper for generating UUIDs

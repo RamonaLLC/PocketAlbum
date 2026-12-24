@@ -1,3 +1,4 @@
+import {releaseReferenceAllowed} from './referenceImageRelease.ts';
 export { seriesAliases } from './seriesAliases.ts';
 
 export interface SeriesPhoto {
@@ -111,5 +112,5 @@ export const seriesPhotos: Record<string, SeriesPhoto> = {
 // Remote sources explicitly marked preview-only in the credits must never
 // be embedded in any release build. Keep their catalog notes and credits.
 export function canDisplaySeriesPhoto(photo:SeriesPhoto|undefined,release:boolean){
-  return !!photo && (!release || photo.src.startsWith('/specimens/series/'));
+  return !!photo && (!release || releaseReferenceAllowed(photo.src));
 }
