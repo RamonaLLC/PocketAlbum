@@ -11,6 +11,9 @@ test('verified deletion requests erase related account data durably and preserve
   db.exec('BEGIN');initDatabase({demo:false});initAccountTables();db.exec('COMMIT');
   t.after(()=>db.close());
   const a=accountForIdentity('delete-target'),b=accountForIdentity('keep-target');
+  const {acceptCommunityRules}=await import('../server/communityRules.ts');
+  const {COMMUNITY_RULES_VERSION}=await import('../shared/communityRules.ts');
+  acceptCommunityRules(db,a,COMMUNITY_RULES_VERSION);acceptCommunityRules(db,b,COMMUNITY_RULES_VERSION);
   const now=new Date().toISOString();
   const issue=db.prepare('SELECT id FROM album_issues LIMIT 1').get().id;
   db.prepare("INSERT INTO collection_items(id,owner_id,issue_id,condition_type,created_at,updated_at) VALUES(?,?,?,'raw',?,?)").run('coin-a',a,issue,now,now);
@@ -65,6 +68,8 @@ test('verified deletion requests erase related account data durably and preserve
   assert.equal(pendingDeletion(db,'delete-target'),false);
   assert.deepEqual(deleted,['delete-target']);
   assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM community_rules_acceptances WHERE user_id=?').get(a).n,0);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM community_rules_acceptances WHERE user_id=?').get(b).n,1);
 
   // HTTP request uses provider identity, not a UID supplied by the client.
   const origin='https://pocketalbum.example';

@@ -79,6 +79,21 @@ test('Firebase account sessions, actor authorization, and real-account isolation
   assert.notEqual(alice.id, bob.id);
   assert.equal((await login('alice-token')).id, alice.id);
   assert.equal((await request('/auth/me', { cookie: alice.cookie })).status, 200);
+  const { COMMUNITY_RULES_VERSION } = await import('../shared/communityRules.ts');
+  assert.equal((await (await request('/auth/me', {cookie:alice.cookie})).json()).communityRulesAccepted,false);
+  assert.equal((await request('/users', {cookie:alice.cookie})).status,403);
+  assert.equal((await request('/collection/item', {method:'POST', cookie:alice.cookie, body:{}})).status,403);
+  assert.equal((await request('/auth/community-rules', {method:'POST', body:{accepted:true,version:COMMUNITY_RULES_VERSION}})).status,401);
+  assert.equal((await request('/auth/community-rules', {method:'POST', cookie:alice.cookie, body:{accepted:false,version:COMMUNITY_RULES_VERSION}})).status,400);
+  assert.equal((await request('/auth/community-rules', {method:'POST', cookie:alice.cookie, body:{accepted:true,version:'old'}})).status,400);
+  assert.equal((await request('/auth/community-rules', {method:'POST', cookie:alice.cookie, body:{accepted:true,version:COMMUNITY_RULES_VERSION},requestOrigin:'https://evil.test'})).status,403);
+  for (const account of [alice,bob]) {
+    assert.equal((await request('/auth/community-rules', {method:'POST', cookie:account.cookie, body:{accepted:true,version:COMMUNITY_RULES_VERSION}})).status,200);
+    assert.equal((await (await request('/auth/me', {cookie:account.cookie})).json()).communityRulesAccepted,true);
+  }
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM community_rules_acceptances').get().n,2);
+  assert.equal((await request('/auth/community-rules', {method:'POST', cookie:alice.cookie, body:{accepted:true,version:COMMUNITY_RULES_VERSION}})).status,200);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM community_rules_acceptances').get().n,2);
   const profile = await (await request('/users/' + alice.id, { cookie: alice.cookie })).json();
   assert.equal(profile.is_collection_private, 1);
   assert.equal(profile.is_admin, 0);

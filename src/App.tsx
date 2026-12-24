@@ -17,6 +17,8 @@ import { ColonialsSection } from './components/ColonialsSection.tsx';
 import { Leaderboards } from './components/Leaderboards.tsx';
 import { ChatSection } from './components/ChatSection.tsx';
 import { SignIn, type AccountConfig } from './components/SignIn';
+import { CommunityRules } from './components/CommunityRules';
+import { COMMUNITY_RULES_VERSION } from '../shared/communityRules';
 import { ProfileModal } from './components/ProfileModal.tsx';
 import { FriendsModal } from './components/FriendsModal.tsx';
 import { QuickAddCoinModal } from './components/QuickAddCoinModal.tsx';
@@ -64,6 +66,7 @@ export default function App() {
   const [accountConfig, setAccountConfig] = useState<AccountConfig | null>(null);
   const [accountError, setAccountError] = useState('');
   const [authReady, setAuthReady] = useState(false);
+  const [pendingRulesUser, setPendingRulesUser] = useState<string | null>(null);
   const [welcomeUserId, setWelcomeUserId] = useState<string | null>(null);
   useEffect(() => {
     if (!currentUser?.id) return;
@@ -142,8 +145,9 @@ export default function App() {
           localStorage.removeItem('pocket_album_user_id');
           const session = await fetch('/api/auth/me', { cache: 'no-store' });
           if (session.ok) {
-            const { userId } = await session.json();
-            await loadUser(userId);
+            const { userId, communityRulesAccepted } = await session.json();
+            if (communityRulesAccepted) await loadUser(userId);
+            else setPendingRulesUser(userId);
           } else if (session.status !== 401) throw new Error('Could not check session');
         } else throw new Error('Unknown authentication configuration');
       } catch {
@@ -164,6 +168,26 @@ export default function App() {
     setFriendsCount(fList.length);
     setPendingRequestsCount(reqs.received?.length || 0);
     if (preview) localStorage.setItem('pocket_album_user_id', u.id);
+  };
+
+  const onRealSignIn = async (userId: string) => {
+    const response = await fetch('/api/auth/me', {cache:'no-store'});
+    if (!response.ok) throw new Error('Unable to check community rules.');
+    const session = await response.json();
+    if (session.userId !== userId) throw new Error('Session changed.');
+    if (session.communityRulesAccepted) await loadUser(userId);
+    else setPendingRulesUser(userId);
+  };
+
+  const acceptRules = async () => {
+    if (!pendingRulesUser) return;
+    const response = await fetch('/api/auth/community-rules', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({accepted:true,version:COMMUNITY_RULES_VERSION}),
+    });
+    if (!response.ok) throw new Error('Unable to accept community rules.');
+    await loadUser(pendingRulesUser);
+    setPendingRulesUser(null);
   };
 
   const logout = async () => {
@@ -325,9 +349,11 @@ export default function App() {
     }
   };
 
+  if (pendingRulesUser) return <CommunityRules onAccept={acceptRules} onLogout={logout} />;
+
   if (!currentUser) {
     if (authReady && accountError) return <main className="min-h-screen bg-sheet flex items-center justify-center p-4"><div role="alert">{accountError} <button className="underline" onClick={() => window.location.reload()}>Reload</button></div></main>;
-    if (authReady && accountConfig?.mode === 'firebase') return <SignIn config={accountConfig.firebase} onSignedIn={id => loadUser(id)} />;
+    if (authReady && accountConfig?.mode === 'firebase') return <SignIn config={accountConfig.firebase} onSignedIn={onRealSignIn} />;
     return (
       <div className="min-h-screen bg-sheet flex items-center justify-center text-secondary">
         <div className="text-center">

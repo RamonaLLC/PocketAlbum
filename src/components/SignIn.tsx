@@ -96,6 +96,7 @@ export function SignIn({ config, onSignedIn }: {
   return (
     <main className="min-h-screen bg-sheet flex items-center justify-center p-5">
       <section className="bg-paper border border-rule rounded-3xl max-w-md w-full p-7 shadow-xl">
+        <a href="/community-rules" className="block text-right text-xs underline">Community rules</a>
         <Coins className="w-10 h-10 mx-auto text-brass" aria-hidden="true" />
         <p className="text-center text-xs uppercase tracking-widest text-brass mt-3">PocketAlbum · Field Guide</p>
         <h1 className="text-center font-serif font-bold text-2xl text-ink mt-2">{title}</h1>

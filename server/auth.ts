@@ -5,6 +5,8 @@ import { getAuth, type Auth, type DecodedIdToken } from 'firebase-admin/auth';
 import { db } from './db.ts';
 import { provisionOwnerAdmin } from './ownerAdmin.ts';
 import { initDeletionTables, pendingDeletion, queueDeletion, deletionProcessor } from './accountDeletion.ts';
+import { initCommunityRules, acceptedCommunityRules, acceptCommunityRules, requireCommunityRules } from './communityRules.ts';
+import { COMMUNITY_RULES_VERSION } from '../shared/communityRules.ts';
 import { FacebookService } from './facebookService.ts';
 
 const COOKIE = '__Host-pocketalbum_session';
@@ -54,6 +56,7 @@ export function initAccountTables() {
     expires_at INTEGER NOT NULL
   )`);
   initDeletionTables(db);
+  initCommunityRules(db);
 }
 
 export function accountForIdentity(uid: string): string {
@@ -175,12 +178,20 @@ export function createAccountAuth(config: NonNullable<ReturnType<typeof authConf
       res.status(400).json({ error: 'Could not request deletion. Please sign in again or contact support.' });
     }
   });
-  router.get('/me', requireAccount, (_req, res) => res.json({ userId: res.locals.accountId }));
+  router.get('/me', requireAccount, (_req, res) => res.json({
+    userId: res.locals.accountId, communityRulesVersion: COMMUNITY_RULES_VERSION,
+    communityRulesAccepted: acceptedCommunityRules(db, res.locals.accountId)
+  }));
+  router.post('/community-rules', requireAccount, (req, res) => {
+    if (req.body?.accepted !== true || !acceptCommunityRules(db, res.locals.accountId, req.body?.version))
+      return res.status(400).json({error:'Please explicitly accept the current version of the community rules.'});
+    res.json({success:true, communityRulesVersion: COMMUNITY_RULES_VERSION});
+  });
   router.post('/logout', (req, res) => {
     const value = cookie(req);
     if (value) db.prepare('DELETE FROM auth_sessions WHERE session_hash = ?').run(sessionHash(value));
     res.clearCookie(COOKIE, cookieOptions);
     res.json({ success: true });
   });
-  return { router, guard: [noCache, sameOrigin, requireAccount], processDeletion };
+  return { router, guard: [noCache, sameOrigin, requireAccount, requireCommunityRules(db)], processDeletion };
 }
