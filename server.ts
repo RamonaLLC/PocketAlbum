@@ -30,6 +30,15 @@ async function startServer() {
   const app = express();
   const PORT = Number(process.env.PORT) || 3000;
 
+  // Local real-account mode uses only the loopback interface and the exact
+  // localhost host header (including the configured port).
+  if (authConfig?.localOnly) {
+    const allowedHost = new URL(authConfig.origin).host;
+    app.use((req, res, next) => {
+      if (req.get('host') !== allowedHost) return res.status(403).json({ error: 'Local preview only.' });
+      next();
+    });
+  }
   // Body parsing middleware (supporting multi-photo uploads / base64)
   app.use(express.json({ limit: '50mb' }));
   app.use(express.urlencoded({ extended: true, limit: '50mb' }));
@@ -66,8 +75,13 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, authConfig ? '0.0.0.0' : (process.env.POCKETALBUM_PREVIEW_BIND === '0.0.0.0' ? '0.0.0.0' : '127.0.0.1'), () => {
-    console.log(`Coin Collector server running at http://0.0.0.0:${PORT}`);
+  const bindHost = authConfig?.localOnly ? '127.0.0.1'
+    : authConfig ? '0.0.0.0'
+    : (process.env.POCKETALBUM_PREVIEW_BIND === '0.0.0.0' ? '0.0.0.0' : '127.0.0.1');
+  app.listen(PORT, bindHost, () => {
+    console.log(`PocketAlbum server running at ${authConfig?.localOnly ? authConfig.origin : 'http://' + bindHost + ':' + PORT}`);
+    // Do not activate publishing or other background jobs in real-auth local tests.
+    if (authConfig?.localOnly) return;
 
     // Facebook Automation publishing queue background runner (runs every 30 seconds)
     setInterval(() => {

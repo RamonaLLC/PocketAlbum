@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Local auth and persistent SQLite test databases
+data/*.db*

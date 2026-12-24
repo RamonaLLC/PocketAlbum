@@ -52,3 +52,26 @@ This is the web authentication milestone, not a production-certification claim o
 - Complete developer account and store testing requirements. Neither store approval can be guaranteed.
 
 Official policy: [Apple App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/), [Google Play account deletion](https://support.google.com/googleplay/android-developer/answer/10144311).
+
+## Local PC preview with real Firebase sign-in
+
+Use this only for development/testing with a dedicated test account, never for an internet-facing deployment. Chrome/Edge support Secure cookies on localhost; the app retains the Secure and HttpOnly cookie attributes. The local server binds to 127.0.0.1, checks the exact Host and Origin, and uses one-hour cookie lifetimes. Production rejects the local mode. ([Cookie documentation](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie))
+
+1. Check out the `store-compliance` branch in a separate local worktree/copy.
+2. Create an ignored local file named `.env.local-auth` (not the .env.example file):
+   ```
+   FIREBASE_PROJECT_ID=<projectId from Firebase console>
+   FIREBASE_WEB_API_KEY=<apiKey from Firebase console>
+   FIREBASE_AUTH_DOMAIN=<authDomain from Firebase console>
+   FIREBASE_WEB_APP_ID=<appId from Firebase console>
+   POCKETALBUM_PUBLIC_ORIGIN=http://localhost:3000
+   POCKETALBUM_DB_PATH=data/pocketalbum-auth-local.db
+   PORT=3000
+   GOOGLE_APPLICATION_CREDENTIALS=C:/your-private-folder/firebase-auth-test.json
+   ```
+   Firebase Web SDK values are available in Project settings → Your apps → PocketAlbum Web. This is public client config, not the server credential. Configure Application Default Credentials for a dedicated, least-privilege test service identity with the necessary Firebase Authentication permissions. Keep its private key, if one is required, **outside the repository**, on the local machine. Do not share the key through chat or use an existing production credential. Prefer managed identity or another keyless credential where available.
+3. In Firebase Authentication → Settings → Authorized domains, verify that `localhost` is present for testing. Remove it from the eventual production project when it is no longer needed.
+4. In the new worktree run `npm ci`, `npm run build`, then `npm run start:local-auth`. Open **http://localhost:3000** in Chrome/Edge (not 127.0.0.1). Email/password and Google sign-in should reach the configured Firebase project. Google may need a pop-up permission.
+5. Use dedicated test accounts, and sign out when done. Do not point the preview at a live collection database. Do not try to expose the preview via another host or a port forwarding service; use the HTTPS production/staging setup instead.
+
+There is no need to configure a public website to test on localhost. The actual Firebase login and session exchange are pending manual testing with the configured, non-demo credentials.

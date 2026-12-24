@@ -13,17 +13,27 @@ export function authConfiguration() {
     if (process.env.NODE_ENV === 'production') throw new Error('Demo authentication is forbidden in production.');
     return null;
   }
+  const localOnly = process.env.POCKETALBUM_AUTH_MODE === 'local';
+  if (localOnly && process.env.NODE_ENV === 'production') {
+    throw new Error('Local authentication is forbidden in production.');
+  }
   const apiKey = process.env.FIREBASE_WEB_API_KEY;
   const authDomain = process.env.FIREBASE_AUTH_DOMAIN;
   const projectId = process.env.FIREBASE_PROJECT_ID;
   const appId = process.env.FIREBASE_WEB_APP_ID;
   const origin = process.env.POCKETALBUM_PUBLIC_ORIGIN;
-  if (!apiKey || !authDomain || !projectId || !appId || !origin ||
-      !origin.startsWith('https://') || new URL(origin).origin !== origin) {
+  const port = Number(process.env.PORT) || 3000;
+  const allowedOrigin = localOnly
+    ? origin === 'http://localhost:' + port
+    : !!origin && origin.startsWith('https://') && new URL(origin).origin === origin;
+  if (!apiKey || !authDomain || !projectId || !appId || !origin || !allowedOrigin) {
     throw new Error('Real accounts require Firebase web settings and an HTTPS POCKETALBUM_PUBLIC_ORIGIN. For local demo only set POCKETALBUM_AUTH_MODE=preview.');
   }
   if (process.env.FIREBASE_AUTH_EMULATOR_HOST) throw new Error('Firebase Auth emulator is not allowed in real-account mode.');
-  return { publicConfig: { apiKey, authDomain, projectId, appId }, origin };
+  if (localOnly && !process.env.POCKETALBUM_DB_PATH) {
+    throw new Error('Local authentication requires a separate POCKETALBUM_DB_PATH.');
+  }
+  return { publicConfig: { apiKey, authDomain, projectId, appId }, origin, localOnly };
 }
 
 export function initAccountTables() {
@@ -74,6 +84,7 @@ export function validIdentity(token: DecodedIdToken, recent = false) {
 
 export function createAccountAuth(config: NonNullable<ReturnType<typeof authConfiguration>>, firebaseAuth?: Auth) {
   const auth = firebaseAuth ?? getAuth(initializeApp({ credential: applicationDefault(), projectId: config.publicConfig.projectId }));
+  const lifetime = config.localOnly ? 60 * 60 * 1000 : LIFETIME;
   const router = express.Router();
   const sameOrigin: RequestHandler = (req, res, next) => {
     if (!['GET', 'HEAD'].includes(req.method) && req.get('origin') !== config.origin) {
@@ -107,11 +118,11 @@ export function createAccountAuth(config: NonNullable<ReturnType<typeof authConf
       if (typeof idToken !== 'string' || idToken.length > 10000) return res.status(400).json({ error: 'Invalid sign-in request.' });
       const token = await auth.verifyIdToken(idToken, true);
       if (!validIdentity(token, true)) return res.status(401).json({ error: 'Verify your email and sign in again.' });
-      const session = await auth.createSessionCookie(idToken, { expiresIn: LIFETIME });
+      const session = await auth.createSessionCookie(idToken, { expiresIn: lifetime });
       const id = accountForIdentity(token.uid);
       db.prepare('DELETE FROM auth_sessions WHERE expires_at <= ?').run(Date.now());
-      db.prepare('INSERT OR REPLACE INTO auth_sessions (session_hash, firebase_uid, expires_at) VALUES (?, ?, ?)').run(sessionHash(session), token.uid, Date.now() + LIFETIME);
-      res.cookie(COOKIE, session, { ...cookieOptions, maxAge: LIFETIME });
+      db.prepare('INSERT OR REPLACE INTO auth_sessions (session_hash, firebase_uid, expires_at) VALUES (?, ?, ?)').run(sessionHash(session), token.uid, Date.now() + lifetime);
+      res.cookie(COOKIE, session, { ...cookieOptions, maxAge: lifetime });
       res.json({ userId: id });
     } catch {
       res.status(401).json({ error: 'Could not start a session. Sign in again.' });

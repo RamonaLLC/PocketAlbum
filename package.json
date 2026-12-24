@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "preview:sync": "node scripts/sync-local-preview.mjs",
     "clean": "rm -rf dist build server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "start:local-auth": "node --env-file=.env.local-auth -e \"process.env.NODE_ENV='development'; process.env.POCKETALBUM_AUTH_MODE='local'; require('./build/server.cjs')\""
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

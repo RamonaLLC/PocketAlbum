@@ -111,5 +111,23 @@ test('Firebase account sessions, actor authorization, and real-account isolation
   t.mock.method(process, 'emitWarning', () => {});
   process.env.POCKETALBUM_AUTH_MODE = 'preview'; process.env.NODE_ENV = 'production';
   assert.throws(() => authConfiguration(), /forbidden/);
-  delete process.env.POCKETALBUM_AUTH_MODE; delete process.env.NODE_ENV;
+  Object.assign(process.env, {
+    FIREBASE_WEB_API_KEY: 'test', FIREBASE_AUTH_DOMAIN: 'example.test', FIREBASE_PROJECT_ID: 'test',
+    FIREBASE_WEB_APP_ID: 'test', POCKETALBUM_PUBLIC_ORIGIN: 'http://localhost:3000', PORT: '3000',
+    POCKETALBUM_AUTH_MODE: 'local'
+  });
+  assert.throws(() => authConfiguration(), /forbidden/);
+  process.env.NODE_ENV = 'development';
+  assert.equal(authConfiguration().localOnly, true);
+  process.env.POCKETALBUM_PUBLIC_ORIGIN = 'http://example.test:3000';
+  assert.throws(() => authConfiguration(), /Real accounts require/);
+  process.env.POCKETALBUM_PUBLIC_ORIGIN = 'http://localhost:3001';
+  assert.throws(() => authConfiguration(), /Real accounts require/);
+  delete process.env.POCKETALBUM_AUTH_MODE;
+  process.env.POCKETALBUM_PUBLIC_ORIGIN = 'http://localhost:3000';
+  assert.throws(() => authConfiguration(), /Real accounts require/);
+  process.env.POCKETALBUM_PUBLIC_ORIGIN = 'https://staging.example.test';
+  assert.equal(authConfiguration().localOnly, false);
+  delete process.env.NODE_ENV;
+
 });
