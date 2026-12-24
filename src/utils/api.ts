@@ -37,8 +37,8 @@ export async function fetchSeriesById(seriesId: string): Promise<CoinSeries> {
   return res.json();
 }
 
-export async function fetchIssuesForSeries(seriesId: string): Promise<CoinIssue[]> {
-  const res = await fetch(`${BASE_URL}/issues?series_id=${seriesId}`);
+export async function fetchIssuesForSeries(seriesId: string, strike?: 'proof' | 'circulation'): Promise<CoinIssue[]> {
+  const res = await fetch(`${BASE_URL}/issues?series_id=${encodeURIComponent(seriesId)}${strike ? '&strike=' + strike : ''}`);
   if (!res.ok) throw new Error('Failed to fetch issues');
   return res.json();
 }
@@ -68,7 +68,7 @@ export async function fetchCoinItem(id: string): Promise<CollectionItem> {
   return res.json();
 }
 
-export async function addCoinItem(item: Omit<Partial<CollectionItem>, 'photos'> & { photos?: string[] }): Promise<CollectionItem> {
+export async function addCoinItem(item: Omit<Partial<CollectionItem>, 'photos'> & { photos?: string[]; photo_kinds?: import('../types').CoinPhotoKind[] }): Promise<CollectionItem> {
   const res = await fetch(`${BASE_URL}/collection/item`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -81,7 +81,7 @@ export async function addCoinItem(item: Omit<Partial<CollectionItem>, 'photos'> 
   return res.json();
 }
 
-export async function updateCoinItem(id: string, item: Omit<Partial<CollectionItem>, 'photos'> & { photos?: string[] }): Promise<CollectionItem> {
+export async function updateCoinItem(id: string, item: Omit<Partial<CollectionItem>, 'photos'> & { photos?: string[]; photo_kinds?: import('../types').CoinPhotoKind[] }): Promise<CollectionItem> {
   const res = await fetch(`${BASE_URL}/collection/item/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
@@ -576,7 +576,7 @@ export async function reportChatUser(data: {
   message_id?: string;
   reason?: string;
   channel?: string;
-}): Promise<{ success: boolean; distinct_reports: number; auto_banned: boolean; message: string }> {
+}): Promise<{ success: boolean; distinct_reports: number; message_hidden: boolean }> {
   const res = await fetch(`${BASE_URL}/chat/report`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -587,6 +587,34 @@ export async function reportChatUser(data: {
     throw new Error(err.error || 'Failed to submit report');
   }
   return res.json();
+}
+
+export interface ChatMessageReview {
+  id: string;
+  channel_id: string;
+  content: string;
+  image_url?: string | null;
+  sender_username: string;
+  state: 'pending' | 'hidden';
+  report_count: number;
+  reports: { reason: string; reporter_username: string; created_at: string }[];
+}
+
+export async function fetchChatMessageReviews(moderatorId: string): Promise<ChatMessageReview[]> {
+  const res = await fetch(`${BASE_URL}/admin/chat-message-reports?moderator_id=${encodeURIComponent(moderatorId)}`);
+  if (!res.ok) throw new Error('Could not load message reports.');
+  return res.json();
+}
+
+export async function resolveChatMessageReview(id: string, moderatorId: string, decision: 'approve' | 'remove') {
+  const res = await fetch(`${BASE_URL}/admin/chat-message-reports/${encodeURIComponent(id)}/resolve`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ moderator_id: moderatorId, decision }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || 'Could not review message.');
+  }
 }
 
 export async function fetchAdminChatReports(): Promise<any[]> {

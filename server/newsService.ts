@@ -825,12 +825,6 @@ export class NewsService {
     // Update article counts for sources
     this.updateSourceArticleCounts();
 
-    // Trigger asynchronous ingestion of latest live items from connected sources
-    setTimeout(() => {
-      this.fetchFromConnectedSources().catch(err => {
-        console.error('Background feed ingestion note:', err?.message);
-      });
-    }, 1500);
   }
 
   // Update article count for all sources
@@ -1121,10 +1115,9 @@ export class NewsService {
 
     const now = new Date().toISOString();
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 12000);
     try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 12000);
-
       const res = await fetch(source.endpoint.trim(), {
         signal: controller.signal,
         headers: {
@@ -1132,8 +1125,6 @@ export class NewsService {
           'Accept': 'application/rss+xml, application/atom+xml, text/xml, application/xml, */*',
         },
       });
-      clearTimeout(timeoutId);
-
       if (!res.ok) {
         const errorMsg = `HTTP ${res.status}: ${res.statusText}`;
         db.prepare(`
@@ -1146,6 +1137,9 @@ export class NewsService {
 
       const xml = await res.text();
       const parsed = this.parser.parse(xml);
+      if (!parsed.rss?.channel && !parsed.feed) {
+        throw new Error('Endpoint did not return a supported RSS or Atom feed.');
+      }
 
       let items: any[] = [];
       if (parsed.rss && parsed.rss.channel) {
@@ -1185,8 +1179,9 @@ export class NewsService {
           link = item.link;
         } else if (item.link?.['@_href']) {
           link = item.link['@_href'];
-        } else if (Array.isArray(item.link) && item.link[0]?.['@_href']) {
-          link = item.link[0]['@_href'];
+        } else if (Array.isArray(item.link)) {
+          link = (item.link.find((entry: any) => entry?.['@_rel'] === 'alternate')
+            ?? item.link.find((entry: any) => !entry?.['@_rel']))?.['@_href'] || '';
         }
         if (!link) continue;
 
@@ -1262,6 +1257,8 @@ export class NewsService {
         WHERE id = ?
       `).run(now, err.message, now, sourceId);
       return { success: false, addedCount: 0, error: err.message };
+    } finally {
+      clearTimeout(timeoutId);
     }
   }
 

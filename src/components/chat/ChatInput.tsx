@@ -41,6 +41,10 @@ export const ChatInput: React.FC<ChatInputProps> = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => {
+    if (imageUrl) inputRef.current?.focus();
+  }, [imageUrl]);
+
   // Load collector accounts for @ tagging
   useEffect(() => {
     const loadUsers = async () => {
@@ -111,6 +115,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
+      reader.onerror = () => setErrorMsg('Could not read this photo. Please try another file.');
       reader.onload = () => {
         if (typeof reader.result === 'string') {
           setImageUrl(reader.result);
@@ -118,6 +123,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
         }
       };
       reader.readAsDataURL(file);
+      e.target.value = '';
     }
   };
 
@@ -180,10 +186,11 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             src={imageUrl}
             alt="Upload thumbnail"
             referrerPolicy="no-referrer"
-            className="w-10 h-10 object-cover rounded-lg border border-rule/60"
+            className="w-16 h-12 object-contain rounded-lg border border-rule/60"
           />
           <div className="text-xs text-ink pr-2">
             <span className="font-semibold text-pine">Photo attached</span>
+            <span className="block text-secondary">Add a message below before sending.</span>
           </div>
           <button
             type="button"
@@ -215,7 +222,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
               Temporarily Blocked from Messaging in All Chats
             </div>
             <p className="text-secondary mt-0.5">
-              Your account received 5 reports from separate accounts and is restricted from sending messages in all chat groups and Universal Chat.
+                Messaging is currently restricted. Contact a moderator for details.
             </p>
             <div className="text-[11px] text-rose-800/80 mt-1">
               {currentUser.chat_ban_expires_at ? (
@@ -261,7 +268,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
               type="text"
               value={inputText}
               onChange={handleInputChange}
-              placeholder="Write a message…" aria-label={`Message ${channelName}`}
+              placeholder={imageUrl ? 'Add a message to your photo…' : 'Write a message…'} aria-label={`Message ${channelName}`}
               maxLength={1000}
               className="w-full px-4 py-2.5 bg-sheet border border-rule/50 rounded-2xl text-xs sm:text-sm text-ink placeholder-secondary/60 focus:outline-none focus:border-pine shadow-inner"
             />
@@ -291,7 +298,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
           <div className="w-full max-w-sm bg-paper border border-rule/70 rounded-3xl p-5 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
               <h4 className="text-sm font-serif font-bold text-ink flex items-center gap-2">
-                <Image className="w-4 h-4 text-pine" /> Attach Coin Image
+                <Image className="w-4 h-4 text-pine" /> Attach a picture
               </h4>
               <button
                 onClick={() => setShowImageModal(false)}
@@ -300,6 +307,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                 <X className="w-4 h-4" />
               </button>
             </div>
+            <p className="text-xs text-secondary">After attaching, add a message in the chat field before sending.</p>
 
             {/* Choose from device */}
             <div>

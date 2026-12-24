@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { User, CollectionItem } from './types.ts';
 import {
   fetchUserProfile,
+  fetchSeriesById,
   fetchUsers,
   toggleVote,
   removeFriend,
@@ -25,13 +26,21 @@ import { NewsCenter } from './components/news/NewsCenter.tsx';
 import { Coins, Shield, Compass, Heart, ArrowLeft, Award, UserPlus, UserCheck,
   Clock, Check, AlertTriangle, ShieldAlert, Eye, EyeOff } from 'lucide-react';
 import { AlbumHeading, FieldGuideHeader, FieldGuideNav, ProfileStats, type Section } from './components/FieldGuide';
+import { albumRoute, goToCatalog, goToSection, pushAlbumRoute, type CollectionCategory } from './albumNavigation';
+import { claimAccountWelcome, WelcomeBanner } from './components/WelcomeBanner';
 
 export default function App() {
   // Navigation tabs: 'collection' | 'leaderboards' | 'chat' | 'news'
-  const [activeTab, setActiveTab] = useState<Section>('collection');
+  const [activeTab, setActiveTab] = useState<Section>(() => {
+    const route = albumRoute();
+    return route?.page === 'section' ? route.tab : 'collection';
+  });
   const [searching, setSearching] = useState(false);
 
   const navigate = (section: Section) => {
+    if (section === 'collection') goToCatalog(collectionCategory);
+    else goToSection(section, collectionCategory);
+    setCatalogVersion(v => v + 1);
     setSearching(false);
     setActiveTab(section);
     setViewingUser(null);
@@ -41,8 +50,8 @@ export default function App() {
 
 
   // Collection sub-categories: 'coins' | 'bullion' | 'colonials' | 'commemoratives'
-  const [collectionCategory, setCollectionCategory] = useState<'coins' | 'bullion' | 'colonials' | 'commemoratives'>('coins');
-  const hasSeries = collectionCategory === 'coins' || collectionCategory === 'commemoratives';
+  const [collectionCategory, setCollectionCategory] = useState<CollectionCategory>(() => albumRoute()?.category ?? 'coins');
+  const [catalogVersion, setCatalogVersion] = useState(0);
   const [photoMode, setPhotoMode] = useState(() => localStorage.getItem('pocketalbum.seriesView') === 'photos');
   const togglePhotoMode = () => {
     setPhotoMode(!photoMode);
@@ -51,6 +60,15 @@ export default function App() {
 
   // Current logged in user (persisted in localStorage or default to Devin)
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [welcomeUserId, setWelcomeUserId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!currentUser?.id) return;
+    let active = true;
+    claimAccountWelcome(currentUser.id).then(show => {
+      if (active && show) setWelcomeUserId(currentUser.id);
+    }).catch(err => console.error('Welcome check failed:', err));
+    return () => { active = false; };
+  }, [currentUser?.id]);
 
   // If viewing someone else's public collection
   const [viewingUser, setViewingUser] = useState<User | null>(null);
@@ -68,8 +86,29 @@ export default function App() {
   const [friendConfirmModal, setFriendConfirmModal] = useState<{ id: string; username: string } | null>(null);
   const [isRemovingFriend, setIsRemovingFriend] = useState(false);
 
-  // Direct navigation target from News Center or external pathways
-  const [targetSeriesId, setTargetSeriesId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!albumRoute()) goToCatalog('coins', undefined, true);
+    function restore() {
+      const route = albumRoute();
+      if (!route) return;
+      setCollectionCategory(route.category);
+      setActiveTab(route.page === 'section' ? route.tab : 'collection');
+      setViewingUser(null);
+      setSearching(false);
+    }
+    window.addEventListener('popstate', restore);
+    return () => window.removeEventListener('popstate', restore);
+  }, []);
+
+  function selectCategory(category: CollectionCategory) {
+    if (category === collectionCategory) {
+      const route = albumRoute();
+      if (route?.page === 'album') window.history.back();
+      return;
+    }
+    goToCatalog(category);
+    setCollectionCategory(category);
+  }
 
   // Breadcrumb / Screen history tracking to always allow returning to the exact previous screen
   const [screenHistory, setScreenHistory] = useState<{
@@ -77,6 +116,7 @@ export default function App() {
     category: 'coins' | 'bullion' | 'colonials' | 'commemoratives';
     viewingUserId: string | null;
     fromFriendsModal?: boolean;
+    scrollY: number;
   }[]>([]);
 
 
@@ -141,28 +181,23 @@ export default function App() {
 
   const handleViewOtherUser = async (targetUserId: string, options?: { fromFriendsModal?: boolean }) => {
     if (!currentUser) return;
-    if (targetUserId === currentUser.id) {
-      setViewingUser(null);
-      setActiveTab('collection');
-      return;
-    }
+    if (viewingUser?.id === targetUserId) return;
 
     setSearching(false);
-    // Save previous screen state before navigating to target user
-    setScreenHistory(prev => [
-      ...prev,
-      {
-        tab: activeTab,
-        category: collectionCategory,
-        viewingUserId: viewingUser ? viewingUser.id : null,
-        fromFriendsModal: options?.fromFriendsModal ?? false,
-      },
-    ]);
+    const previous = {
+      tab: activeTab,
+      category: collectionCategory,
+      viewingUserId: viewingUser ? viewingUser.id : null,
+      fromFriendsModal: options?.fromFriendsModal ?? false,
+      scrollY: window.scrollY,
+    };
 
     try {
       const profile = await fetchUserProfile(targetUserId, currentUser.id);
+      setScreenHistory(prev => [...prev, previous]);
       setViewingUser(profile);
       setActiveTab('collection');
+      window.scrollTo({ top: 0, behavior: 'instant' });
     } catch (err) {
       console.error('Failed to fetch user collection:', err);
     }
@@ -178,6 +213,7 @@ export default function App() {
 
     const previous = screenHistory[screenHistory.length - 1];
     setScreenHistory(prev => prev.slice(0, -1));
+    const restoreScroll = () => requestAnimationFrame(() => window.scrollTo({ top: previous.scrollY, behavior: 'instant' }));
 
     if (previous.viewingUserId) {
       // Return to previously viewed profile
@@ -203,6 +239,7 @@ export default function App() {
         setIsFriendsOpen(true);
       }
     }
+    restoreScroll();
   };
 
   const handleVoteForViewingUser = async () => {
@@ -294,17 +331,21 @@ export default function App() {
         pending={pendingRequestsCount}
         searching={searching}
         onSearch={() => {
+          if (activeTab !== 'collection') navigate('collection');
           setActiveTab('collection');
           setSearching(!searching);
           window.scrollTo({ top: 0, behavior: 'instant' });
         }}
         onSettings={() => setIsProfileOpen(true)}
+        onRefreshProfile={() => {
+          fetchUserProfile(currentUser.id).then(setCurrentUser).catch(err => console.error('Profile refresh failed:', err));
+        }}
         onFriends={() => setIsFriendsOpen(true)}
         onAdmin={() => setIsFacebookAdminOpen(true)}
       />
       <main className={activeTab === 'collection' ? 'guide-content' : 'guide-content secondary-page'}>
-        {/* Banner when viewing someone else's public collection */}
-        {!isViewingSelf && (
+        {/* A profile opened from another screen always has a return action. */}
+        {viewingUser && (
           <div className="bg-paper border border-rule/60 rounded-2xl p-3.5 sm:p-4 flex flex-col gap-3.5 sm:gap-4 mt-5 shadow-xl shadow-ink/10 w-full max-w-full overflow-hidden">
             <div className="flex items-center gap-3 min-w-0">
               <img
@@ -330,6 +371,7 @@ export default function App() {
 
             {/* Action buttons: structured so NOTHING ever bleeds off-screen */}
             <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 w-full md:w-auto shrink-0">
+              {!isViewingSelf && <>
               {/* Vote for this user */}
               <button
                 onClick={handleVoteForViewingUser}
@@ -378,6 +420,7 @@ export default function App() {
                   </>
                 )}
               </button>
+              </>}
 
               {/* Return to last screen: spans 2 columns on mobile, auto width on desktop, wrapped text */}
               <button
@@ -393,7 +436,7 @@ export default function App() {
 
         {/* View 1: Collection Dashboard (My Collection or Other User's Collection) */}
         {activeTab === 'collection' && (
-          <div className={photoMode && hasSeries ? 'min-w-0 photo-view' : 'min-w-0'}>
+          <div className={photoMode ? 'min-w-0 photo-view' : 'min-w-0'}>
             <AlbumHeading user={displayUser} />
 
             {/* If other user's collection is private, show private notification */}
@@ -438,7 +481,7 @@ export default function App() {
                 <div className="catalog-toolbar">
                   <header>
                     <h2>Browse albums</h2>
-                    {hasSeries && (
+                    {collectionCategory === 'coins' && (
                       <button type="button" className="series-toggle" onClick={togglePhotoMode}
                         aria-label="Coin photo view" aria-pressed={photoMode}
                         title={photoMode ? 'Show series banners' : 'Show coin photos and facts'}>
@@ -454,7 +497,7 @@ export default function App() {
                       ['commemoratives', 'Commemoratives', Award],
                     ] as const).map(([value, label, Icon]) => (
                       <button key={value} aria-pressed={collectionCategory === value}
-                        onClick={() => setCollectionCategory(value)}>
+                        onClick={() => selectCategory(value)}>
                         <Icon size={16} />{label}
                       </button>
                     ))}
@@ -464,6 +507,8 @@ export default function App() {
                 {/* Render Category View */}
                 {collectionCategory === 'coins' && (
                   <CoinsExplorer
+                    key={'coins-' + catalogVersion}
+                    category="coins"
                     layout={currentUser.album_layout}
                     refreshKey={displayUser.coins_count}
                     photoMode={photoMode}
@@ -471,8 +516,6 @@ export default function App() {
                     userId={displayUser.id}
                     isReadOnly={!isViewingSelf}
                     onCollectionUpdated={() => loadUser(currentUser.id)}
-                    targetSeriesId={targetSeriesId}
-                    onClearTargetSeries={() => setTargetSeriesId(null)}
                   />
                 )}
 
@@ -494,9 +537,11 @@ export default function App() {
 
                 {collectionCategory === 'commemoratives' && (
                   <CoinsExplorer
+                    key={'commemoratives-' + catalogVersion}
+                    category="commemoratives"
                     layout={currentUser.album_layout}
                     refreshKey={displayUser.coins_count}
-                    photoMode={photoMode}
+                    photoMode={false}
                     viewerId={currentUser.id}
                     userId={displayUser.id}
                     isReadOnly={!isViewingSelf}
@@ -504,8 +549,6 @@ export default function App() {
                     forceDenominationId="denom_commem"
                     categoryTitle="U.S. Commemorative Issues"
                     categorySubtitle="Official United States commemorative silver, gold, clad, and medal series albums"
-                    targetSeriesId={targetSeriesId}
-                    onClearTargetSeries={() => setTargetSeriesId(null)}
                   />
                 )}
                 </section>
@@ -515,31 +558,43 @@ export default function App() {
         )}
 
         {/* View 2: Leaderboards */}
-        {activeTab === 'leaderboards' && (
-          <Leaderboards
-            currentUserId={currentUser.id}
-            onViewUserCollection={(targetId) => handleViewOtherUser(targetId)}
-          />
+        {(activeTab === 'leaderboards' || screenHistory.some(screen => screen.tab === 'leaderboards')) && (
+          <div hidden={activeTab !== 'leaderboards'}>
+            <Leaderboards
+              currentUserId={currentUser.id}
+              onViewUserCollection={(targetId) => handleViewOtherUser(targetId)}
+            />
+          </div>
         )}
 
         {/* View 3: Chat */}
-        {activeTab === 'chat' && (
-          <ChatSection
-            currentUser={currentUser}
-            onViewUserCollection={(targetId) => handleViewOtherUser(targetId)}
-          />
+        {(activeTab === 'chat' || screenHistory.some(screen => screen.tab === 'chat')) && (
+          <div hidden={activeTab !== 'chat'}>
+            <ChatSection
+              key={'chat-' + catalogVersion}
+              currentUser={currentUser}
+              isActive={activeTab === 'chat'}
+              onViewUserCollection={(targetId) => handleViewOtherUser(targetId)}
+            />
+          </div>
         )}
 
         {/* View 4: News Center */}
         {activeTab === 'news' && (
           <NewsCenter
             currentUser={currentUser}
-            onNavigateToSeries={(seriesId) => {
-              setTargetSeriesId(seriesId);
-              setActiveTab('collection');
-              setCollectionCategory('coins');
-              setViewingUser(null);
-              setScreenHistory([]);
+            onNavigateToSeries={async (seriesId) => {
+              try {
+                const series = await fetchSeriesById(seriesId);
+                if (!series) return;
+                const category = series.denomination_id === 'denom_commem' ? 'commemoratives' : 'coins';
+                goToCatalog(category, series.denomination_id);
+                pushAlbumRoute({ page: 'album', category, seriesId: series.id, denominationId: series.denomination_id });
+                setActiveTab('collection');
+                setCollectionCategory(category);
+                setViewingUser(null);
+                setScreenHistory([]);
+              } catch (err) { console.error('Could not open series:', err); }
             }}
           />
         )}
@@ -584,6 +639,13 @@ export default function App() {
           onClose={() => setIsFacebookAdminOpen(false)}
           adminUserId={currentUser.id}
         />
+      )}
+
+      {welcomeUserId === currentUser.id && (
+        <WelcomeBanner onClose={() => setWelcomeUserId(null)} onOpenAlbum={() => {
+          setWelcomeUserId(null);
+          navigate('collection');
+        }} />
       )}
 
       {/* Profile & Account Switcher Modal */}

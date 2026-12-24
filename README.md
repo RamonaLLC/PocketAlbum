@@ -9,13 +9,17 @@ npm run dev
 
 Open [PocketAlbum](http://127.0.0.1:3000/). Select the eye beside **Browse albums** for the coin guide. Press it again for the original banners. The browser remembers this choice for coin and commemorative series. Duplicate series from the two imports share a single album. Existing coins retain their original issue IDs.
 
+The separate local production preview in `work/local-preview` needs its frontend synced after a build. Run `npm run build` followed by `npm run preview:sync`, then refresh the browser. The sync leaves the preview database untouched.
+
 Series are listed by their first minting year. Album slots, Quick Add results, collection searches and **All coins** run from oldest to newest. Undated colonial pieces appear last. **Recently added** keeps the four newest additions.
 
 ## Album layout
 
 Use **Add another** beside a filled date to save another coin with its own photos and grade. Each date slot counts once toward completion regardless of how many copies you own.
 
-Select your profile, then **Account settings**. **Show All Album** gives each coin a separate slot. **Stack Album** groups all years in a series by default. Use **Stack by** to group only copies of the same date and mint. Open a stack to see a chronological list, then select a coin to view its photos and details. Layout saves automatically to your account. The date album and the varieties and errors album keep separate stacks.
+Select your profile, then **Account settings**. **Show All Album** gives each coin a separate slot. **Stack Album** groups coins by all years or by the same date and mint using **Stack by**. Series open on the dated album grid. When stacking all years, select **View all years in one stack** to open that view. Open a stack to see a chronological list, then select a coin to view its photos and details. Layout saves automatically to your account. The date album and the varieties and errors album keep separate stacks.
+
+Select a series to open its album. Select a date or a variety or error slot to view its coins or add one. **Back to album** closes the editor, and the denomination button returns to the series list. The browser Back button follows the same sequence.
 
 From **All years**, select **Back to album** to return to the current series and page. The denomination button on that page takes you to the series list. **View all years in one stack** reopens the stack without changing your account settings.
 
@@ -36,6 +40,12 @@ In the admin profile menu, select **Facebook automation**. Verify the intended P
 The running server checks for scheduled posts every 30 seconds. It uses collection votes for the weekly top three on Sunday at 00:00 UTC and separate coin votes for the daily winner at 15:00 UTC. Results with no votes are skipped. Welcomes are triggered by a first coin. Administrators can compose a Page post under **Page Connection**. Posts are text only. Private collections and sharing preferences are respected.
 
 This is a local preview with sample accounts and a profile switcher. Use only on a trusted machine. Before hosting a public service, add authenticated user and admin sessions and use a production database with real accounts.
+
+## News refresh and hosting
+
+The server checks enabled RSS and Atom sources on startup and every 15 minutes while it runs. The news page refreshes its displayed stories every five minutes while visible and when you return to it. New stories requiring approval remain pending until published by an administrator.
+
+For production, build with `npm run build` and start with `npm start` on Node.js 24. The host must keep the server running, allow outbound HTTPS, and provide persistent writable storage for SQLite. Set `POCKETALBUM_DB_PATH` to a file on that storage if needed. The host may set `PORT`. Source availability depends on the publisher. Check **News → Sources** for fetch errors and configure authorized RSS or Atom endpoints. Generic API endpoints are not imported by the RSS/Atom importer.
 
 ## Checks
 

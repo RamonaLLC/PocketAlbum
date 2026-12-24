@@ -145,7 +145,7 @@ export const JoinGroupModal: React.FC<JoinGroupModalProps> = ({
                   <div className="flex items-start gap-3 min-w-0">
                     <div className="w-11 h-11 rounded-2xl bg-linen border border-rule/60 flex items-center justify-center text-2xl shrink-0 overflow-hidden">
                       {group.icon_url && (group.icon_url.startsWith('http') || group.icon_url.startsWith('data:')) ? (
-                        <img src={group.icon_url} alt={group.name} className="w-full h-full object-cover" />
+                        <img src={group.icon_url} alt={group.name} className="w-full h-full object-contain" />
                       ) : (
                         <span>{group.icon_url || '🪙'}</span>
                       )}

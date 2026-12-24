@@ -4,7 +4,7 @@ import { CollectionItem, CoinIssue, CoinSeries, Denomination } from '../types.ts
 import { coinVote, deleteCoinItem } from '../utils/api.ts';
 import { X, ArrowLeft, Edit3, Trash2, Scale, Rotate3D, Heart } from 'lucide-react';
 import { CoinComparisonModal } from './CoinComparisonModal.tsx';
-import { CoinPhoto, coinPhotos, mintNames, seriesTitle } from './CoinPhoto';
+import { CoinPhoto, coinPhotoEntries, mintNames, seriesTitle } from './CoinPhoto';
 
 interface CoinDetailModalProps {
   isOpen: boolean;
@@ -57,6 +57,7 @@ export const CoinDetailModal: React.FC<CoinDetailModalProps> = ({
   }
 
   const [photoIndex, setPhotoIndex] = useState(0);
+  useEffect(() => { setPhotoIndex(0); }, [coin.id]);
   const dialog = useRef<HTMLDialogElement>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -72,10 +73,12 @@ export const CoinDetailModal: React.FC<CoinDetailModalProps> = ({
   }, [isOpen, isComparisonOpen]);
 
   if (!isOpen) return null;
-  const photos = coinPhotos(coin);
-  const currentPhoto = photos[photoIndex] ?? photos[0];
-  const reference = currentPhoto?.startsWith('/specimens/');
-  const hasPair = photos[0]?.startsWith('/specimens/') && photos.length === 2;
+  const entries = coinPhotoEntries(coin);
+  const photos = entries.map(photo => photo.url);
+  const current = entries[photoIndex] ?? entries[0];
+  const currentPhoto = current?.url;
+  const reference = current?.reference;
+  const hasPair = entries.length === 2 && entries[0].kind === 'obverse' && entries[1].kind === 'reverse';
 
   const effectiveDenomName = denomination?.name || coin.denomination_name || coin.denomination?.name || 'United States Coinage';
   const effectiveSeriesName = series?.name || coin.series_name || coin.series?.name || 'Coin Series';
@@ -168,8 +171,8 @@ export const CoinDetailModal: React.FC<CoinDetailModalProps> = ({
               <h2 className="text-lg">Collector notes</h2>
               <p className="whitespace-pre-wrap text-sm wrap-anywhere">{coin.notes}</p>
             </div>}
-            {reference && <a className="mt-4 text-sm underline text-pine" href="/specimens/credits.txt" target="_blank" rel="noreferrer">
-              Reference photo · Credits
+            {reference && <a className="mt-4 text-sm underline text-pine" href={currentPhoto?.startsWith('/specimens/') ? '/specimens/series/credits.txt' : '/assets/coin-defaults/CREDITS.md'} target="_blank" rel="noreferrer">
+              Representative photo · Credits
             </a>}
           </div>
           <div className="specimen-actions">

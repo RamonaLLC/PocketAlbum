@@ -12,7 +12,7 @@ async function startServer() {
   NewsService.initTables();
 
   const app = express();
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
 
   // Body parsing middleware (supporting multi-photo uploads / base64)
   app.use(express.json({ limit: '50mb' }));
@@ -51,12 +51,21 @@ async function startServer() {
       });
     }, 30000);
 
-    // News Ingestion background runner (runs every 15 minutes)
-    setInterval(() => {
-      NewsService.fetchFromConnectedSources().catch((err) => {
+    // Fetch on startup and every 15 minutes while the server is running.
+    let newsRefreshRunning = false;
+    const refreshNews = async () => {
+      if (newsRefreshRunning) return;
+      newsRefreshRunning = true;
+      try {
+        await NewsService.fetchFromConnectedSources();
+      } catch (err) {
         console.error('News background ingestion runner error:', err);
-      });
-    }, 15 * 60 * 1000);
+      } finally {
+        newsRefreshRunning = false;
+      }
+    };
+    void refreshNews();
+    setInterval(() => void refreshNews(), 15 * 60 * 1000);
   });
 }
 

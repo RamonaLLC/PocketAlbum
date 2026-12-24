@@ -6,6 +6,8 @@ import { MASTER_MINTS } from './numismaticMints.ts';
 import { MASTER_DENOMINATIONS, MASTER_SERIES, MASTER_COIN_ERRORS } from './numismaticMasterData.ts';
 import { generateMasterCatalogIssues } from './numismaticIssues.ts';
 import { prepareAlbums } from './albums.ts';
+import { prepareProofAlbums } from './proofCatalog.ts';
+import { awardBadges } from './badges.ts';
 
 // Ensure data directory exists
 const DATA_DIR = path.join(process.cwd(), 'data');
@@ -13,7 +15,7 @@ if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
 }
 
-const DB_PATH = path.join(DATA_DIR, 'coin_collector.db');
+const DB_PATH = process.env.POCKETALBUM_DB_PATH || path.join(DATA_DIR, 'coin_collector.db');
 export const db = new DatabaseSync(DB_PATH);
 
 // Helper for generating UUIDs
@@ -33,6 +35,20 @@ export function initDatabase() {
       about_me TEXT,
       account_info TEXT,
       created_at TEXT NOT NULL
+    );
+  `);
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS user_badges (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      badge_id TEXT NOT NULL,
+      earned_at TEXT NOT NULL,
+      PRIMARY KEY (user_id, badge_id)
+    );
+  `);
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS user_welcome_seen (
+      user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      seen_at TEXT NOT NULL
     );
   `);
 
@@ -170,6 +186,9 @@ export function initDatabase() {
       FOREIGN KEY (collection_item_id) REFERENCES collection_items(id) ON DELETE CASCADE
     );
   `);
+  if (!db.prepare("SELECT 1 FROM pragma_table_info('coin_photos') WHERE name='photo_kind'").get()) {
+    db.exec("ALTER TABLE coin_photos ADD COLUMN photo_kind TEXT CHECK(photo_kind IN ('obverse','reverse','additional'))");
+  }
 
   // 8. Bullion & Bars
   db.exec(`
@@ -390,6 +409,30 @@ export function initDatabase() {
       FOREIGN KEY (reporter_user_id) REFERENCES users(id)
     );
   `);
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS chat_message_reports (
+      id TEXT PRIMARY KEY,
+      message_id TEXT NOT NULL REFERENCES chat_messages(id) ON DELETE CASCADE,
+      reporter_user_id TEXT NOT NULL REFERENCES users(id),
+      reason TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      resolved_at TEXT,
+      UNIQUE(message_id, reporter_user_id)
+    );
+    CREATE TABLE IF NOT EXISTS chat_message_reviews (
+      message_id TEXT PRIMARY KEY REFERENCES chat_messages(id) ON DELETE CASCADE,
+      state TEXT NOT NULL CHECK(state IN ('pending', 'hidden', 'approved', 'removed')),
+      updated_at TEXT NOT NULL,
+      moderator_id TEXT REFERENCES users(id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_message_reports_pending ON chat_message_reports(message_id, resolved_at);
+    INSERT OR IGNORE INTO chat_message_reports (id, message_id, reporter_user_id, reason, created_at)
+      SELECT r.id, r.message_id, r.reporter_user_id, COALESCE(r.reason, 'Community report'), r.created_at
+      FROM chat_reports r JOIN chat_messages m ON m.id = r.message_id;
+    INSERT OR IGNORE INTO chat_message_reviews (message_id, state, updated_at)
+      SELECT message_id, CASE WHEN COUNT(*) >= 5 THEN 'hidden' ELSE 'pending' END, MAX(created_at)
+      FROM chat_message_reports WHERE resolved_at IS NULL GROUP BY message_id;
+  `);
 
   // 19. App Suggestions (Main settings suggestion box sent to devinjjenkins90@gmail.com)
   db.exec(`
@@ -519,6 +562,10 @@ export function initDatabase() {
     CREATE INDEX IF NOT EXISTS idx_collection_items_created ON collection_items(owner_id, created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_collection_items_issue ON collection_items(issue_id);
     CREATE INDEX IF NOT EXISTS idx_chat_messages_channel ON chat_messages(channel_id);
+    CREATE INDEX IF NOT EXISTS idx_chat_messages_sender ON chat_messages(sender_id);
+    CREATE INDEX IF NOT EXISTS idx_bullion_owner ON bullion_items(owner_id);
+    CREATE INDEX IF NOT EXISTS idx_colonial_owner ON colonial_pattern_items(owner_id);
+    CREATE INDEX IF NOT EXISTS idx_collection_votes_target ON collection_votes(target_user_id);
     CREATE INDEX IF NOT EXISTS idx_friendships_user ON friendships(user_id);
     CREATE INDEX IF NOT EXISTS idx_friend_requests_receiver ON friend_requests(receiver_id, status);
     CREATE INDEX IF NOT EXISTS idx_friend_requests_sender ON friend_requests(sender_id, status);
@@ -596,6 +643,13 @@ export function initDatabase() {
   // Ensure rich community comparison specimens are seeded
   seedComparisonCoins();
   prepareAlbums(db);
+  prepareProofAlbums(db);
+  // The former report threshold suspended accounts. Release only those automatic suspensions.
+  db.prepare(`UPDATE users SET chat_banned = 0, chat_ban_reason = NULL, chat_ban_expires_at = NULL
+    WHERE chat_ban_reason = 'Temporarily blocked after receiving 5 reports from separate accounts.'`).run();
+  for (const user of db.prepare('SELECT id FROM users').all() as { id: string }[]) {
+    awardBadges(db, user.id);
+  }
 }
 
 function seedReferenceData() {

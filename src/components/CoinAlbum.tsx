@@ -1,6 +1,6 @@
-import { DateChoice, AlbumSlots, SeriesStack } from './SpecialAlbum';
+import { DateChoice, AlbumSlots } from './SpecialAlbum';
 import { groupBySlot, orderedAlbumCoins } from '../albumSlots';
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useMemo } from 'react';
 import { CoinSeries, Denomination, CoinIssue, CollectionItem, EntryKind, AlbumLayout } from '../types.ts';
 import { fetchIssuesForSeries, fetchCollectionForSeries } from '../utils/api.ts';
 import { AddCoinModal } from './AddCoinModal.tsx';
@@ -8,6 +8,7 @@ import { CoinDetailModal } from './CoinDetailModal.tsx';
 import { MultipleCoinsPickerModal } from './MultipleCoinsPickerModal.tsx';
 import { FacebookSharingModal } from './FacebookSharingModal.tsx';
 import { ChevronLeft, ChevronRight, BookOpen, Sparkles, Layers } from 'lucide-react';
+import { albumRoute, pushAlbumRoute, pushAlbumOverlay, returnFromAlbumRoute, returnFromAlbumOverlay } from '../albumNavigation';
 
 interface CoinAlbumProps {
   series: CoinSeries;
@@ -20,6 +21,7 @@ interface CoinAlbumProps {
   onBackToSeriesList: () => void;
   onCollectionUpdated?: () => void;
   onViewUser?: (userId: string) => void;
+  allowProof?: boolean;
 }
 
 const SLOTS_PER_PAGE = 20;
@@ -39,24 +41,22 @@ export const CoinAlbum: React.FC<CoinAlbumProps> = ({
   onBackToSeriesList,
   onViewUser,
   onCollectionUpdated,
+  allowProof = false,
 }) => {
+  const [proofView, setProofView] = useState(() => allowProof && sessionStorage.getItem('pocketalbum.proof.' + series.id) === 'true');
   const [issues, setIssues] = useState<CoinIssue[]>([]);
   const [coins, setCoins] = useState<CollectionItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
-  // The saved layout sets the opening view. Back from All years restores the
-  // grid in this album, including its page, tab and grouping of duplicate coins.
-  const [wholeSeries, setWholeSeries] = useState(layout === 'series');
   const [stackedDates, setStackedDates] = useState(layout === 'stack');
   useEffect(() => {
-    setWholeSeries(layout === 'series');
     if (layout !== 'series') setStackedDates(layout === 'stack');
   }, [layout, series.id, ownerId]);
 
   const start = React.useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     start.current?.scrollIntoView({ block: 'start' });
-  }, [series.id, currentPage, wholeSeries]);
+  }, [series.id, currentPage]);
 
   const [special, setSpecial] = useState(false);
   const [picking, setPicking] = useState<CoinIssue | null>(null);
@@ -70,6 +70,61 @@ export const CoinAlbum: React.FC<CoinAlbumProps> = ({
   const [choosingDate, setChoosingDate] = useState(false);
   const [facebookPromptCoin, setFacebookPromptCoin] = useState<CollectionItem | null>(null);
 
+  function openEditor(issue: CoinIssue, kind: EntryKind) {
+    setEntryKind(kind);
+    const route = albumRoute();
+    const replace = route?.page === 'album' && (route.overlay?.type === 'choice' || route.overlay?.type === 'dates');
+    pushAlbumRoute({ page: 'add', seriesId: series.id, issueId: issue.id, kind }, replace);
+    setSelectedEmptyIssue(issue);
+  }
+
+  function openStack(value: CoinIssue | 'series') {
+    pushAlbumOverlay({ type: 'stack', stackId: value === 'series' ? 'series' : value.id });
+    setStack(value);
+  }
+
+  function openDetail(coin: CollectionItem, issue: CoinIssue) {
+    pushAlbumOverlay({ type: 'detail', coinId: coin.id, stackId: stack === 'series' ? 'series' : stack?.id });
+    setSelectedCoinDetail({ coin, issue });
+  }
+
+  function closeOverlay(type: 'stack' | 'dates' | 'choice' | 'detail' | 'edit', fallback: () => void) {
+    if (!returnFromAlbumOverlay(type, series.id)) fallback();
+  }
+
+  function closeEditor() {
+    if (returnFromAlbumRoute('add', series.id)) return;
+    setSelectedEmptyIssue(null);
+  }
+
+  useEffect(() => {
+    function restoreEditor() {
+      const route = albumRoute();
+      const overlay = route?.page === 'album' && route.seriesId === series.id ? route.overlay : undefined;
+      const stackIssue = overlay?.stackId === 'series' ? 'series' : issues.find(item => item.id === overlay?.stackId) ?? null;
+      const detailCoin = coins.find(item => item.id === overlay?.coinId);
+      const detailIssue = detailCoin && issues.find(item => item.id === (detailCoin.slot_id || detailCoin.issue_id));
+      const detail = detailCoin && detailIssue ? { coin: detailCoin, issue: detailIssue } : null;
+      setStack(stackIssue);
+      setChoosingDate(overlay?.type === 'dates');
+      setPicking(overlay?.type === 'choice' ? issues.find(item => item.id === overlay.issueId) ?? null : null);
+      setSelectedCoinDetail(overlay?.type === 'detail' || overlay?.type === 'edit' ? detail : null);
+      setEditingCoin(overlay?.type === 'edit' ? detail : null);
+      if (route?.page === 'add' && route.seriesId === series.id) {
+        const issue = issues.find(item => item.id === route.issueId);
+        if (issue) {
+          setEntryKind(route.kind ?? 'date');
+          setSelectedEmptyIssue(issue);
+        }
+      } else {
+        setSelectedEmptyIssue(null);
+      }
+    }
+    restoreEditor();
+    window.addEventListener('popstate', restoreEditor);
+    return () => window.removeEventListener('popstate', restoreEditor);
+  }, [series.id, issues, coins]);
+
   useEffect(() => {
     setCurrentPage(1);
     setSpecial(false);
@@ -80,7 +135,8 @@ export const CoinAlbum: React.FC<CoinAlbumProps> = ({
 
   useEffect(() => {
     let live = true;
-    Promise.all([fetchIssuesForSeries(series.id), fetchCollectionForSeries(ownerId, series.id)])
+    setLoading(true);
+    Promise.all([fetchIssuesForSeries(series.id, allowProof ? (proofView ? 'proof' : 'circulation') : undefined), fetchCollectionForSeries(ownerId, series.id)])
       .then(([issueList, collectionList]) => {
         if (!live) return;
         setIssues(issueList);
@@ -89,7 +145,17 @@ export const CoinAlbum: React.FC<CoinAlbumProps> = ({
       .catch(err => console.error('Failed to load album data', err))
       .finally(() => { if (live) setLoading(false); });
     return () => { live = false; };
-  }, [series.id, ownerId, refreshKey]);
+  }, [series.id, ownerId, refreshKey, allowProof, proofView]);
+
+  function changeStrike() {
+    const next = !proofView;
+    setProofView(next);
+    sessionStorage.setItem('pocketalbum.proof.' + series.id, String(next));
+    setCurrentPage(1);
+    setStack(null);
+    setPicking(null);
+    setChoosingDate(false);
+  }
 
   // Both views paginate by issue. Adding a second example never moves a date.
   const coinsByIssue = useMemo(() => groupBySlot(coins, false), [coins]);
@@ -126,23 +192,29 @@ export const CoinAlbum: React.FC<CoinAlbumProps> = ({
   const addToDate = (issue: CoinIssue) => {
     if (isReadOnly) return;
     setChoosingDate(false);
-    if (special) setPicking(issue);
-    else setSelectedEmptyIssue(issue);
+    if (special) {
+      const route = albumRoute();
+      pushAlbumOverlay({ type: 'choice', issueId: issue.id, stackId: stack === 'series' ? 'series' : stack?.id },
+        route?.page === 'album' && route.overlay?.type === 'dates');
+      setPicking(issue);
+    }
+    else openEditor(issue, 'date');
   };
-  const showStack = stack && stackCoins.length > 0 && !selectedCoinDetail && !editingCoin
+  const showStack = stack && (stack === 'series' || stackCoins.length > 0) && !selectedCoinDetail && !editingCoin
     && !selectedEmptyIssue && !picking && !facebookPromptCoin;
 
   return (
     <div ref={start} className="space-y-4 sm:space-y-6 min-w-0 w-full scroll-mt-3">
       {/* Top Breadcrumbs and Album Header */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 bg-sheet/90 border border-rule rounded-2xl p-3.5 sm:p-4 shadow-lg">
+      <div className="flex flex-col items-stretch gap-3 sm:gap-4 bg-sheet/90 border border-rule rounded-2xl p-3.5 sm:p-4 shadow-lg">
+        <div className="flex items-center justify-between flex-wrap gap-2.5">
         <div className="flex items-center gap-2.5 sm:gap-3">
           <button
-            onClick={wholeSeries ? () => setWholeSeries(false) : onBackToSeriesList}
+            onClick={onBackToSeriesList}
             className="px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-ink hover:text-fir bg-linen hover:bg-wash border border-rule rounded-xl transition-all flex items-center gap-1 shrink-0"
           >
             <ChevronLeft className="w-4 h-4" />
-            {wholeSeries ? 'Back to album' : denomination.name}
+            {denomination.name}
           </button>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
@@ -155,6 +227,13 @@ export const CoinAlbum: React.FC<CoinAlbumProps> = ({
               <span>{series.name} Album</span>
             </h1>
           </div>
+        </div>
+        {allowProof && (
+          <button type="button" aria-pressed={proofView} onClick={changeStrike}
+            className="px-3 py-2 rounded-xl border border-rule bg-linen hover:bg-wash text-pine text-xs sm:text-sm font-semibold">
+            {proofView ? 'Change to Circulation' : 'Switch to Proof'}
+          </button>
+        )}
         </div>
 
         {special ? (
@@ -235,7 +314,6 @@ export const CoinAlbum: React.FC<CoinAlbumProps> = ({
       )}
 
       {/* Album Page Navigation Tabs */}
-      {!wholeSeries && (
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 bg-sheet/60 border border-rule/70 p-2.5 sm:px-4 sm:py-3 rounded-2xl">
         <div className="flex items-center justify-between sm:justify-start gap-2">
           <button
@@ -281,8 +359,6 @@ export const CoinAlbum: React.FC<CoinAlbumProps> = ({
         </div>
       </div>
 
-      )}
-
       {/* Main Physical Coin Album Page Frame */}
       <div className="relative rounded-2xl sm:rounded-3xl p-3 sm:p-6 md:p-10 shadow-2xl bg-gradient-to-br from-paper via-paper to-paper border-2 sm:border-4 border-rule/70 overflow-hidden w-full">
         {/* Decorative embossed gold album foil line */}
@@ -292,19 +368,19 @@ export const CoinAlbum: React.FC<CoinAlbumProps> = ({
         {/* Embossed Album Page Header */}
         <div className="relative text-center mb-6 sm:mb-8 border-b border-rule/30 pb-3 sm:pb-4">
           <div className="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] sm:tracking-[0.3em] font-bold text-pine/80">
-            {special ? 'Varieties + Errors' : 'Official album'}
+            {special ? 'Varieties + Errors' : proofView ? 'Proof album' : 'Official album'}
           </div>
           <h2 className="text-base sm:text-xl md:text-2xl font-serif tracking-wider sm:tracking-widest text-pine uppercase mt-0.5 px-2">
             {series.name}
           </h2>
-          {layout === 'series' && !wholeSeries ? (
-            <button onClick={() => setWholeSeries(true)}
+          {layout === 'series' ? (
+            <button onClick={() => openStack('series')}
               className="mt-2 inline-flex items-center gap-1.5 rounded-xl border border-rule/60 bg-sheet px-3 py-2 text-xs font-semibold text-pine hover:bg-wash">
               <Layers size={15} />View all years in one stack
             </button>
           ) : (
             <div className="text-[11px] sm:text-xs text-secondary tracking-wider mt-1">
-              {wholeSeries ? 'All years' : 'Page ' + currentPage + ' of ' + totalPages}
+              {'Page ' + currentPage + ' of ' + totalPages}
             </div>
           )}
         </div>
@@ -314,17 +390,15 @@ export const CoinAlbum: React.FC<CoinAlbumProps> = ({
             <div className="inline-block w-8 h-8 border-3 border-rule border-t-transparent rounded-full animate-spin mb-3" />
             <p className="text-sm font-medium">Loading interactive album ports...</p>
           </div>
-        ) : wholeSeries ? (
-          <SeriesStack coins={ordered} readOnly={isReadOnly} onOpen={() => setStack('series')}
-            onAdd={() => setChoosingDate(true)} />
+        ) : proofView && issues.length === 0 ? (
+          <p className="py-12 text-center text-secondary">No documented proof dates are in the catalog for this series yet.</p>
         ) : (
           <AlbumSlots issues={currentIssues} coinsBySlot={bySlot} seriesName={series.name}
-            stacked={stackedDates} readOnly={isReadOnly} onAdd={addToDate} onStack={setStack}
-            onOpen={(coin, issue) => setSelectedCoinDetail({ coin, issue })} />
+            stacked={stackedDates} readOnly={isReadOnly} onAdd={addToDate} onStack={openStack}
+            onOpen={openDetail} />
         )}
 
         {/* Album Page Bottom Controls */}
-        {!wholeSeries && (
         <div className="mt-10 pt-4 border-t border-rule/30 flex flex-wrap items-center justify-between text-xs text-secondary gap-3">
           <div className="flex items-center gap-2">
             <span className="inline-block w-2 h-2 rounded-full bg-amber-400" />
@@ -351,14 +425,12 @@ export const CoinAlbum: React.FC<CoinAlbumProps> = ({
             </button>
           </div>
         </div>
-        )}
       </div>
 
       {picking && !isReadOnly && (
-        <DateChoice issue={picking} onClose={() => setPicking(null)}
+        <DateChoice issue={picking} onClose={() => closeOverlay('choice', () => setPicking(null))}
           onChoose={kind => {
-            setEntryKind(kind);
-            setSelectedEmptyIssue(picking);
+            openEditor(picking, kind);
             setPicking(null);
           }} />
       )}
@@ -367,7 +439,8 @@ export const CoinAlbum: React.FC<CoinAlbumProps> = ({
       {selectedEmptyIssue && (
         <AddCoinModal
           isOpen={!!selectedEmptyIssue}
-          onClose={() => setSelectedEmptyIssue(null)}
+          onClose={closeEditor}
+          backLabel="Back to album"
           denomination={denomination}
           series={series}
           issue={selectedEmptyIssue}
@@ -376,7 +449,6 @@ export const CoinAlbum: React.FC<CoinAlbumProps> = ({
           onCoinSaved={(newCoin) => {
             setCoins(prev => [...prev, newCoin]);
             onCollectionUpdated?.();
-            setSelectedEmptyIssue(null);
             if (newCoin?.facebook_status === 'ask_needed') {
               setFacebookPromptCoin(newCoin);
             }
@@ -388,7 +460,8 @@ export const CoinAlbum: React.FC<CoinAlbumProps> = ({
       {editingCoin && (
         <AddCoinModal
           isOpen={!!editingCoin}
-          onClose={() => setEditingCoin(null)}
+          backLabel="Back to coin details"
+          onClose={() => closeOverlay('edit', () => setEditingCoin(null))}
           denomination={denomination}
           series={series}
           issue={editingCoin.issue}
@@ -397,18 +470,18 @@ export const CoinAlbum: React.FC<CoinAlbumProps> = ({
           onCoinSaved={(updatedCoin) => {
             setCoins(prev => prev.map(c => (c.id === updatedCoin.id ? updatedCoin : c)));
             onCollectionUpdated?.();
-            setEditingCoin(null);
+            setSelectedCoinDetail({ coin: updatedCoin, issue: editingCoin.issue });
           }}
         />
       )}
 
       {/* Coin Detail Modal (When clicking a filled slot with 1 coin) */}
-      {selectedCoinDetail && (
+      {selectedCoinDetail && !editingCoin && (
         <CoinDetailModal
           viewerId={viewerId}
           backLabel={stack ? 'Back to stack' : 'Back to album'}
           isOpen={!!selectedCoinDetail}
-          onClose={() => setSelectedCoinDetail(null)}
+          onClose={() => closeOverlay('detail', () => setSelectedCoinDetail(null))}
           coin={selectedCoinDetail.coin}
           denomination={denomination}
           series={series}
@@ -416,14 +489,13 @@ export const CoinAlbum: React.FC<CoinAlbumProps> = ({
           isReadOnly={isReadOnly}
           onNavigateToUser={onViewUser}
           onEdit={() => {
+            pushAlbumOverlay({ type: 'edit', coinId: selectedCoinDetail.coin.id, stackId: stack === 'series' ? 'series' : stack?.id });
             setEditingCoin(selectedCoinDetail);
-            setSelectedCoinDetail(null);
           }}
           onDeleted={(deletedId) => {
             setCoins(prev => prev.filter(c => c.id !== deletedId));
             if (stackCoins.length <= 1) setStack(null);
             onCollectionUpdated?.();
-            setSelectedCoinDetail(null);
           }}
         />
       )}
@@ -436,15 +508,20 @@ export const CoinAlbum: React.FC<CoinAlbumProps> = ({
           seriesName={series.name}
           coins={stackCoins}
           dates={choosingDate ? issues : undefined}
-          onClose={() => choosingDate ? setChoosingDate(false) : setStack(null)}
+          onClose={() => choosingDate
+            ? closeOverlay('dates', () => setChoosingDate(false))
+            : closeOverlay('stack', () => setStack(null))}
           onSelectDate={addToDate}
           onSelectCoin={coin => {
             const issue = issues.find(i => i.id === (coin.slot_id || coin.issue_id));
-            if (issue) setSelectedCoinDetail({ coin, issue });
+            if (issue) openDetail(coin, issue);
           }}
           onAdd={isReadOnly ? undefined : () => {
             if (stack && stack !== 'series') addToDate(stack);
-            else setChoosingDate(true);
+              else {
+                pushAlbumOverlay({ type: 'dates', stackId: 'series' });
+                setChoosingDate(true);
+              }
           }}
         />
       )}

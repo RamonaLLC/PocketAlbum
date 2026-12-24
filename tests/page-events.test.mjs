@@ -62,6 +62,9 @@ test('Page publishing starts paused, respects votes and privacy, and sends each 
   voteState('first','viewer1',before,true);
   voteState('first','viewer2',before,true);
   assert.equal(voteState('second','viewer1',end,true).count,1);
+  // This vote checks the next period boundary and must not create a second
+  // scheduled winner when the test's next Sunday is close to that boundary.
+  voteState('second','viewer1',end,true);
   assert.equal(dailyWinner(end).coin_id,'first');
   assert.match(dailyWinner(end).content,/2 votes/);
   db.prepare("INSERT INTO collection_votes VALUES ('v','viewer1','newowner',?)").run(new Date(sunday.getTime()-1).toISOString());

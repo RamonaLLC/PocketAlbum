@@ -1,8 +1,8 @@
 import { AttributionFields } from './AttributionFields';
 import { type Attribution, attributionPayload } from '../varietyTypes';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
-  X, Plus, Search, Check, Camera, Upload,
+  X, Plus, Search, Check,
   Award, Coins, ChevronRight, Layers, ArrowLeft, Loader2, AlertCircle
 } from 'lucide-react';
 import {
@@ -12,7 +12,8 @@ import {
   searchCoinIssues, fetchDenominations, fetchSeriesByDenomination,
   fetchIssuesForSeries, addCoinItem
 } from '../utils/api.ts';
-import { fileToBase64 } from '../utils/photoPresets.ts';
+import { imagePayload, type CoinImage } from '../coinPhotoSlots';
+import { CoinPhotoFields } from './CoinPhotoFields';
 
 interface QuickAddCoinModalProps {
   isOpen: boolean;
@@ -68,16 +69,13 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
   const [certNumber, setCertNumber] = useState<string>('');
   const [entry, setEntry] = useState<Attribution>({ entry_kind: 'date' });
   const [notes, setNotes] = useState<string>('');
-  const [photos, setPhotos] = useState<string[]>([]);
-  const [mainPhoto, setMainPhoto] = useState<string>('');
+  const [images, setImages] = useState<CoinImage[]>([]);
 
   // Submission state
   const [isSaving, setIsSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const cameraInputRef = useRef<HTMLInputElement>(null);
 
   // Load initial search and denominations
   useEffect(() => {
@@ -87,8 +85,7 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
     setStep('select');
     setSearchQuery('');
     setSelectedIssue(null);
-    setPhotos([]);
-    setMainPhoto('');
+    setImages([]);
     setNotes('');
     setCertNumber('');
     setFeedback(null);
@@ -167,27 +164,6 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
     setEntry({ entry_kind: 'date' });
   };
 
-  // Handle file photo uploads
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-
-    try {
-      const newPhotos: string[] = [...photos];
-      for (let i = 0; i < files.length; i++) {
-        const base64 = await fileToBase64(files[i]);
-        newPhotos.push(base64);
-      }
-      setPhotos(newPhotos);
-      if (!mainPhoto && newPhotos.length > 0) {
-        setMainPhoto(newPhotos[0]);
-      }
-    } catch (err) {
-      console.error('Photo upload error:', err);
-      setError('Could not process uploaded image.');
-    }
-  };
-
   // Submit coin entry
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -208,8 +184,7 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
         grade: conditionType === 'graded' ? grade : undefined,
         certification_number: conditionType === 'graded' && certNumber ? certNumber.trim() : undefined,
         notes: notes.trim() || undefined,
-        photos,
-        main_photo: mainPhoto || photos[0] || undefined,
+        ...imagePayload(images),
       });
 
       setFeedback(`Successfully added ${selectedIssue.issue_name || selectedIssue.year} to your collection!`);
@@ -627,88 +602,8 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
                 </div>
               )}
 
-              {/* Photos Section */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="block text-xs font-serif font-semibold text-ink">
-                    Coin Photos ({photos.length})
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="file"
-                      ref={cameraInputRef}
-                      onChange={handleFileUpload}
-                      accept="image/*"
-                      capture="environment"
-                      className="hidden"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => cameraInputRef.current?.click()}
-                      className="px-2.5 py-1 bg-linen hover:bg-wash text-pine border border-rule/70 hover:border-pine rounded-xl text-xs font-serif font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-                    >
-                      <Camera className="w-3.5 h-3.5 text-pine" />
-                      Take Photo
-                    </button>
-
-                    <input
-                      type="file"
-                      ref={fileInputRef}
-                      onChange={handleFileUpload}
-                      accept="image/*"
-                      multiple
-                      className="hidden"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="px-2.5 py-1 bg-linen hover:bg-wash text-ink border border-rule/70 hover:border-pine rounded-xl text-xs font-serif font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-                    >
-                      <Upload className="w-3.5 h-3.5 text-pine" />
-                      Choose from Gallery
-                    </button>
-                  </div>
-                </div>
-
-                {/* Thumbnails */}
-                <div className="flex items-center gap-2 flex-wrap min-h-[50px] p-2 bg-sheet border border-rule/40 rounded-xl">
-                  {photos.length === 0 ? (
-                    <span className="text-[11px] text-secondary italic px-1 font-serif">
-                      No photos uploaded yet. You can add photos later from the album view.
-                    </span>
-                  ) : (
-                    photos.map((p, idx) => (
-                      <div key={idx} className="relative group cursor-pointer" onClick={() => setMainPhoto(p)}>
-                        <img
-                          src={p}
-                          alt={`Photo ${idx + 1}`}
-                          referrerPolicy="no-referrer"
-                          className={`w-12 h-12 object-cover rounded-xl border-2 transition-all ${
-                            mainPhoto === p ? 'border-pine ring-2 ring-pine/40' : 'border-rule/60'
-                          }`}
-                        />
-                        {mainPhoto === p && (
-                          <div className="absolute top-0.5 left-0.5 bg-pine text-sheet text-[8px] font-bold px-1 rounded">
-                            Main
-                          </div>
-                        )}
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            const rem = photos.filter((_, i) => i !== idx);
-                            setPhotos(rem);
-                            if (mainPhoto === p) setMainPhoto(rem[0] || '');
-                          }}
-                          className="absolute -top-1 -right-1 p-0.5 bg-rose-700 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-                        >
-                          <X className="w-3 h-3" />
-                        </button>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
+              <CoinPhotoFields images={images} setImages={setImages} onError={setError}
+                identity={{ ...selectedIssue, ...attributionPayload(entry) }} />
 
               {/* Collector Notes */}
               <div>

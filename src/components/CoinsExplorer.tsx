@@ -4,8 +4,11 @@ import { fetchDenominations, fetchSeriesByDenomination, fetchSeriesById } from '
 import { CoinAlbum } from './CoinAlbum.tsx';
 import { SeriesButton } from './SeriesButton';
 import { Coins, Layers } from 'lucide-react';
+import { albumRoute, goToCatalog, pushAlbumRoute, returnFromAlbumRoute, type SeriesCategory } from '../albumNavigation';
+import { groupCommemorativeSeries } from '../commemorativeGroups';
 
 interface CoinsExplorerProps {
+  category: SeriesCategory;
   layout?: AlbumLayout;
   refreshKey?: number;
   photoMode?: boolean;
@@ -17,11 +20,10 @@ interface CoinsExplorerProps {
   forceDenominationId?: string;
   categoryTitle?: string;
   categorySubtitle?: string;
-  targetSeriesId?: string | null;
-  onClearTargetSeries?: () => void;
 }
 
 export const CoinsExplorer: React.FC<CoinsExplorerProps> = ({
+  category,
   layout,
   refreshKey,
   photoMode = false,
@@ -32,9 +34,7 @@ export const CoinsExplorer: React.FC<CoinsExplorerProps> = ({
   onCollectionUpdated,
   forceDenominationId,
   categoryTitle,
-  categorySubtitle,
-  targetSeriesId,
-  onClearTargetSeries
+  categorySubtitle
 }) => {
   const effectiveOwnerId = ownerId || userId || '';
   const [denominations, setDenominations] = useState<Denomination[]>([]);
@@ -45,76 +45,62 @@ export const CoinsExplorer: React.FC<CoinsExplorerProps> = ({
   const [loadingDenoms, setLoadingDenoms] = useState(true);
   const [loadingSeries, setLoadingSeries] = useState(false);
 
-  // Load denominations on mount
+  function openAlbum(series: CoinSeries) {
+    pushAlbumRoute({ page: 'album', category, seriesId: series.id, denominationId: selectedDenom?.id });
+    setSelectedSeries(series);
+  }
+
   useEffect(() => {
-    fetchDenominations()
-      .then(data => {
-        if (forceDenominationId) {
-          const match = data.find(d => d.id === forceDenominationId);
-          if (match) {
-            setDenominations([match]);
-            setSelectedDenom(match);
-          } else {
-            setDenominations(data);
-            setSelectedDenom(data[0]);
-          }
-        } else {
-          // Regular coinage: exclude commemoratives so it has its own dedicated top-level category
-          const regularDenoms = data.filter(d => d.id !== 'denom_commem');
-          setDenominations(regularDenoms);
-          const cents = regularDenoms.find(d => d.name === 'One Cent' || d.name === 'Cents') || regularDenoms[0];
-          if (cents) {
-            setSelectedDenom(cents);
-          }
-        }
-      })
-      .catch(err => console.error('Failed to fetch denominations:', err))
-      .finally(() => setLoadingDenoms(false));
-  }, [forceDenominationId]);
-
-  // When targetSeriesId is specified, directly navigate to that series album
-  useEffect(() => {
-    if (!targetSeriesId) return;
-
-    let isMounted = true;
-    fetchSeriesById(targetSeriesId)
-      .then(async (target) => {
-        if (!isMounted || !target) return;
-        const denoms = denominations.length > 0 ? denominations : await fetchDenominations();
-        const parentDenom = denoms.find(d => d.id === target.denomination_id);
-        if (parentDenom) {
-          setSelectedDenom(parentDenom);
-          setSelectedSeries(target);
-        }
-      })
-      .catch((err) => {
-        console.error('Failed to resolve target series for navigation:', err);
-      });
-
-    return () => {
-      isMounted = false;
+    let live = true;
+    let revision = 0;
+    const denomsRequest = fetchDenominations();
+    const restore = async () => {
+      const ticket = ++revision;
+      const route = albumRoute();
+      if (route?.category !== category || route.page === 'catalog') setSelectedSeries(null);
+      try {
+        const data = await denomsRequest;
+        if (!live || ticket !== revision) return;
+        const available = forceDenominationId ? data.filter(d => d.id === forceDenominationId)
+          : data.filter(d => d.id !== 'denom_commem');
+        setDenominations(available);
+        const selected = available.find(d => d.id === (route?.category === category && route.page !== 'section' ? route.denominationId : undefined))
+          ?? available.find(d => d.name === 'One Cent' || d.name === 'Cents') ?? available[0];
+        if (selected) setSelectedDenom(selected);
+        setLoadingDenoms(false);
+        if (route?.category !== category || (route.page !== 'album' && route.page !== 'add')) return;
+        const series = await fetchSeriesById(route.seriesId);
+        if (!live || ticket !== revision || !series) return;
+        const denom = available.find(d => d.id === series.denomination_id);
+        if (denom) { setSelectedDenom(denom); setSelectedSeries(series); }
+      } catch (err) {
+        console.error('Failed to restore album navigation:', err);
+        if (live) setLoadingDenoms(false);
+      }
     };
-  }, [targetSeriesId, denominations]);
+    void restore();
+    window.addEventListener('popstate', restore);
+    return () => { live = false; window.removeEventListener('popstate', restore); };
+  }, [category, forceDenominationId]);
 
   // When selected denomination changes, fetch its series
   useEffect(() => {
     if (!selectedDenom) return;
     setLoadingSeries(true);
-    // Only reset selectedSeries if it doesn't match the new denomination
-    if (selectedSeries && selectedSeries.denomination_id !== selectedDenom.id) {
-      setSelectedSeries(null);
-    }
-
+    let live = true;
     fetchSeriesByDenomination(selectedDenom.id)
-      .then(data => setSeriesList(data))
+      .then(data => { if (live) setSeriesList(data); })
       .catch(err => console.error('Failed to fetch series:', err))
-      .finally(() => setLoadingSeries(false));
+      .finally(() => { if (live) setLoadingSeries(false); });
+    return () => { live = false; };
   }, [selectedDenom?.id]);
 
   // If a series is selected, show the interactive album!
   if (selectedSeries && selectedDenom) {
     return (
       <CoinAlbum
+        key={selectedSeries.id}
+        allowProof={category === 'coins'}
         layout={layout}
         refreshKey={refreshKey}
         viewerId={viewerId}
@@ -124,13 +110,19 @@ export const CoinsExplorer: React.FC<CoinsExplorerProps> = ({
         onCollectionUpdated={onCollectionUpdated}
         isReadOnly={isReadOnly}
         onBackToSeriesList={() => {
+          if (returnFromAlbumRoute('album', selectedSeries.id, category)) return;
+          goToCatalog(category, selectedDenom.id, true);
           setSelectedSeries(null);
-          onClearTargetSeries?.();
           requestAnimationFrame(() => seriesListRef.current?.scrollIntoView({ block: 'start' }));
         }}
       />
     );
   }
+
+  const renderSeries = (series: CoinSeries) => (
+    <SeriesButton key={series.id} series={series} photoMode={category === 'coins' && photoMode}
+      onOpen={() => openAlbum(series)} />
+  );
 
   return (
     <div className="space-y-6">
@@ -164,7 +156,7 @@ export const CoinsExplorer: React.FC<CoinsExplorerProps> = ({
                 return (
                   <button
                     key={denom.id}
-                    onClick={() => setSelectedDenom(denom)}
+                    onClick={() => { goToCatalog(category, denom.id, true); setSelectedDenom(denom); }}
                     className={`group relative px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center gap-2 shadow-sm ${
                       isSelected
                         ? 'bg-pine border-fir text-sheet shadow-pine/20 shadow-md font-bold scale-102'
@@ -199,7 +191,7 @@ export const CoinsExplorer: React.FC<CoinsExplorerProps> = ({
                 {selectedDenom.name} Series
               </h3>
               <p className="text-xs text-secondary">
-                {photoMode ? 'Select a coin to open its album.' : 'Select a series to open its album.'}
+                {category === 'coins' && photoMode ? 'Select a coin to open its album.' : 'Select a series to open its album.'}
               </p>
             </div>
             <span className="text-xs text-secondary font-medium bg-paper px-2.5 py-1 rounded-lg border border-rule/50">
@@ -218,12 +210,20 @@ export const CoinsExplorer: React.FC<CoinsExplorerProps> = ({
             </div>
           ) : (
             <>
-              <div className={photoMode ? 'series-grid series-photos' : 'series-grid'}>
-                {seriesList.map(series => (
-                  <SeriesButton key={series.id} series={series} photoMode={photoMode}
-                    onOpen={() => setSelectedSeries(series)} />
-                ))}
-              </div>
+              {category === 'commemoratives' ? (
+                <div className="space-y-5">
+                  {groupCommemorativeSeries(seriesList).map(group => (
+                    <section key={group.name} className="space-y-2">
+                      <div className="series-heading"><h4 className="font-serif text-base font-semibold">{group.name}</h4></div>
+                      <div className="series-grid">{group.series.map(renderSeries)}</div>
+                    </section>
+                  ))}
+                </div>
+              ) : (
+                <div className={photoMode ? 'series-grid series-photos' : 'series-grid'}>
+                  {seriesList.map(renderSeries)}
+                </div>
+              )}
               <a className="series-credits" href="/specimens/series/credits.txt" target="_blank" rel="noreferrer">
                 Photo credits and references
               </a>

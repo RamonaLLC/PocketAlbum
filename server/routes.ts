@@ -9,8 +9,42 @@ import { bullionOunces } from '../src/utils/bullion.ts';
 
 import { varietyTypes } from '../src/varietyTypes.ts';
 import { albumSeriesId } from '../src/seriesAliases.ts';
+import { awardBadges, earnedBadges } from './badges.ts';
+import { registerChatReviewRoutes } from './chatReviews.ts';
+import { claimWelcome } from './welcome.ts';
 
 const router = express.Router();
+
+router.post('/users/:id/welcome', (req, res) => {
+  try {
+    const show = claimWelcome(req.params.id);
+    if (show === null) return res.status(404).json({ error: 'Account not found' });
+    res.json({ show });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+function photoInput(photos: unknown, kinds: unknown): boolean {
+  if (kinds === undefined) return true;
+  if (!Array.isArray(photos) || !Array.isArray(kinds) || photos.length !== kinds.length) return false;
+  if (!photos.every(url => typeof url === 'string' && url.length > 0)) return false;
+  if (!kinds.every(kind => ['obverse', 'reverse', 'additional'].includes(kind))) return false;
+  return ['obverse', 'reverse'].every(kind => kinds.filter(value => value === kind).length <= 1);
+}
+
+function saveCoinPhotos(itemId: string, photos: string[], kinds: string[] | undefined, primary: string, now: string) {
+  const insert = db.prepare(`INSERT INTO coin_photos
+    (id, collection_item_id, photo_url, is_main, display_order, created_at, photo_kind)
+    VALUES (?, ?, ?, ?, ?, ?, ?)`);
+  const mainIndex = primary ? photos.indexOf(primary) : -1;
+  photos.forEach((url, index) => insert.run(generateId('photo'), itemId, url,
+    index === mainIndex ? 1 : 0, index, now, kinds?.[index] ?? null));
+}
+
+function primaryCoinPhoto(photos: string[], kinds: string[]) {
+  return photos[kinds.indexOf('obverse')] || photos[kinds.indexOf('reverse')] || '';
+}
 db.function('bullion_oz', { deterministic: true }, bullionOunces);
 // Colonial dates are free text, including ranges, circa dates and undated pieces.
 db.function('colonial_year', { deterministic: true }, value => {
@@ -113,6 +147,7 @@ router.get('/users/:id', (req, res) => {
       user.has_voted = !!voteCheck;
     }
 
+    user.badges = earnedBadges(db, userId);
     res.json(user);
   } catch (error: any) {
     res.status(500).json({ error: error.message });
@@ -158,8 +193,9 @@ router.put('/users/:id', (req, res) => {
         (SELECT COUNT(*) FROM collection_votes WHERE target_user_id = u.id) as total_votes,
         (SELECT COUNT(*) FROM collection_items WHERE owner_id = u.id) as coins_count
       FROM users u WHERE u.id = ?
-    `).get(userId);
+    `).get(userId) as any;
 
+    updatedUser.badges = earnedBadges(db, userId);
     res.json(updatedUser);
   } catch (error: any) {
     res.status(500).json({ error: error.message });
@@ -266,6 +302,9 @@ router.get('/issues', (req, res) => {
     if (!seriesId) {
       return res.status(400).json({ error: 'series_id query parameter is required' });
     }
+    const strike = String(req.query.strike || '');
+    const proof = "(iss.id LIKE 'proof:%' OR lower(iss.issue_type)='proof' OR (lower(iss.issue_name) LIKE '%proof%' AND lower(iss.issue_name) NOT LIKE '%prooflike%' AND lower(iss.issue_name) NOT LIKE '%proof-like%'))";
+    const strikeFilter = strike === 'proof' ? ' AND ' + proof : strike === 'circulation' ? ' AND NOT ' + proof : '';
     const rows = db.prepare(`
       SELECT iss.*,
              m.name as mint_facility_name,
@@ -273,6 +312,7 @@ router.get('/issues', (req, res) => {
       FROM album_issues iss
       LEFT JOIN coin_mints m ON iss.mint_id = m.id
       WHERE iss.series_id = ? AND iss.id = iss.slot_id AND iss.active = 1
+      ${strikeFilter}
       ORDER BY ${issueOrder}
     `).all(albumSeriesId(String(seriesId)));
     res.json(rows);
@@ -386,7 +426,7 @@ router.get('/collection', (req, res) => {
 
     let query = `
       SELECT ci.*, 
-        iss.series_id, iss.slot_id, iss.year, iss.mint, iss.issue_name, iss.display_order as issue_order,
+        iss.series_id, iss.slot_id, iss.year, iss.mint, iss.issue_name, iss.composition, iss.display_order as issue_order,
         s.name as series_name, s.denomination_id,
         d.name as denomination_name
       FROM collection_items ci
@@ -466,7 +506,7 @@ router.get('/collection/item/:id', (req, res) => {
   try {
     const itemStmt = db.prepare(`
       SELECT ci.*, 
-        iss.series_id, iss.slot_id, iss.year, iss.mint, iss.issue_name,
+        iss.series_id, iss.slot_id, iss.year, iss.mint, iss.issue_name, iss.composition,
         s.name as series_name, s.denomination_id,
         d.name as denomination_name
       FROM collection_items ci
@@ -675,12 +715,14 @@ router.post('/collection/item', async (req, res) => {
       certification_number,
       main_photo,
       notes,
-      photos // string[] of image URLs
+      photos,
+      photo_kinds
     } = req.body;
 
     if (!owner_id || !issue_id || !condition_type) {
       return res.status(400).json({ error: 'Missing required fields: owner_id, issue_id, condition_type' });
     }
+    if (!photoInput(photos, photo_kinds)) return res.status(400).json({ error: 'Invalid coin photo slots.' });
 
     if (!db.prepare('SELECT 1 FROM album_issues WHERE id=?').get(issue_id)) {
       return res.status(400).json({ error: 'Select a valid coin date.' });
@@ -691,7 +733,7 @@ router.post('/collection/item', async (req, res) => {
     const itemId = generateId('coin');
     const now = new Date().toISOString();
 
-    const primaryPhoto = main_photo || photos?.[0] || '';
+    const primaryPhoto = photo_kinds ? primaryCoinPhoto(photos, photo_kinds) : main_photo || photos?.[0] || '';
 
     db.prepare(`
       INSERT INTO collection_items (
@@ -716,24 +758,15 @@ router.post('/collection/item', async (req, res) => {
       now,
       now
     );
-
-    // Save photos
-    const insertPhotoStmt = db.prepare(`
-      INSERT INTO coin_photos (id, collection_item_id, photo_url, is_main, display_order, created_at)
-      VALUES (?, ?, ?, ?, ?, ?)
-    `);
+    awardBadges(db, owner_id);
 
     const photosList = photos && Array.isArray(photos) && photos.length > 0 ? photos : primaryPhoto ? [primaryPhoto] : [];
-    let order = 0;
-    for (const pUrl of photosList) {
-      const isMain = pUrl === primaryPhoto ? 1 : 0;
-      insertPhotoStmt.run(generateId('photo'), itemId, pUrl, isMain, order++, now);
-    }
+    saveCoinPhotos(itemId, photosList, photo_kinds, primaryPhoto, now);
 
     // Return the full newly created item
     const newItem = db.prepare(`
       SELECT ci.*, 
-        iss.series_id, iss.slot_id, iss.year, iss.mint, iss.issue_name,
+        iss.series_id, iss.slot_id, iss.year, iss.mint, iss.issue_name, iss.composition,
         s.name as series_name, s.denomination_id,
         d.name as denomination_name
       FROM collection_items ci
@@ -772,18 +805,20 @@ router.put('/collection/item/:id', (req, res) => {
       certification_number,
       main_photo,
       notes,
-      photos
+      photos,
+      photo_kinds
     } = req.body;
 
     const existing = db.prepare(`SELECT * FROM collection_items WHERE id = ?`).get(itemId) as any;
     if (!existing) {
       return res.status(404).json({ error: 'Coin not found' });
     }
+    if (!photoInput(photos, photo_kinds)) return res.status(400).json({ error: 'Invalid coin photo slots.' });
 
     const now = new Date().toISOString();
     const entry = attribution(req.body, existing);
     if (!entry) return res.status(400).json({ error: 'Check the album and attribution for this coin.' });
-    const primaryPhoto = main_photo ?? existing.main_photo;
+    const primaryPhoto = photo_kinds ? primaryCoinPhoto(photos, photo_kinds) : main_photo ?? existing.main_photo;
 
     db.prepare(`
       UPDATE collection_items SET
@@ -815,20 +850,12 @@ router.put('/collection/item/:id', (req, res) => {
     // If photos array provided, update photos table
     if (photos && Array.isArray(photos)) {
       db.prepare(`DELETE FROM coin_photos WHERE collection_item_id = ?`).run(itemId);
-      const insertPhotoStmt = db.prepare(`
-        INSERT INTO coin_photos (id, collection_item_id, photo_url, is_main, display_order, created_at)
-        VALUES (?, ?, ?, ?, ?, ?)
-      `);
-      let order = 0;
-      for (const pUrl of photos) {
-        const isMain = pUrl === primaryPhoto ? 1 : 0;
-        insertPhotoStmt.run(generateId('photo'), itemId, pUrl, isMain, order++, now);
-      }
+      saveCoinPhotos(itemId, photos, photo_kinds, primaryPhoto, now);
     }
 
     const updated = db.prepare(`
       SELECT ci.*, 
-        iss.series_id, iss.slot_id, iss.year, iss.mint, iss.issue_name,
+        iss.series_id, iss.slot_id, iss.year, iss.mint, iss.issue_name, iss.composition,
         s.name as series_name, s.denomination_id,
         d.name as denomination_name
       FROM collection_items ci
@@ -839,6 +866,7 @@ router.put('/collection/item/:id', (req, res) => {
     `).get(itemId) as any;
 
     updated.photos = db.prepare(`SELECT * FROM coin_photos WHERE collection_item_id = ? ORDER BY is_main DESC, display_order ASC`).all(itemId);
+    awardBadges(db, updated.owner_id);
 
     res.json(updated);
   } catch (error: any) {
@@ -911,6 +939,7 @@ router.post('/bullion', (req, res) => {
       INSERT INTO bullion_items (id, owner_id, material, label, weight_oz, fineness, notes, main_photo, photos_json, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(id, owner_id, material, label, weight_oz || null, fineness || null, notes || null, primaryPhoto, JSON.stringify(photosArr), now, now);
+    awardBadges(db, owner_id);
 
     const created = db.prepare(`SELECT * FROM bullion_items WHERE id = ?`).get(id) as any;
     created.photos = JSON.parse(created.photos_json || '[]');
@@ -1052,6 +1081,7 @@ router.post('/colonials', (req, res) => {
       now
     );
 
+    awardBadges(db, owner_id);
     const created = db.prepare(`SELECT * FROM colonial_pattern_items WHERE id = ?`).get(id) as any;
     created.photos = JSON.parse(created.photos_json || '[]');
     res.status(201).json(created);
@@ -1377,6 +1407,8 @@ router.post('/votes', (req, res) => {
       const vid = generateId('v');
       db.prepare(`INSERT INTO collection_votes (id, voter_id, target_user_id, created_at) VALUES (?, ?, ?, ?)`).run(vid, voter_id, target_user_id, new Date().toISOString());
       voted = true;
+      awardBadges(db, voter_id);
+      awardBadges(db, target_user_id);
     }
 
     const countRes = db.prepare(`SELECT COUNT(*) as count FROM collection_votes WHERE target_user_id = ?`).get(target_user_id) as { count: number };
@@ -1435,14 +1467,14 @@ router.get('/leaderboards', (req, res) => {
     if (sortBy === 'weekly_votes') {
       withScore.sort((a, b) => b.weekly_votes - a.weekly_votes || b.total_votes - a.total_votes || b.score - a.score || a.id.localeCompare(b.id));
     } else if (sortBy === 'coins') {
-      withScore.sort((a, b) => b.coins_count - a.coins_count || b.score - a.score);
+      withScore.sort((a, b) => b.coins_count - a.coins_count || b.score - a.score || a.id.localeCompare(b.id));
     } else if (sortBy === 'graded') {
-      withScore.sort((a, b) => b.graded_count - a.graded_count || b.score - a.score);
+      withScore.sort((a, b) => b.graded_count - a.graded_count || b.score - a.score || a.id.localeCompare(b.id));
     } else if (sortBy === 'score') {
-      withScore.sort((a, b) => b.score - a.score);
+      withScore.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
     } else {
       // default: votes
-      withScore.sort((a, b) => b.total_votes - a.total_votes || b.weekly_votes - a.weekly_votes || b.score - a.score);
+      withScore.sort((a, b) => b.total_votes - a.total_votes || b.weekly_votes - a.weekly_votes || b.score - a.score || a.id.localeCompare(b.id));
     }
 
     res.json({
@@ -1506,6 +1538,12 @@ router.get('/chat/groups', (req, res) => {
     const groups = db.prepare(`
       SELECT g.*,
         cgm.role as user_role,
+        leader.username as leader_username,
+        (SELECT json_group_array(username) FROM (
+          SELECT u.username FROM chat_group_members m JOIN users u ON u.id = m.user_id
+          WHERE m.group_id = g.id AND m.role = 'moderator' AND m.user_id != g.leader_id
+          ORDER BY u.username COLLATE NOCASE
+        )) as moderators_json,
         (cgm.role = 'leader' OR g.leader_id = ?) as is_leader,
         (SELECT COUNT(*) FROM chat_group_members WHERE group_id = g.id) as members_count,
         (SELECT COUNT(*) FROM chat_group_requests WHERE group_id = g.id AND status = 'pending') as pending_requests_count,
@@ -1513,11 +1551,15 @@ router.get('/chat/groups', (req, res) => {
         (SELECT created_at FROM chat_messages WHERE channel_id = ('group:' || g.id) ORDER BY created_at DESC LIMIT 1) as last_message_time
       FROM chat_groups g
       JOIN chat_group_members cgm ON g.id = cgm.group_id
+      LEFT JOIN users leader ON leader.id = g.leader_id
       WHERE cgm.user_id = ?
       ORDER BY g.created_at ASC
     `).all(userId, userId);
 
-    res.json(groups);
+    res.json(groups.map(({ moderators_json, ...group }) => ({
+      ...group,
+      moderator_usernames: JSON.parse(String(moderators_json || '[]')),
+    })));
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -2340,7 +2382,8 @@ router.get('/chat/messages', (req, res) => {
       SELECT cm.*, u.username as sender_username, u.profile_photo as sender_photo
       FROM chat_messages cm
       JOIN users u ON cm.sender_id = u.id
-      WHERE cm.channel_id = ? OR (cm.channel_id = 'lounge' AND ? = 'universal')
+      WHERE (cm.channel_id = ? OR (cm.channel_id = 'lounge' AND ? = 'universal'))
+        AND NOT EXISTS (SELECT 1 FROM chat_message_reviews v WHERE v.message_id = cm.id AND v.state IN ('hidden', 'removed'))
       ORDER BY cm.created_at ASC
       LIMIT ?
     `).all(channelId, channelId, limit);
@@ -2444,6 +2487,7 @@ router.post('/chat/messages', (req, res) => {
       INSERT INTO chat_messages (id, sender_id, channel_id, recipient_id, content, image_url, created_at)
       VALUES (?, ?, ?, ?, ?, ?, ?)
     `).run(id, sender_id, actualChannel, recipient_id || null, cleanContent, image_url || null, now);
+    awardBadges(db, sender_id);
 
     const created = db.prepare(`
       SELECT cm.*, u.username as sender_username, u.profile_photo as sender_photo
@@ -2493,84 +2537,8 @@ router.post('/chat/messages', (req, res) => {
   }
 });
 
-// Report user or chat message
-// RULE: If someone is reported 5 times by 5 separate accounts, they are temporarily blocked from messaging in all chat groups and universal chat!
-router.post('/chat/report', (req, res) => {
-  try {
-    const { reporter_id, reported_id, message_id, reason, channel } = req.body;
+registerChatReviewRoutes(router, db);
 
-    if (!reporter_id || !reported_id) {
-      return res.status(400).json({ error: 'reporter_id and reported_id are required' });
-    }
-
-    if (reporter_id === reported_id) {
-      return res.status(400).json({ error: 'You cannot report your own account.' });
-    }
-
-    // Check if this reporter already reported this user
-    const existing = db.prepare(`
-      SELECT id FROM chat_reports WHERE reported_user_id = ? AND reporter_user_id = ?
-    `).get(reported_id, reporter_id) as any;
-
-    if (existing) {
-      return res.status(400).json({ error: 'You have already reported this user. Your report has been recorded.' });
-    }
-
-    const reportId = generateId('rpt');
-    const now = new Date().toISOString();
-
-    db.prepare(`
-      INSERT INTO chat_reports (id, reported_user_id, reporter_user_id, message_id, reason, channel, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
-    `).run(reportId, reported_id, reporter_id, message_id || null, reason || 'Inappropriate behavior or spam', channel || 'chat', now);
-
-    // Count distinct accounts reporting this user
-    const countResult = db.prepare(`
-      SELECT COUNT(DISTINCT reporter_user_id) as count FROM chat_reports WHERE reported_user_id = ?
-    `).get(reported_id) as { count: number };
-
-    const distinctCount = countResult ? countResult.count : 1;
-    let autoBanned = false;
-
-    if (distinctCount >= 5) {
-      // 5 reports reached! Block user from all chat groups & universal chat
-      db.prepare(`
-        UPDATE users
-        SET chat_banned = 1,
-            chat_ban_reason = 'Temporarily blocked after receiving 5 reports from separate accounts.',
-            chat_ban_expires_at = NULL,
-            chat_ban_updated_at = ?
-        WHERE id = ?
-      `).run(now, reported_id);
-
-      autoBanned = true;
-
-      // Notify the reported user
-      const notifId = generateId('notif');
-      db.prepare(`
-        INSERT INTO notifications (id, user_id, type, title, message, data_json, is_read, created_at)
-        VALUES (?, ?, 'chat_ban', 'Chat Suspended: 5 Community Reports', ?, ?, 0, ?)
-      `).run(
-        notifId,
-        reported_id,
-        'Your account has been reported by 5 separate collector accounts. You are temporarily blocked from messaging in all chat groups and Universal Chat pending moderator or administrator review.',
-        JSON.stringify({ distinct_reports: distinctCount }),
-        now
-      );
-    }
-
-    res.json({
-      success: true,
-      distinct_reports: distinctCount,
-      auto_banned: autoBanned,
-      message: autoBanned
-        ? 'Report submitted. This user has reached 5 reports from separate accounts and is now temporarily blocked from all chat groups and Universal Chat.'
-        : `Report recorded (${distinctCount}/5 reports towards automated moderation review). Thank you for helping keep the community clean.`
-    });
-  } catch (error: any) {
-    res.status(500).json({ error: error.message });
-  }
-});
 
 // Admin / Moderator: Get all reports and banned accounts
 router.get('/admin/chat-reports', (req, res) => {
@@ -2997,7 +2965,7 @@ router.get('/news/articles', (req, res) => {
     } else if (sort === 'breaking') {
       sql += ` ORDER BY a.is_breaking DESC, a.is_featured DESC, a.publication_date DESC `;
     } else {
-      sql += ` ORDER BY a.is_breaking DESC, a.publication_date DESC `;
+      sql += ` ORDER BY a.publication_date DESC, a.imported_date DESC `;
     }
 
     sql += ` LIMIT ? OFFSET ? `;

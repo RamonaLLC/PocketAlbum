@@ -65,6 +65,20 @@ export function NewsCenter({ currentUser, onNavigateToSeries }: NewsCenterProps)
   const [failed, setFailed] = useState(false);
   const [refresh, setRefresh] = useState(0);
   useEffect(() => {
+    // Pick up server imports while the news page remains open.
+    const refreshVisibleNews = () => {
+      if (document.visibilityState === 'visible') setRefresh(value => value + 1);
+    };
+    const interval = window.setInterval(refreshVisibleNews, 5 * 60 * 1000);
+    document.addEventListener('visibilitychange', refreshVisibleNews);
+    window.addEventListener('focus', refreshVisibleNews);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', refreshVisibleNews);
+      window.removeEventListener('focus', refreshVisibleNews);
+    };
+  }, []);
+  useEffect(() => {
     let active = true;
     setIsLoading(true);
     const timer = window.setTimeout(async () => {
@@ -126,7 +140,7 @@ export function NewsCenter({ currentUser, onNavigateToSeries }: NewsCenterProps)
   };
 
   const feature = selectedCategory === 'All' && !searchQuery && sortBy === 'latest'
-    ? articles.find(article => article.is_featured) ?? articles[0]
+    ? articles[0]
     : undefined;
   const stories = feature ? [feature, ...articles.filter(article => article.id !== feature.id)] : articles;
 

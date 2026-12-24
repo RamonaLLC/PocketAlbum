@@ -1,3 +1,5 @@
+import { FACEBOOK_PAGE_ID } from '../src/facebookPage.ts';
+
 export interface FacebookConnectionData {
   status: 'connected' | 'disconnected';
   page_name: string;
@@ -31,7 +33,7 @@ export class FacebookService {
   public static getConnection(): FacebookConnectionData {
     return this.session?.info ?? {
       status: 'disconnected', page_name: '', page_id: '', posting_mode: 'paused',
-      server_configured: Boolean(process.env.FACEBOOK_PAGE_ID && process.env.FACEBOOK_PAGE_ACCESS_TOKEN),
+      server_configured: Boolean(process.env.FACEBOOK_PAGE_ID === FACEBOOK_PAGE_ID && process.env.FACEBOOK_PAGE_ACCESS_TOKEN),
       last_successful_post: null, last_failed_post: null, last_error_message: null,
       updated_at: new Date().toISOString(),
     };
@@ -57,6 +59,9 @@ export class FacebookService {
     const fromServer = !params.page_id && !params.access_token;
     const pageId = String((fromServer ? process.env.FACEBOOK_PAGE_ID : params.page_id) || '').trim();
     const token = String((fromServer ? process.env.FACEBOOK_PAGE_ACCESS_TOKEN : params.access_token) || '').trim();
+    if (fromServer && pageId !== FACEBOOK_PAGE_ID) {
+      return { success: false, message: 'Server credentials must be configured for the current PocketAlbum Page.' };
+    }
     try {
       const name = await this.verify(pageId, token);
       if (this.session) return { success: false, message: 'A Page is already connected.' };

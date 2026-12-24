@@ -127,9 +127,9 @@ export const CreateGroupModal: React.FC<CreateGroupModalProps> = ({
                   Upload an image or pick a badge
                 </p>
               </div>
-              <div className="w-12 h-12 rounded-2xl bg-linen border border-rule/60 flex items-center justify-center overflow-hidden shrink-0 shadow-md">
+              <div className="size-20 rounded-2xl bg-linen border border-rule/60 flex items-center justify-center overflow-hidden shrink-0 shadow-md p-1">
                 {iconUrl.startsWith('http') || iconUrl.startsWith('data:') ? (
-                  <img src={iconUrl} alt="Group Preview" className="w-full h-full object-cover" />
+                  <img src={iconUrl} alt="Group Preview" className="w-full h-full object-contain" />
                 ) : (
                   <span className="text-2xl">{iconUrl || '🪙'}</span>
                 )}

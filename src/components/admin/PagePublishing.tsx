@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { FacebookConnectionInfo } from '../../types.ts';
 import { connectFacebookPage, disconnectFacebookPage, testFacebookConnection } from '../../utils/api.ts';
+import { FACEBOOK_PAGE_ID } from '../../facebookPage';
 
 type Props = {
   connection: FacebookConnectionInfo | null;
@@ -9,7 +10,7 @@ type Props = {
 };
 
 export function PagePublishing({ connection, adminId, refresh }: Props) {
-  const [pageId, setPageId] = useState('61583992553420');
+  const [pageId, setPageId] = useState(FACEBOOK_PAGE_ID);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [draft, setDraft] = useState('');

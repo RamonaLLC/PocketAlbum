@@ -1,11 +1,11 @@
 import { AttributionFields, dateLabel } from './AttributionFields';
 import { type Attribution, attributionPayload, editAttribution } from '../varietyTypes';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { CoinIssue, CoinSeries, Denomination, EntryKind, CollectionItem } from '../types.ts';
 import { addCoinItem, updateCoinItem } from '../utils/api.ts';
-import { fileToBase64 } from '../utils/photoPresets.ts';
-import { CoinPhoto, coinPhotos } from './CoinPhoto';
-import { X, Upload, Camera, Check, Award, Trash2, Plus, Sparkles } from 'lucide-react';
+import { imagePayload, storedCoinImages, type CoinImage } from '../coinPhotoSlots';
+import { CoinPhotoFields } from './CoinPhotoFields';
+import { X, Award, Sparkles, ChevronLeft } from 'lucide-react';
 
 interface AddCoinModalProps {
   isOpen: boolean;
@@ -17,6 +17,7 @@ interface AddCoinModalProps {
   onCoinSaved: (savedCoin: CollectionItem) => void;
   entryKind?: EntryKind;
   editingCoin?: CollectionItem | null;
+  backLabel?: string;
 }
 
 export const AddCoinModal: React.FC<AddCoinModalProps> = ({
@@ -28,6 +29,7 @@ export const AddCoinModal: React.FC<AddCoinModalProps> = ({
   ownerId,
   onCoinSaved,
   editingCoin,
+  backLabel,
   entryKind = 'date',
 }) => {
   const [conditionType, setConditionType] = useState<'raw' | 'graded'>('graded');
@@ -36,13 +38,9 @@ export const AddCoinModal: React.FC<AddCoinModalProps> = ({
   const [certNumber, setCertNumber] = useState<string>('');
   const [entry, setEntry] = useState<Attribution>({ entry_kind: editingCoin?.entry_kind ?? entryKind });
   const [notes, setNotes] = useState<string>('');
-  const [photos, setPhotos] = useState<string[]>([]);
-  const [mainPhoto, setMainPhoto] = useState<string>('');
+  const [images, setImages] = useState<CoinImage[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const cameraInputRef = useRef<HTMLInputElement>(null);
 
   // Initialize or reset form state
   useEffect(() => {
@@ -57,48 +55,18 @@ export const AddCoinModal: React.FC<AddCoinModalProps> = ({
       setGrade(editingCoin.grade || '');
       setCertNumber(editingCoin.certification_number || '');
       setNotes(editingCoin.notes || '');
-      const existingPhotos = coinPhotos(editingCoin);
-      setPhotos(existingPhotos);
-      setMainPhoto(existingPhotos[0] ?? '');
+      setImages(storedCoinImages(editingCoin));
     } else {
       setConditionType('graded');
       setTpg('PCGS');
       setGrade('MS-64');
       setCertNumber('');
       setNotes('');
-      setPhotos([]);
-      setMainPhoto('');
+      setImages([]);
     }
   }, [isOpen, issue.id, editingCoin, entryKind, series.name, denomination.name]);
 
   if (!isOpen) return null;
-
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files || e.target.files.length === 0) return;
-    try {
-      const files = Array.from(e.target.files) as File[];
-      const newUrls: string[] = [];
-      for (const file of files) {
-        const base64 = await fileToBase64(file);
-        newUrls.push(base64);
-      }
-      const updatedPhotos = [...photos, ...newUrls];
-      setPhotos(updatedPhotos);
-      if (!mainPhoto || photos.length === 0) {
-        setMainPhoto(newUrls[0]);
-      }
-    } catch (err: any) {
-      setError('Error loading image files: ' + err.message);
-    }
-  };
-
-  const handleRemovePhoto = (urlToRemove: string) => {
-    const updated = photos.filter(p => p !== urlToRemove);
-    setPhotos(updated);
-    if (mainPhoto === urlToRemove) {
-      setMainPhoto(updated.length > 0 ? updated[0] : '');
-    }
-  };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -106,8 +74,6 @@ export const AddCoinModal: React.FC<AddCoinModalProps> = ({
     setError(null);
 
     try {
-      const primaryPhoto = mainPhoto || (photos.length > 0 ? photos[0] : '');
-
       const coinPayload = {
         owner_id: ownerId,
         issue_id: issue.id,
@@ -116,9 +82,8 @@ export const AddCoinModal: React.FC<AddCoinModalProps> = ({
         tpg: conditionType === 'graded' ? tpg : undefined,
         grade: conditionType === 'graded' ? grade.trim() : undefined,
         certification_number: conditionType === 'graded' ? certNumber.trim() : undefined,
-        main_photo: primaryPhoto,
         notes: notes.trim(),
-        photos: photos.length > 0 ? photos : (primaryPhoto ? [primaryPhoto] : [])
+        ...imagePayload(images),
       };
 
       let saved: CollectionItem;
@@ -139,10 +104,14 @@ export const AddCoinModal: React.FC<AddCoinModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/55 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="bg-paper border border-rule/60 rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden max-h-[calc(100dvh-2rem)] flex flex-col">
+      <div role="dialog" aria-modal="true" aria-label={editingCoin ? 'Edit coin' : 'Add coin'} className="bg-paper border border-rule/60 rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden max-h-[calc(100dvh-2rem)] flex flex-col">
         {/* Vintage Numismatic Header */}
         <div className="shrink-0 bg-sheet border-b border-rule/40 px-4 sm:px-6 py-4 flex items-center justify-between">
           <div>
+            {backLabel && <button type="button" onClick={onClose}
+              className="mb-2 inline-flex items-center gap-1 text-xs font-semibold text-pine hover:underline">
+              <ChevronLeft size={15} />{backLabel}
+            </button>}
             <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-pine">
               <span>{denomination.name}</span>
               <span>&bull;</span>
@@ -174,113 +143,8 @@ export const AddCoinModal: React.FC<AddCoinModalProps> = ({
         <form onSubmit={handleSave} className="overflow-y-auto overscroll-contain min-h-0 p-4 sm:p-6 space-y-6">
           <AttributionFields value={entry} onChange={setEntry} />
 
-          {/* Photos Management */}
-          <div>
-            <div className="flex items-center flex-wrap gap-2 justify-between mb-2">
-              <label className="block text-sm font-semibold text-ink">
-                Coin Photos ({photos.length})
-              </label>
-              
-              {/* Only Allow: Take Photo & Choose from Gallery / Upload Photo */}
-              <div className="flex items-center gap-2">
-                <input
-                  ref={cameraInputRef}
-                  type="file"
-                  accept="image/*"
-                  capture="environment"
-                  onChange={handleFileUpload}
-                  className="hidden"
-                />
-                <button
-                  type="button"
-                  onClick={() => cameraInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-ink bg-sheet hover:bg-wash border border-brass/70 hover:border-pine rounded-xl shadow-md transition-all"
-                >
-                  <Camera className="w-3.5 h-3.5 text-pine" />
-                  Take Photo
-                </button>
-
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  onChange={handleFileUpload}
-                  className="hidden"
-                />
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-ink bg-sheet hover:bg-wash border border-brass/70 hover:border-pine rounded-xl shadow-md transition-all"
-                >
-                  <Upload className="w-3.5 h-3.5 text-pine" />
-                  Upload photo
-                </button>
-              </div>
-            </div>
-
-            {/* Current Photos Grid */}
-            <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 p-3.5 bg-sheet border border-rule/40 rounded-2xl">
-              {photos.map((photoUrl, idx) => {
-                const isMain = photoUrl === mainPhoto;
-                return (
-                  <div
-                    key={idx}
-                    className={`group relative aspect-square rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
-                      isMain ? 'border-pine shadow-md shadow-pine/25' : 'border-rule/60 hover:border-brass'
-                    }`}
-                    onClick={() => setMainPhoto(photoUrl)}
-                  >
-                    {editingCoin ? (
-                      <CoinPhoto coin={editingCoin} src={photoUrl} alt={isMain ? 'Main photo' : 'Photo ' + (idx + 1)} className="w-full h-full object-cover" />
-                    ) : (
-                      <img src={photoUrl} alt={`Photo ${idx + 1}`} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
-                    )}
-
-                    {/* Main Badge */}
-                    {isMain && (
-                      <div className="absolute top-1 left-1 bg-pine text-sheet text-[9px] font-bold px-1.5 py-0.5 rounded shadow flex items-center gap-0.5">
-                        <Check className="w-2.5 h-2.5 stroke-[3]" /> Main
-                      </div>
-                    )}
-
-                    {/* Hover controls */}
-                    <div className="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1 p-1">
-                      {!isMain && (
-                        <span className="text-[11px] font-semibold text-sheet hover:underline">
-                          Set Main
-                        </span>
-                      )}
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleRemovePhoto(photoUrl);
-                        }}
-                        className="p-1 text-red-800 hover:text-red-800 rounded hover:bg-wash"
-                        title="Remove photo"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-
-              {/* Add more button */}
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="aspect-square rounded-xl border border-dashed border-rule/70 hover:border-pine bg-paper/60 hover:bg-wash flex flex-col items-center justify-center gap-1 text-secondary hover:text-pine transition-all"
-              >
-                <Plus className="w-5 h-5" />
-                <span className="text-[10px] font-medium">Add Photo</span>
-              </button>
-            </div>
-            <p className="text-[11px] text-secondary mt-1.5">
-              The <strong className="text-pine">Main Photo</strong> displays in the album slot. Add obverse, reverse, or slab photos for the collector ledger.
-            </p>
-          </div>
+          <CoinPhotoFields images={images} setImages={setImages} onError={setError}
+            identity={{ ...issue, series_id: series.id, ...attributionPayload(entry) }} />
 
           {/* Condition: Raw vs Graded */}
           <div>

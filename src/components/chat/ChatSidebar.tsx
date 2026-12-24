@@ -1,12 +1,12 @@
 import React from 'react';
 import {
-  Globe, Plus, Compass, Mail, X, Users
+  Globe, Plus, Compass, Mail, X, Users, Star
 } from 'lucide-react';
 import { ChatGroup, User } from '../../types.ts';
 
 interface ChatSidebarProps {
   currentUser: User;
-  activeChatId: string; // 'universal' or groupId
+  activeChatId: string | null; // null when browsing conversations
   userGroups: ChatGroup[];
   pendingInvitesCount: number;
   onSelectChat: (chatId: string) => void;
@@ -160,13 +160,13 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
                           : 'text-secondary hover:text-ink hover:bg-wash border border-transparent'
                       }`}
                     >
-                      <div className="w-9 h-9 rounded-xl bg-sheet border border-rule/50 flex items-center justify-center text-xl shrink-0 overflow-hidden">
+                      <div className="size-[72px] sm:size-[80px] rounded-xl bg-sheet border border-rule/50 flex items-center justify-center text-3xl shrink-0 overflow-hidden">
                         {group.icon_url && (group.icon_url.startsWith('http') || group.icon_url.startsWith('data:image')) ? (
                           <img
                             src={group.icon_url}
-                            alt={group.name}
+                            alt=""
                             referrerPolicy="no-referrer"
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-contain"
                           />
                         ) : (
                           <span>{group.icon_url || '🪙'}</span>
@@ -183,8 +183,17 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
                             </span>
                           )}
                         </div>
-                        <div className="text-xs text-secondary truncate flex items-center justify-between mt-0.5">
+                        <div className="text-xs text-secondary flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
                           <span>{group.members_count || 1} members</span>
+                          {(group.leader_username || (group.leader_id === currentUser.id && currentUser.username)) && (
+                            <span className="inline-flex items-center gap-1 text-pine">
+                              <Star size={13} fill="currentColor" aria-hidden="true" />
+                              <strong className="font-bold">Host @{group.leader_username || currentUser.username}</strong>
+                            </span>
+                          )}
+                          {!!group.moderator_usernames?.length && (
+                            <span> {group.moderator_usernames.length === 1 ? 'Mod' : 'Mods'} {group.moderator_usernames.map(name => '@' + name).join(', ')}</span>
+                          )}
                           {isLeader && pendingCount > 0 && (
                             <span className="px-1.5 rounded-full bg-pine text-sheet font-extrabold text-[9px]">
                               {pendingCount} req

@@ -55,6 +55,8 @@ export function prepareAlbums(db: DatabaseSync) {
   const hide = db.prepare('DELETE FROM album_series WHERE id=?');
   const canonicalSlot = db.prepare(`
     SELECT id FROM album_issues WHERE series_id=? AND year=? AND COALESCE(NULLIF(mint,''),'P')=? AND id=slot_id
+      AND id NOT LIKE 'proof:%' AND lower(COALESCE(issue_type,'')) != 'proof'
+      AND lower(issue_name) NOT LIKE '%proof%'
     ORDER BY display_order, id LIMIT 1
   `);
   const rows = db.prepare('SELECT id,year,mint FROM album_issues WHERE series_id=?');
@@ -86,6 +88,22 @@ export function prepareAlbums(db: DatabaseSync) {
       assign.run(id, slot?.id ?? row.id, row.id);
     }
   }
+
+  // Older imported slots often omit composition. Fill the read model from a
+  // matching catalog issue when the name matches or the composition is unique.
+  // Keep ambiguous dates empty so a different metal is never inferred here.
+  db.exec(`
+    UPDATE album_issues AS a SET composition = COALESCE(
+      (SELECT b.composition FROM album_issues b
+       WHERE b.series_id=a.series_id AND b.year=a.year
+         AND COALESCE(NULLIF(b.mint,''),'P')=COALESCE(NULLIF(a.mint,''),'P')
+         AND b.issue_name=a.issue_name AND NULLIF(b.composition,'') IS NOT NULL LIMIT 1),
+      (SELECT CASE WHEN COUNT(DISTINCT b.composition)=1 THEN MIN(b.composition) END
+       FROM album_issues b WHERE b.series_id=a.series_id AND b.year=a.year
+         AND COALESCE(NULLIF(b.mint,''),'P')=COALESCE(NULLIF(a.mint,''),'P')
+         AND NULLIF(b.composition,'') IS NOT NULL)
+    ) WHERE NULLIF(a.composition,'') IS NULL;
+  `);
 
   const addIssue = db.prepare(`
     INSERT OR IGNORE INTO coin_issues (id, series_id, year, mint, mint_mark, has_mint_mark, issue_name, display_order)

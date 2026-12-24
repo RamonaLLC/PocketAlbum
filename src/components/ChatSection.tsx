@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Globe, Menu,
+  Globe, ArrowLeft,
   Sparkles, Loader2, Shield, Settings, Info
 } from 'lucide-react';
 import { ChatMessage, ChatGroup, User } from '../types.ts';
@@ -19,20 +19,21 @@ import { ChatModerationModal } from './chat/ChatModerationModal.tsx';
 
 interface ChatSectionProps {
   currentUser: User;
+  isActive?: boolean;
   onViewUserCollection: (userId: string) => void;
 }
 
 export const ChatSection: React.FC<ChatSectionProps> = ({
   currentUser,
+  isActive = true,
   onViewUserCollection,
 }) => {
-  const [activeChatId, setActiveChatId] = useState<string>('universal');
+  const [activeChatId, setActiveChatId] = useState<string | null>(null);
   const [activeGroup, setActiveGroup] = useState<ChatGroup | null>(null);
   const [userGroups, setUserGroups] = useState<ChatGroup[]>([]);
   const [pendingInvitesCount, setPendingInvitesCount] = useState<number>(0);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loadingMessages, setLoadingMessages] = useState(true);
-  const [showMobileSidebar, setShowMobileSidebar] = useState(false);
 
   // Modals
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -46,6 +47,8 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
 
   const feedRef = useRef<HTMLDivElement>(null);
   const followLatest = useRef(true);
+  const activeChatRef = useRef(activeChatId);
+  activeChatRef.current = activeChatId;
 
   // Load User Groups & Pending Invites
   const loadUserGroupsAndInvites = async () => {
@@ -65,24 +68,25 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
   const loadActiveGroupDetail = async (groupId: string) => {
     try {
       const g = await fetchGroupDetail(groupId, currentUser.id);
-      setActiveGroup(g);
+      if (activeChatRef.current === groupId) setActiveGroup(g);
     } catch (err) {
       console.error('Failed to load group detail:', err);
-      // If group not found or removed, fallback to universal
-      setActiveChatId('universal');
+      if (activeChatRef.current === groupId) setActiveChatId(null);
     }
   };
 
   // Load Messages for the current chat
   const loadMessages = async () => {
+    if (!activeChatId) return;
+    const requestedChat = activeChatId;
     try {
       const channelParam = activeChatId === 'universal' ? 'universal' : `group:${activeChatId}`;
       const data = await fetchChatMessages(channelParam, currentUser.id);
-      setMessages(data);
+      if (activeChatRef.current === requestedChat) setMessages(data);
     } catch (err) {
       console.error('Failed to load chat messages:', err);
     } finally {
-      setLoadingMessages(false);
+      if (activeChatRef.current === requestedChat) setLoadingMessages(false);
     }
   };
 
@@ -94,7 +98,14 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
   // When active chat changes
   useEffect(() => {
     followLatest.current = true;
+    if (!activeChatId) {
+      setMessages([]);
+      setActiveGroup(null);
+      return;
+    }
     setLoadingMessages(true);
+    setActiveGroup(null);
+    setMessages([]);
     if (activeChatId === 'universal') {
       setActiveGroup(null);
     } else {
@@ -102,19 +113,18 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
     }
     loadMessages();
 
-    // Close mobile sidebar if open
-    setShowMobileSidebar(false);
   }, [activeChatId]);
 
   // Polling for live chat updates every 3.5 seconds
   useEffect(() => {
+    if (!isActive) return;
     const interval = setInterval(() => {
-      loadMessages();
+      if (activeChatId) loadMessages();
       loadUserGroupsAndInvites();
     }, 3500);
 
     return () => clearInterval(interval);
-  }, [activeChatId]);
+  }, [activeChatId, isActive]);
 
   // Keep a reader's place through background refreshes.
   const lastMessage = messages.at(-1);
@@ -127,7 +137,6 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
 
   // Handlers
   const handleSelectChat = (chatId: string) => {
-    setShowMobileSidebar(false);
     if (chatId === activeChatId) {
       loadMessages();
       if (feedRef.current) feedRef.current.scrollTop = feedRef.current.scrollHeight;
@@ -137,20 +146,19 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
   };
 
   const handleSendMessage = async (content: string, imageUrl?: string) => {
+    if (!activeChatId) return;
     const channelParam = activeChatId === 'universal' ? 'universal' : `group:${activeChatId}`;
     const newMsg = await sendChatMessage(currentUser.id, channelParam, content, imageUrl);
-    setMessages(prev => [...prev, newMsg]);
+    if (activeChatRef.current === activeChatId) setMessages(prev => [...prev, newMsg]);
   };
 
   const handleGroupCreated = (newGroup: ChatGroup) => {
     setUserGroups(prev => [newGroup, ...prev]);
-    setShowMobileSidebar(false);
     setActiveChatId(newGroup.id);
   };
 
   const handleInviteAccepted = (groupId: string) => {
     loadUserGroupsAndInvites();
-    setShowMobileSidebar(false);
     setActiveChatId(groupId);
   };
 
@@ -160,11 +168,9 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
 
   return (
     <div className="relative bg-paper border border-rule/45 rounded-3xl overflow-hidden shadow-2xl shadow-ink/10 guide-chat flex flex-col md:flex-row">
-      {/* SIDEBAR: Hidden on small screens unless toggled */}
+      {/* Show the conversation list first, at every screen size. */}
       <div
-        className={`w-full md:w-64 lg:w-72 shrink-0 h-full ${
-          showMobileSidebar ? 'block absolute inset-0 z-40 bg-sheet' : 'hidden md:block'
-        }`}
+        className={`shrink-0 h-full ${activeChatId ? 'hidden md:block w-full md:w-64 lg:w-72' : 'block w-full'}`}
       >
         <ChatSidebar
           currentUser={currentUser}
@@ -175,23 +181,22 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
           onCreateGroupClick={() => setShowCreateModal(true)}
           onJoinGroupClick={() => setShowJoinModal(true)}
           onGroupInvitesClick={() => setShowInvitesModal(true)}
-          onCloseMobileSidebar={() => setShowMobileSidebar(false)}
         />
       </div>
 
       {/* MAIN CHAT AREA */}
-      <div className="flex-1 flex flex-col justify-between bg-sheet/80 min-w-0 h-full">
+      {activeChatId && <div className="flex-1 flex flex-col justify-between bg-sheet/80 min-w-0 h-full">
         {/* Chat Header */}
         <div className="chat-heading px-3 sm:px-5 py-3 bg-paper border-b border-rule/40 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            {/* Mobile Back / Channels Button */}
+            {/* Return to the conversation list */}
             <button
-              onClick={() => setShowMobileSidebar(!showMobileSidebar)}
-              className="md:hidden px-2.5 py-1.5 rounded-xl bg-linen hover:bg-wash text-ink hover:text-fir transition-colors shrink-0 border border-rule/50 flex items-center gap-1.5 cursor-pointer shadow-sm"
-              title="Toggle Channels & Groups"
+              onClick={() => setActiveChatId(null)}
+              className="px-2.5 py-1.5 rounded-xl bg-linen hover:bg-wash text-ink hover:text-fir transition-colors shrink-0 border border-rule/50 flex items-center gap-1.5 cursor-pointer shadow-sm"
+              aria-label="Back to channels"
+              title="Back to channels"
             >
-              <Menu className="w-4 h-4 text-pine" />
-              <span className="hidden sm:inline text-xs font-bold">Channels</span>
+              <ArrowLeft className="w-4 h-4 text-pine" />
             </button>
 
             <div
@@ -208,7 +213,7 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
                   src={activeGroup.icon_url}
                   alt={activeGroup.name}
                   referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-contain"
                 />
               ) : (
                 <span>{activeGroup?.icon_url || '🪙'}</span>
@@ -241,15 +246,15 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Moderation Reports & Bans Trigger */}
-            <button
+            {/* Message review */}
+            {(Boolean(currentUser.is_admin || currentUser.is_mod) || activeGroup?.is_leader || activeGroup?.user_role === 'moderator') && <button
               onClick={() => setShowModerationModal(true)}
               className="px-2.5 py-1.5 rounded-xl bg-linen hover:bg-wash text-ink hover:text-fir border border-rule/60 text-xs font-serif font-semibold flex items-center gap-1.5 transition-colors shrink-0 shadow-sm cursor-pointer"
               title="Chat moderation"
             >
               <Shield className="w-3.5 h-3.5 text-pine" />
               <span className="hidden sm:inline">Moderation</span>
-            </button>
+            </button>}
 
             {/* Group Details / Settings Action */}
             {!isUniversal && activeGroup && (
@@ -328,7 +333,7 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
           prefilledMention={prefilledMention || undefined}
           onClearPrefilledMention={() => setPrefilledMention(null)}
         />
-      </div>
+      </div>}
 
       {/* MODALS */}
       {showCreateModal && (
@@ -376,7 +381,7 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
             loadUserGroupsAndInvites();
           }}
           onLeftOrDeleted={() => {
-            setActiveChatId('universal');
+            setActiveChatId(null);
             loadUserGroupsAndInvites();
           }}
           onViewUserProfile={onViewUserCollection}

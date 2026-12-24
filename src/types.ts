@@ -1,4 +1,5 @@
 export type AlbumLayout = 'all' | 'stack' | 'series';
+import type { EarnedBadge } from './badges';
 
 export interface User {
   id: string;
@@ -26,6 +27,7 @@ export interface User {
   chat_ban_expires_at?: string | null;
   is_collection_private?: number;
   album_layout?: AlbumLayout;
+  badges?: EarnedBadge[];
   facebook_sharing_pref?: 'auto' | 'ask' | 'never';
 }
 
@@ -99,12 +101,15 @@ export interface MasterCoinError {
   famous_examples?: string;
 }
 
+export type CoinPhotoKind = 'obverse' | 'reverse' | 'additional';
+
 export interface CoinPhoto {
   id: string;
   collection_item_id: string;
   photo_url: string;
   is_main: number; // 1 or 0
   display_order: number;
+  photo_kind?: CoinPhotoKind | null;
   created_at: string;
 }
 
@@ -114,6 +119,7 @@ export interface CollectionItem {
   id: string;
   owner_id: string;
   issue_id: string;
+  series_id?: string;
   slot_id?: string;
   entry_kind?: EntryKind;
   error_name?: string | null;
@@ -214,6 +220,7 @@ export interface ChatGroup {
   last_message_content?: string | null;
   last_message_time?: string | null;
   leader_username?: string;
+  moderator_usernames?: string[];
   leader_photo?: string;
   is_member?: boolean;
   has_pending_request?: boolean;

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./field-guide.css";
+@import "./welcome.css";
 
 @layer base {
   *,

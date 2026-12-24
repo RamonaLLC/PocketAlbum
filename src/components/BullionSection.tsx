@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { BullionItem } from '../types.ts';
 import { fetchBullion, addBullion, updateBullion, deleteBullion } from '../utils/api.ts';
 import { fileToBase64 } from '../utils/photoPresets.ts';
+import { albumRoute, pushInventoryOverlay, returnFromInventoryOverlay } from '../albumNavigation';
 import { Shield, Plus, Upload, Trash2, Edit3, X, Scale, Camera } from 'lucide-react';
 
 interface BullionSectionProps {
@@ -62,6 +63,11 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
   }, [effectiveOwnerId, selectedMaterial]);
 
   const openAddModal = () => {
+    pushInventoryOverlay('bullion', { type: 'add' });
+    initializeAdd();
+  };
+
+  const initializeAdd = () => {
     setEditingItem(null);
     setMaterial(selectedMaterial === 'All' ? 'Silver' : selectedMaterial);
     setLabel('');
@@ -74,7 +80,8 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
     setIsModalOpen(true);
   };
 
-  const openEditModal = (item: BullionItem) => {
+  const openEditModal = (item: BullionItem, record = true, parentDetail = false) => {
+    if (record) pushInventoryOverlay('bullion', { type: 'edit', itemId: item.id, parentDetail });
     setEditingItem(item);
     setMaterial(item.material);
     setLabel(item.label);
@@ -142,7 +149,7 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
       }
 
       onCollectionUpdated?.();
-      setIsModalOpen(false);
+      if (!returnFromInventoryOverlay('bullion', editingItem ? 'edit' : 'add')) setIsModalOpen(false);
     } catch (err: any) {
       setFormError(err.message || 'Failed to save bullion item');
     } finally {
@@ -161,6 +168,45 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
       console.error('Failed to delete bullion:', err);
     }
   };
+
+  const closeEditor = () => {
+    if (!returnFromInventoryOverlay('bullion', editingItem ? 'edit' : 'add')) setIsModalOpen(false);
+  };
+  const closeInspection = () => {
+    if (!returnFromInventoryOverlay('bullion', 'detail')) setInspectingItem(null);
+  };
+
+  useEffect(() => {
+    function restore(force = false) {
+      const route = albumRoute();
+      const inventory = route?.page === 'catalog' && route.category === 'bullion' ? route.inventory : undefined;
+      if (!force && isModalOpen && (inventory?.type === 'add' && !editingItem
+        || inventory?.type === 'edit' && editingItem?.id === inventory.itemId)) return;
+      setIsModalOpen(false);
+      setInspectingItem(null);
+      if (!inventory) return;
+      if (inventory.type === 'add') { initializeAdd(); return; }
+      const item = bullionList.find(i => i.id === inventory.itemId);
+      if (!item) return;
+      if (inventory.type === 'detail' || inventory.parentDetail) setInspectingItem(item);
+      if (inventory.type === 'edit') openEditModal(item, false);
+    }
+    const onPop = () => restore(true);
+    restore();
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [bullionList]);
+
+  useEffect(() => {
+    if (!isModalOpen && !inspectingItem) return;
+    function escape(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return;
+      if (isModalOpen) closeEditor();
+      else closeInspection();
+    }
+    window.addEventListener('keydown', escape);
+    return () => window.removeEventListener('keydown', escape);
+  }, [isModalOpen, inspectingItem, editingItem]);
 
   return (
     <div className="space-y-6">
@@ -231,7 +277,10 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
           {bullionList.map(item => (
             <div
               key={item.id}
-              onClick={() => setInspectingItem(item)}
+                onClick={() => {
+                  pushInventoryOverlay('bullion', { type: 'detail', itemId: item.id });
+                  setInspectingItem(item);
+                }}
               className="group bg-sheet border border-rule/40 hover:border-pine/70 rounded-2xl overflow-hidden shadow-lg shadow-ink/10 transition-all duration-200 cursor-pointer flex flex-col justify-between"
             >
               <div>
@@ -310,14 +359,14 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
       {/* Add / Edit Bullion Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/55 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="bg-paper border border-rule/60 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-6">
+          <div className="bg-paper border border-rule/60 rounded-2xl max-w-lg w-full shadow-2xl overflow-y-auto max-h-[calc(100dvh-2rem)]">
             <div className="bg-paper border-b border-rule/40 px-6 py-4 flex items-center justify-between">
               <h3 className="text-lg font-serif font-bold text-ink flex items-center gap-2">
                 <Shield className="w-5 h-5 text-pine" />
                 {editingItem ? 'Edit Bullion Item' : 'Add Bullion / Ingot / Bar'}
               </h3>
               <button
-                onClick={() => setIsModalOpen(false)}
+                onClick={closeEditor}
                 className="text-secondary hover:text-ink p-1.5 rounded-lg"
               >
                 <X className="w-5 h-5" />
@@ -476,7 +525,7 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
               <div className="flex items-center justify-end gap-3 pt-3 border-t border-rule/40">
                 <button
                   type="button"
-                  onClick={() => setIsModalOpen(false)}
+                    onClick={closeEditor}
                   className="px-4 py-2 text-xs font-medium text-secondary hover:text-ink cursor-pointer"
                 >
                   Cancel
@@ -495,23 +544,23 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
       )}
 
       {/* Inspect Bullion Specimen Modal */}
-      {inspectingItem && (
+      {inspectingItem && !isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/55 backdrop-blur-sm p-4">
-          <div className="bg-paper border border-rule/60 rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden">
-            <div className="bg-paper border-b border-rule/40 px-6 py-4 flex items-center justify-between">
+          <div role="dialog" aria-modal="true" aria-label="Bullion details" className="bg-paper border border-rule/60 rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden max-h-[calc(100dvh-2rem)] flex flex-col">
+            <div className="shrink-0 bg-paper border-b border-rule/40 px-6 py-4 flex items-center justify-between">
               <div>
                 <span className="text-xs font-serif font-semibold text-pine uppercase">{inspectingItem.material}</span>
                 <h3 className="text-lg font-serif font-bold text-ink">{inspectingItem.label}</h3>
               </div>
               <button
-                onClick={() => setInspectingItem(null)}
+                onClick={closeInspection} aria-label="Close bullion details"
                 className="text-secondary hover:text-ink p-1.5 rounded-lg cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="p-6 space-y-4">
+            <div className="overflow-y-auto min-h-0 p-6 space-y-4">
               <div className="w-full aspect-video rounded-xl overflow-hidden bg-black border border-rule/40">
                 <img
                   src={inspectingItem.main_photo}
@@ -540,9 +589,9 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
               )}
             </div>
 
-            <div className="bg-paper px-6 py-3 border-t border-rule/40 flex items-center justify-between">
+            <div className="shrink-0 bg-paper px-6 py-3 border-t border-rule/40 flex items-center justify-between">
               <button
-                onClick={() => setInspectingItem(null)}
+                onClick={closeInspection}
                 className="text-xs text-secondary hover:text-ink cursor-pointer"
               >
                 Close
@@ -551,8 +600,7 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
                 <button
                   onClick={() => {
                     const item = inspectingItem;
-                    setInspectingItem(null);
-                    openEditModal(item);
+                    openEditModal(item, true, true);
                   }}
                   className="px-3 py-1.5 text-xs font-semibold text-sheet bg-pine hover:bg-fir border border-fir/70 rounded-lg cursor-pointer"
                 >

@@ -2,6 +2,7 @@ import { formatOunces } from '../utils/bullion.ts';
 import React, { useRef } from 'react';
 import { BookOpen, Facebook, MessageCircle, Newspaper, Plus, Search, Settings, Trophy, Users, X } from 'lucide-react';
 import type { User } from '../types';
+import { BadgeCase } from './BadgeCase';
 
 const sections = [
   { id: 'collection', label: 'Collection', Icon: BookOpen },
@@ -12,7 +13,7 @@ const sections = [
 
 export type Section = typeof sections[number]['id'];
 
-export function FieldGuideHeader({ user, friends, pending, searching, onSearch, onSettings, onFriends, onAdmin }: {
+export function FieldGuideHeader({ user, friends, pending, searching, onSearch, onSettings, onFriends, onAdmin, onRefreshProfile }: {
   user: User;
   friends: number;
   pending: number;
@@ -21,6 +22,7 @@ export function FieldGuideHeader({ user, friends, pending, searching, onSearch, 
   onSettings: () => void;
   onFriends: () => void;
   onAdmin: () => void;
+  onRefreshProfile: () => void;
 }) {
   const profile = useRef<HTMLDialogElement>(null);
   function open(action: () => void) {
@@ -39,7 +41,7 @@ export function FieldGuideHeader({ user, friends, pending, searching, onSearch, 
           <span>PocketAlbum</span>
         </div>
         <button type="button" aria-label={'Profile and friends, ' + user.username}
-          aria-haspopup="dialog" onClick={() => profile.current?.showModal()}>
+          aria-haspopup="dialog" onClick={() => { onRefreshProfile(); profile.current?.showModal(); }}>
           <span className="monogram">{Array.from(user.username)[0]?.toUpperCase()}</span>
           {pending > 0 && <span className="request-dot">{pending}</span>}
         </button>
@@ -86,6 +88,7 @@ export function ProfileStats({ user }: { user: User }) {
       {user.weekly_votes != null && <div><dt>This week</dt><dd>{user.weekly_votes}</dd></div>}
       <div><dt>Score</dt><dd>{score}</dd></div>
     </dl>
+    <BadgeCase badges={user.badges ?? []} />
   </>;
 }
 

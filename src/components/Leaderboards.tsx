@@ -24,7 +24,7 @@ export const Leaderboards: React.FC<LeaderboardsProps> = ({ currentUserId, onVie
   const [friendToRemove, setFriendToRemove] = useState<{ id: string; username: string } | null>(null);
   const [isRemoving, setIsRemoving] = useState(false);
 
-  const loadData = async () => {
+  const loadData = async (isCurrent: () => boolean) => {
     setLoading(true);
     try {
       const [boardRes, friends, reqs] = await Promise.all([
@@ -32,6 +32,7 @@ export const Leaderboards: React.FC<LeaderboardsProps> = ({ currentUserId, onVie
         fetchFriends(currentUserId),
         fetchFriendRequests(currentUserId),
       ]);
+      if (!isCurrent()) return;
       setUsers(boardRes.users || []);
       if (boardRes.weekly_window) {
         setWeeklyWindow(boardRes.weekly_window);
@@ -41,13 +42,18 @@ export const Leaderboards: React.FC<LeaderboardsProps> = ({ currentUserId, onVie
     } catch (err) {
       console.error('Failed to load leaderboards:', err);
     } finally {
-      setLoading(false);
+      if (isCurrent()) setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadData();
+    let current = true;
+    void loadData(() => current);
+    return () => { current = false; };
   }, [sortBy, currentUserId]);
+
+  const metricClass = (metric: SortCategory) => 'text-center px-1.5 py-1 rounded-xl border '
+    + (sortBy === metric ? 'bg-pine/15 border-pine/50' : 'bg-sheet/80 border-rule/40');
 
   const handleVote = async (targetUserId: string) => {
     if (targetUserId === currentUserId) return;
@@ -111,6 +117,10 @@ export const Leaderboards: React.FC<LeaderboardsProps> = ({ currentUserId, onVie
           <p>{weeklyWindow.start_formatted} – {weeklyWindow.end_formatted} · Resets Sunday at 00:00 UTC</p>
         )}
       </div>
+      <p className="text-center text-sm text-secondary" aria-live="polite">
+        Ranked by {({ weekly_votes: 'weekly votes', votes: 'all-time votes', coins: 'coin count',
+          graded: 'graded coin count', score: 'collector score' })[sortBy]}
+      </p>
       <div className="section-filters" role="group" aria-label="Rank collectors by">
         {([
           ['weekly_votes', 'Weekly votes'], ['votes', 'All-time votes'], ['coins', 'Coins'],
@@ -190,7 +200,8 @@ export const Leaderboards: React.FC<LeaderboardsProps> = ({ currentUserId, onVie
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap min-w-0">
                       <h3 className="text-sm sm:text-base font-serif font-bold text-ink truncate">{user.username}</h3>
-                      <span className="text-[10px] sm:text-[11px] text-pine font-semibold whitespace-nowrap">
+                      <span className={'text-[10px] sm:text-[11px] text-pine font-semibold whitespace-nowrap '
+                        + (sortBy === 'score' ? 'bg-pine/15 rounded-lg px-2 py-1' : '')}>
                         Score: {user.score}
                       </span>
                     </div>
@@ -215,12 +226,12 @@ export const Leaderboards: React.FC<LeaderboardsProps> = ({ currentUserId, onVie
                     <span className="font-serif font-bold text-fir text-xs sm:text-sm">{user.weekly_votes || 0}</span>
                   </div>
 
-                  <div className="text-center px-1.5 py-1 bg-sheet/80 rounded-xl border border-rule/40">
+                  <div className={metricClass('coins')}>
                     <span className="text-secondary block text-[9px] sm:text-[10px] uppercase font-semibold">Coins</span>
                     <span className="font-serif font-bold text-ink text-xs sm:text-sm">{user.coins_count}</span>
                   </div>
 
-                  <div className="text-center px-1.5 py-1 bg-sheet/80 rounded-xl border border-rule/40">
+                  <div className={metricClass('graded')}>
                     <span className="text-secondary block text-[9px] sm:text-[10px] uppercase font-semibold">Graded</span>
                     <span className="font-serif font-bold text-pine text-xs sm:text-sm">{user.graded_count}</span>
                   </div>
@@ -230,7 +241,7 @@ export const Leaderboards: React.FC<LeaderboardsProps> = ({ currentUserId, onVie
                     <span className="font-serif font-bold text-ink text-xs sm:text-sm">{formatOunces(user.bullion_oz)}</span>
                   </div>
 
-                  <div className="text-center px-1.5 py-1 bg-sheet/80 rounded-xl border border-rule/40">
+                  <div className={metricClass('votes')}>
                     <span className="text-secondary block text-[9px] sm:text-[10px] uppercase font-semibold">All Votes</span>
                     <span className="font-serif font-bold text-ink text-xs sm:text-sm">{user.total_votes}</span>
                   </div>
@@ -241,6 +252,7 @@ export const Leaderboards: React.FC<LeaderboardsProps> = ({ currentUserId, onVie
                   {/* View collection */}
                   <button
                     onClick={() => onViewUserCollection(user.id)}
+                    aria-label={'View ' + user.username + '’s collection'}
                     className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-serif font-semibold text-ink hover:text-fir bg-linen hover:bg-wash border border-rule/60 rounded-xl transition-all cursor-pointer shadow-sm"
                   >
                     <Eye className="w-3.5 h-3.5 text-pine" />

@@ -240,7 +240,7 @@ export const GroupDetailsModal: React.FC<GroupDetailsModalProps> = ({
           <div className="flex items-center gap-4 min-w-0">
             <div className="w-14 h-14 rounded-2xl bg-linen border border-rule/60 flex items-center justify-center text-3xl shrink-0 shadow-inner overflow-hidden">
               {group.icon_url && (group.icon_url.startsWith('http') || group.icon_url.startsWith('data:')) ? (
-                <img src={group.icon_url} alt={group.name} className="w-full h-full object-cover" />
+                <img src={group.icon_url} alt={group.name} className="w-full h-full object-contain" />
               ) : (
                 <span>{group.icon_url || '🪙'}</span>
               )}
@@ -616,12 +616,12 @@ export const GroupDetailsModal: React.FC<GroupDetailsModalProps> = ({
                     </p>
                   </div>
                   {/* Photo Preview */}
-                  <div className="w-12 h-12 rounded-2xl bg-linen border border-rule/60 flex items-center justify-center overflow-hidden shrink-0 shadow-md">
+                  <div className="size-20 rounded-2xl bg-linen border border-rule/60 flex items-center justify-center overflow-hidden shrink-0 shadow-md p-1">
                     {editIcon.startsWith('http') || editIcon.startsWith('data:') ? (
                       <img
                         src={editIcon}
                         alt="Group Photo Preview"
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-contain"
                         onError={() => setEditIcon('🪙')}
                       />
                     ) : (

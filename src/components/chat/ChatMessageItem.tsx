@@ -47,15 +47,9 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
         channel: message.channel_id,
       });
 
-      if (res.auto_banned) {
-        setReportFeedback(
-          `Report received! @${message.sender_username} has reached 5 distinct account reports and has been automatically blocked from messaging across all chats.`
-        );
-      } else {
-        setReportFeedback(
-          `Report received (${res.distinct_reports}/5 distinct accounts). If reported by 5 separate accounts, this user will be temporarily blocked from messaging.`
-        );
-      }
+      setReportFeedback(res.message_hidden
+        ? 'This message is hidden pending moderator review.'
+        : `Report sent to moderators. ${res.distinct_reports}/5 independent reports.`);
 
       setTimeout(() => {
         setShowReportModal(false);
@@ -117,7 +111,7 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
               {isMine ? 'You' : '@' + message.sender_username}
             </button>
             <time dateTime={message.created_at}>{formattedTime}</time>
-            {!isMine && <button onClick={() => setShowReportModal(true)} title={'Report @' + message.sender_username}>
+            {!isMine && <button onClick={() => setShowReportModal(true)} aria-label="Report message or picture" title="Report message or picture">
               <Flag size={13} />
             </button>}
           </div>
@@ -176,6 +170,10 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
             />
             <div className="p-3 bg-paper border-t border-rule/40 flex items-center justify-between text-xs text-secondary">
               <span>Shared by @{message.sender_username}</span>
+              {!isMine && <button type="button" className="inline-flex items-center gap-1 text-rose-800"
+                onClick={() => { setShowFullPhoto(false); setShowReportModal(true); }}>
+                <Flag size={13} /> Report picture
+              </button>}
               <span>{new Date(message.created_at).toLocaleString()}</span>
             </div>
           </div>
@@ -199,7 +197,7 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
                 </div>
                 <div>
                   <h3 className="text-sm font-serif font-bold text-ink">
-                    Report @{message.sender_username}
+                    Report message or picture
                   </h3>
                   <p className="text-[11px] text-secondary">Community Safety & Moderation</p>
                 </div>
@@ -221,10 +219,10 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
 
               <div className="p-3 bg-sheet rounded-xl border border-rule/40 text-[11px] text-secondary leading-relaxed space-y-1">
                 <div className="font-serif font-semibold text-pine flex items-center gap-1.5 text-xs">
-                  <Shield className="w-3.5 h-3.5" /> 5-Account Moderation Rule
+                  <Shield className="w-3.5 h-3.5" /> Message review
                 </div>
                 <p>
-                  If a user is reported by <strong>5 separate accounts</strong>, they are automatically blocked from messaging in all chat groups and Universal Chat until an app moderator or admin removes the ban or extends it.
+                  Five different accounts reporting this message will hide it until a moderator reviews it. Your report goes to the moderators.
                 </p>
               </div>
 
