@@ -107,3 +107,9 @@ export const seriesPhotos: Record<string, SeriesPhoto> = {
   'three-cent-silver': {year: 1851, src: '/specimens/series/three-cent-silver.jpg', crop: [212, 107, 25.5]},
   'three-cent-nickel': {year: 1865, src: '/specimens/series/three-cent-nickel.jpg', crop: [108]},
 };
+
+// Remote sources explicitly marked preview-only in the credits must never
+// be embedded in any release build. Keep their catalog notes and credits.
+export function canDisplaySeriesPhoto(photo:SeriesPhoto|undefined,release:boolean){
+  return !!photo && (!release || photo.src.startsWith('/specimens/series/'));
+}

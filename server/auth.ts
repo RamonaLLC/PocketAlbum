@@ -5,6 +5,7 @@ import { getAuth, type Auth, type DecodedIdToken } from 'firebase-admin/auth';
 import { db } from './db.ts';
 import { provisionOwnerAdmin } from './ownerAdmin.ts';
 import { initDeletionTables, pendingDeletion, queueDeletion, deletionProcessor } from './accountDeletion.ts';
+import {initAgeTables,issueAgeGate,hasAgeGate,confirmAccountAge,accountAgeEligible,requireAgeEligible} from './ageEligibility.ts';
 import { accountRestriction } from './adminActions.ts';
 import { initCommunityRules, acceptedCommunityRules, acceptCommunityRules, requireCommunityRules } from './communityRules.ts';
 import { COMMUNITY_RULES_VERSION } from '../shared/communityRules.ts';
@@ -58,6 +59,7 @@ export function initAccountTables() {
   )`);
   initDeletionTables(db);
   initCommunityRules(db);
+  initAgeTables(db);
 }
 
 export function accountForIdentity(uid: string): string {
@@ -133,8 +135,16 @@ export function createAccountAuth(config: NonNullable<ReturnType<typeof authConf
   };
   router.use(noCache, sameOrigin);
   router.get('/config', (_req, res) => res.json({ mode: 'firebase', firebase: config.publicConfig, deletionEnabled: !config.localOnly }));
+  router.get('/age-status',(req,res)=>res.json({eligible:hasAgeGate(db,req)}));
+  router.post('/age-check',(req,res)=>issueAgeGate(db,req,res));
+  router.post('/age-confirm',requireAccount,(req,res)=>{
+    const actor=String(res.locals.accountId);
+    if(!confirmAccountAge(db,req,res,actor)) return res.status(403).json({error:'Age eligibility check required.'});
+    return res.json({success:true});
+  });
   router.post('/session', async (req, res) => {
     try {
+      if(!hasAgeGate(db,req))return res.status(403).json({error:'Age eligibility check required.',code:'AGE_CHECK_REQUIRED'});
       const idToken = req.body?.idToken;
       if (typeof idToken !== 'string' || idToken.length > 10000) return res.status(400).json({ error: 'Invalid sign-in request.' });
       const token = await auth.verifyIdToken(idToken, !config.localOnly);
@@ -151,10 +161,12 @@ export function createAccountAuth(config: NonNullable<ReturnType<typeof authConf
       const session = config.localOnly ? randomBytes(32).toString('base64url')
         : await auth.createSessionCookie(idToken, { expiresIn: sessionLifetime });
       if (pendingDeletion(db, token.uid)) return res.status(403).json({ error: 'Account deletion is pending.' });
+      if(!hasAgeGate(db,req))return res.status(403).json({error:'Age eligibility check required.',code:'AGE_CHECK_REQUIRED'});
       const id = accountForIdentity(token.uid);
       if(accountRestriction(db,id)) return res.status(403).json({error:'This PocketAlbum account is restricted. Contact the administrator.'});
       // The UID came from a freshly verified Firebase token, never from
       // browser profile fields. Only the operator-configured owner is elevated.
+      if(!confirmAccountAge(db,req,res,id)) return res.status(403).json({error:'Age eligibility check required.',code:'AGE_CHECK_REQUIRED'});
       provisionOwnerAdmin(db, token.uid, config.ownerFirebaseUid);
       db.prepare('DELETE FROM auth_sessions WHERE expires_at <= ?').run(Date.now());
       db.prepare('INSERT OR REPLACE INTO auth_sessions (session_hash, firebase_uid, expires_at) VALUES (?, ?, ?)').run(sessionHash(session), token.uid, Date.now() + sessionLifetime);
@@ -182,7 +194,7 @@ export function createAccountAuth(config: NonNullable<ReturnType<typeof authConf
     }
   });
   router.get('/me', requireAccount, (_req, res) => res.json({
-    userId: res.locals.accountId, communityRulesVersion: COMMUNITY_RULES_VERSION,
+    userId: res.locals.accountId, ageEligible:accountAgeEligible(db,String(res.locals.accountId)), communityRulesVersion: COMMUNITY_RULES_VERSION,
     communityRulesAccepted: acceptedCommunityRules(db, res.locals.accountId)
   }));
   router.post('/community-rules', requireAccount, (req, res) => {
@@ -196,5 +208,5 @@ export function createAccountAuth(config: NonNullable<ReturnType<typeof authConf
     res.clearCookie(COOKIE, cookieOptions);
     res.json({ success: true });
   });
-  return { router, guard: [noCache, sameOrigin, requireAccount, requireCommunityRules(db)], processDeletion };
+  return { router, guard: [noCache, sameOrigin, requireAccount, requireAgeEligible(db), requireCommunityRules(db)], processDeletion };
 }

@@ -2738,7 +2738,7 @@ router.post('/suggestions', (req, res) => {
 
     res.status(201).json({
       success: true,
-      message: 'Your suggestion was submitted successfully and sent to devinjjenkins90@gmail.com!',
+      message: 'Your suggestion was submitted to the PocketAlbum administrators.',
       target_email: targetEmail,
       mailto_url: mailtoUrl
     });

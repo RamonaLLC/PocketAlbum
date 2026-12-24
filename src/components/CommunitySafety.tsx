@@ -22,20 +22,21 @@ export async function safetyRequest<T=any>(path:string,method='GET',body?:unknow
 
 export function ReportContent({kind,id,label}:{kind:Kind;id:string;label?:string}){
   const real=useRealAccount();
-  const [open,setOpen]=useState(false),[reason,setReason]=useState(''),[status,setStatus]=useState(''),[busy,setBusy]=useState(false);
+  const [open,setOpen]=useState(false),[category,setCategory]=useState('Objectionable content'),[reason,setReason]=useState(''),[status,setStatus]=useState(''),[busy,setBusy]=useState(false);
   if(!real) return null;
   const submit=async ()=>{
     setBusy(true);setStatus('');
-    try{await safetyRequest('/community/reports','POST',{kind,content_id:id,reason});setStatus('Report sent to moderators.');setReason('');setOpen(false);}
+    try{await safetyRequest('/community/reports','POST',{kind,content_id:id,reason:(category+(reason.trim()?': '+reason.trim():'' )).slice(0,500)});setStatus('Report sent to moderators.');setReason('');setOpen(false);}
     catch(error){setStatus((error as Error).message);}finally{setBusy(false);}
   };
   return <div className="text-xs min-w-0">
     <button type="button" className="inline-flex items-center gap-1 underline text-red-800 font-semibold" onClick={()=>setOpen(v=>!v)} aria-expanded={open}><Flag size={13}/>{label||'Report content'}</button>
     {open&&<div className="rounded-lg border border-rule p-3 my-2 space-y-2 bg-paper">
-      <label className="block font-semibold">Why are you reporting this?
+      <label className="block font-semibold">Reason<select className="block w-full border border-rule rounded-lg p-2 mt-1" value={category} onChange={e=>setCategory(e.target.value)}><option>Objectionable content</option><option>Harassment or threats</option><option>Child safety concern</option><option>Fraud or spam</option><option>Privacy or rights concern</option><option>Other concern</option></select></label>
+      <label className="block font-semibold">Additional details (optional; do not upload or copy harmful material)
         <textarea className="block w-full border border-rule rounded-lg p-2 mt-1 text-base" maxLength={500} rows={3} value={reason} onChange={e=>setReason(e.target.value)} placeholder="Describe the problem"/>
       </label>
-      <button type="button" disabled={busy||!reason.trim()} onClick={()=>void submit()} className="px-3 py-2 rounded-lg bg-pine text-sheet disabled:opacity-50">Submit report</button>
+      <button type="button" disabled={busy||!category} onClick={()=>void submit()} className="px-3 py-2 rounded-lg bg-pine text-sheet disabled:opacity-50">Submit report</button>
       <button type="button" onClick={()=>setOpen(false)} className="ml-3 underline">Cancel</button>
     </div>}
     {status&&<p role="status" className="mt-1">{status}</p>}

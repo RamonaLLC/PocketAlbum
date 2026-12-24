@@ -1,11 +1,12 @@
 # PocketAlbum privacy notice — pre-release draft for owner review
 
-**Not a finalized public privacy policy.** Confirm the operator's legal name, contact address, applicable age policy, deployment providers, retention/backup period, legal bases and regional rights before publishing. Do not use this draft in a store listing as if those details have been verified.
+**Not a finalized public privacy policy.** Operator and contact, and the adult-only age policy, are confirmed by Devin. Confirm deployment providers, retention/backup periods, legal bases and regional rights before publishing. Do not use this draft in a store listing as if those details have been verified.
 
-PocketAlbum is a coin-collecting app for organizing collections and connecting with other collectors. The support contact selected by the operator is devinjjenkins90@gmail.com.
+PocketAlbum is a coin-collecting app for organizing collections and connecting with other collectors. PocketAlbum is operated by Ramona LLC. The confirmed public privacy, support and safety contact is devinjjenkins90@gmail.com. PocketAlbum is intended only for adults aged 18 and older.
 
 ## Information used by the app
 
+- We ask for a self-reported date of birth to check adult eligibility before access. The date is not retained in the app database. We store a short-lived eligibility check token and, for an eligible account, an eligibility confirmation and timestamp. Ineligible users cannot create an app session.
 - Firebase Authentication processes account email, sign-in method and account identifiers to provide account creation, verification, sign-in and password recovery. PocketAlbum's server verifies the authentication result and manages sessions. Passwords are handled by Firebase, not stored in PocketAlbum's SQLite database.
 - Your profile may include a chosen collector username, profile photo and description. You may add photos, grading, certification, and notes about your coin, bullion and colonial items.
 - Community features use messages, images, group memberships, friends, votes, reports, notifications and suggestions. We record community-rule acceptance, user blocks, moderation reports and actions, and temporary or permanent access restrictions to operate a safe community. Moderators may review reported content and administrators can restrict accounts, remove public content or change rule-violating usernames. New collection profiles default to private. Public profile and shared community information may be visible to other collectors depending on your settings. Avoid including sensitive personal or financial information in public notes, usernames or messages.
@@ -20,9 +21,9 @@ For help with data rights, account access or deletion, contact the support addre
 
 ## Release owner checklist
 
-- [ ] Insert confirmed legal operator name and relevant address.
+- [x] Confirm legal operator (Ramona LLC) and public contact (devinjjenkins90@gmail.com). Confirm any additional legally required address.
 - [ ] Confirm hosting provider, region, Firebase production project and actual logging/analytics configuration.
 - [ ] Confirm exact retention periods and backup expiration, user rights and applicable contact procedures.
-- [ ] Confirm minimum age/target audience and terms/community rules.
+- [x] Confirm minimum age/target audience (18+); neutral age check and community rules implemented. Owner must review final terms and safety procedures.
 - [ ] Verify external post deletion and data processor obligations, and reconcile the policy to final mobile permissions/SDKs.
 - [ ] Publish a non-PDF publicly accessible policy page and enter its URL in Play Console; include an accessible link in the app.

@@ -1,3 +1,4 @@
+import {ReportContent} from '../CommunitySafety';
 import React, { useState, useEffect } from 'react';
 import { X, Search, Users, Shield, Check, Clock, Loader2, Sparkles, Globe, Lock, UserPlus, MessageCircle } from 'lucide-react';
 import { discoverGroups, sendGroupJoinRequest, joinGroupDirect } from '../../utils/api.ts';
@@ -155,6 +156,7 @@ export const JoinGroupModal: React.FC<JoinGroupModalProps> = ({
                         <span className="text-sm font-serif font-bold text-ink truncate">
                           {group.name}
                         </span>
+                        {group.leader_id!==currentUser.id&&(isGroupPublic||group.is_member)&&<ReportContent kind="group" id={group.id} label="Report group" />}
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-linen text-ink">
                           <Users className="w-2.5 h-2.5" />
                           {group.members_count || 1} {group.members_count === 1 ? 'member' : 'members'}

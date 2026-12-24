@@ -81,7 +81,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     setSuggestionFeedback(null);
     try {
       const res = await submitAppSuggestion(currentUser.id, suggestionText.trim());
-      setSuggestionFeedback('Your suggestion has been submitted and directed to devinjjenkins90@gmail.com! Thank you.');
+      setSuggestionFeedback('Your suggestion was submitted to the PocketAlbum Admin Hub. Thank you.');
       setSuggestionText('');
       if (res.mailto_link) {
         window.location.href = res.mailto_link;
@@ -232,8 +232,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         </div>
 
         {!preview && <div className="px-6 py-3 border-b border-rule/30 text-sm">
+          <a href="/privacy" className="text-pine underline font-semibold mr-5">Privacy notice</a>
           <a href="/community-rules" className="text-brass underline font-semibold mr-5">Community rules</a>
           <a href="/account-deletion" className="text-red-800 underline font-semibold">Delete account and data</a>
+          <a className="block mt-2 underline text-pine" href="/child-safety">Safety and reporting contact</a>
           <BlockedCollectors />
         </div>}
         {error && (

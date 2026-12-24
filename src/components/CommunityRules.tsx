@@ -31,6 +31,7 @@ export function CommunityRules({ onAccept, onLogout }: {onAccept:()=>Promise<voi
       {error && <p role="alert" className="text-sm text-red-700 mb-3">{error}</p>}
       <button type="button" className="w-full bg-brass text-white rounded-lg p-3 font-semibold disabled:opacity-50" disabled={!accepted || busy} onClick={()=>void run(onAccept)}>Accept and continue</button>
       <button type="button" className="w-full underline mt-4 text-sm" disabled={busy} onClick={()=>void run(onLogout)}>Sign out</button>
+      <a className="block text-center underline mt-3 text-sm" href="/privacy">Privacy notice</a>
       <a className="block text-center underline mt-3 text-sm" href="/account-deletion">Request account deletion</a>
     </section>
   </main>;
@@ -42,6 +43,7 @@ export function CommunityRulesPage() {
       <h1 className="text-2xl font-semibold mb-4">PocketAlbum Community Rules</h1>
       <CommunityRulesText />
       <p className="text-xs mt-4">Rules version: {COMMUNITY_RULES_VERSION}</p>
+      <a className="block underline mt-4" href="/child-safety">Child safety standards and reporting contact</a>
       <a className="block underline mt-4" href="/">Return to PocketAlbum</a>
     </section>
   </main>;

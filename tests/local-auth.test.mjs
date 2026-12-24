@@ -31,8 +31,11 @@ test('loopback-only auth preview issues opaque sessions without an admin credent
   const post = (path, body, cookie) => fetch(base + path, { method:'POST',
     headers:{ Origin: origin, 'Content-Type':'application/json', ...(cookie ? {cookie} : {}) },
     body:JSON.stringify(body) });
-  assert.equal((await post('/auth/session', {idToken:'forged'})).status, 401);
-  const result = await post('/auth/session', {idToken:'verified'});
+  const age=await post('/auth/age-check',{birthDate:'1990-01-01'});
+  assert.equal(age.status,200);
+  const ageCookie=age.headers.getSetCookie().find(c=>c.startsWith('__Host-pocketalbum_age=')).split(';')[0];
+  assert.equal((await post('/auth/session', {idToken:'forged'},ageCookie)).status, 401);
+  const result = await post('/auth/session', {idToken:'verified'},ageCookie);
   assert.equal(result.status, 200);
   const localId = (await result.json()).userId;
   const roles = db.prepare('SELECT is_admin, is_mod FROM users WHERE id=?').get(localId);
@@ -41,7 +44,7 @@ test('loopback-only auth preview issues opaque sessions without an admin credent
   const { provisionOwnerAdmin } = await import('../server/ownerAdmin.ts');
   assert.equal(provisionOwnerAdmin(db, 'not-the-owner', 'local-test'), false);
   assert.equal(provisionOwnerAdmin(db, 'unknown', 'unknown'), false);
-  const setCookie = result.headers.get('set-cookie');
+  const setCookie = result.headers.getSetCookie().find(c=>c.startsWith('__Host-pocketalbum_session='));
   assert.match(setCookie, /__Host-pocketalbum_session=[A-Za-z0-9_-]{43};/);
   assert.match(setCookie, /HttpOnly/); assert.match(setCookie, /Secure/);
   assert.ok(Number(setCookie.match(/Max-Age=(\d+)/)[1]) <= 90);

@@ -138,6 +138,22 @@ export function registerAdminActions(router:Router,db:DatabaseSync){
     });
     res.json({success:true});
   });
+  router.get('/admin/hub/suggestions',admin,(req,res)=>{
+    const q=String(req.query.q||'').trim().slice(0,100);
+    res.json(db.prepare(`SELECT id,username,suggestion AS content,status AS state,created_at FROM app_suggestions WHERE username LIKE ? OR suggestion LIKE ? ORDER BY created_at DESC LIMIT 100`).all('%'+q+'%','%'+q+'%'));
+  });
+  router.post('/admin/hub/suggestions/:id',admin,(req,res)=>{
+    const operator=String(res.locals.accountId),id=req.params.id,{action,reason}=req.body;
+    const why=reasonText(reason);
+    if(!why||!['reviewed','resolved','submitted'].includes(action))return res.status(400).json({error:'Choose a status and enter a reason.'});
+    const suggestion=db.prepare('SELECT user_id FROM app_suggestions WHERE id=?').get(id);
+    if(!suggestion)return res.status(404).json({error:'Suggestion not found.'});
+    transaction(db,()=>{
+      db.prepare('UPDATE app_suggestions SET status=? WHERE id=?').run(action,id);
+      recordAdminAction(db,operator,String(suggestion.user_id),'suggestion',id,action,why);
+    });
+    res.json({success:true});
+  });
   router.get('/admin/hub/audit',admin,(_req,res)=>{
     res.json(db.prepare(`SELECT a.id,a.subject_kind,a.subject_ref,a.action,a.reason,a.created_at,
       op.username AS operator_username,u.username AS subject_username FROM admin_action_audit a

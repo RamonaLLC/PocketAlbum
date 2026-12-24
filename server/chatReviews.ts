@@ -71,7 +71,7 @@ export function registerChatReviewRoutes(router: Router, db: DatabaseSync) {
           VALUES (?, ?, 'chat_report', 'Chat message reported', ?, ?, 0, ?)`);
         for (const reviewer of chatReviewers(db, message.channel_id)) {
           if (reviewer === reporter_id) continue;
-          notify.run(randomUUID(), reviewer, state === 'hidden'
+          notify.run(randomUUID(), reviewer, cleanReason.toLowerCase().startsWith('child safety') ? 'Priority child safety concern. Review promptly in Chat Moderation.' : state === 'hidden'
             ? 'A message was hidden after five independent reports. Review it in Chat Moderation.'
             : 'A chat message was reported. Review it in Chat Moderation.',
           JSON.stringify({ message_id, channel_id: message.channel_id }), now);
@@ -101,7 +101,7 @@ export function registerChatReviewRoutes(router: Router, db: DatabaseSync) {
         FROM chat_message_reviews v JOIN chat_messages m ON m.id = v.message_id
         JOIN users u ON u.id = m.sender_id JOIN chat_message_reports r ON r.message_id = m.id
         WHERE v.state IN ('pending', 'hidden') AND r.resolved_at IS NULL
-        GROUP BY m.id ORDER BY (v.state = 'hidden') DESC, MAX(r.created_at) DESC`).all() as any[];
+        GROUP BY m.id ORDER BY MAX(LOWER(r.reason) LIKE 'child safety%') DESC,(v.state = 'hidden') DESC, MAX(r.created_at) DESC`).all() as any[];
       const reasons = db.prepare(`SELECT r.reason, r.created_at, u.username AS reporter_username
         FROM chat_message_reports r JOIN users u ON u.id = r.reporter_user_id
         WHERE r.message_id = ? AND r.resolved_at IS NULL ORDER BY r.created_at DESC`);

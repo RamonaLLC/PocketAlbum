@@ -9,3 +9,10 @@ coverage/
 
 # Local auth and persistent SQLite test databases
 data/*.db*
+
+# Android local toolchain and signing material
+android/.gradle/
+android/**/build/
+android/local.properties
+*.jks
+*.keystore

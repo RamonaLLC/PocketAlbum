@@ -18,6 +18,7 @@ import { Leaderboards } from './components/Leaderboards.tsx';
 import { ChatSection } from './components/ChatSection.tsx';
 import { SignIn, type AccountConfig } from './components/SignIn';
 import { ReportContent, BlockCollector } from './components/CommunitySafety';
+import {AgeScreen} from './components/AgeScreen';
 import { CommunityRules } from './components/CommunityRules';
 import { COMMUNITY_RULES_VERSION } from '../shared/communityRules';
 import { ProfileModal } from './components/ProfileModal.tsx';
@@ -68,6 +69,7 @@ export default function App() {
   const [accountConfig, setAccountConfig] = useState<AccountConfig | null>(null);
   const [accountError, setAccountError] = useState('');
   const [authReady, setAuthReady] = useState(false);
+  const [pendingAgeUser,setPendingAgeUser]=useState<string|null>(null);
   const [pendingRulesUser, setPendingRulesUser] = useState<string | null>(null);
   const [welcomeUserId, setWelcomeUserId] = useState<string | null>(null);
   useEffect(() => {
@@ -148,8 +150,9 @@ export default function App() {
           localStorage.removeItem('pocket_album_user_id');
           const session = await fetch('/api/auth/me', { cache: 'no-store' });
           if (session.ok) {
-            const { userId, communityRulesAccepted } = await session.json();
-            if (communityRulesAccepted) await loadUser(userId);
+            const { userId, ageEligible, communityRulesAccepted } = await session.json();
+            if(!ageEligible)setPendingAgeUser(userId);
+            else if (communityRulesAccepted) await loadUser(userId);
             else setPendingRulesUser(userId);
           } else if (session.status !== 401) throw new Error('Could not check session');
         } else throw new Error('Unknown authentication configuration');
@@ -178,8 +181,16 @@ export default function App() {
     if (!response.ok) throw new Error('Unable to check community rules.');
     const session = await response.json();
     if (session.userId !== userId) throw new Error('Session changed.');
-    if (session.communityRulesAccepted) await loadUser(userId);
+    if(!session.ageEligible)setPendingAgeUser(userId);
+    else if (session.communityRulesAccepted) await loadUser(userId);
     else setPendingRulesUser(userId);
+  };
+
+  const confirmExistingAge=async()=>{
+    if(!pendingAgeUser)return;
+    const response=await fetch('/api/auth/age-confirm',{method:'POST'});
+    if(!response.ok)throw new Error('Could not confirm eligibility.');
+    await onRealSignIn(pendingAgeUser);setPendingAgeUser(null);
   };
 
   const acceptRules = async () => {
@@ -352,6 +363,7 @@ export default function App() {
     }
   };
 
+  if(pendingAgeUser)return <AgeScreen onEligible={confirmExistingAge} onLogout={logout}/>;
   if (pendingRulesUser) return <CommunityRules onAccept={acceptRules} onLogout={logout} />;
 
   if (!currentUser) {
@@ -683,7 +695,7 @@ export default function App() {
       )}
 
       {/* Admin Facebook Automation Center */}
-      {isAdminHubOpen && currentUser && (currentUser.is_admin||currentUser.is_mod) && <AdminHub currentUser={currentUser} onClose={()=>setIsAdminHubOpen(false)} onFacebook={()=>setIsFacebookAdminOpen(true)} />}
+      {isAdminHubOpen && currentUser && (currentUser.is_admin||currentUser.is_mod) && <AdminHub currentUser={currentUser} onClose={()=>setIsAdminHubOpen(false)} onFacebook={()=>setIsFacebookAdminOpen(true)} onNews={()=>navigate('news')} />}
       {isFacebookAdminOpen && currentUser && (
         <FacebookAutomationCenter
           isOpen={isFacebookAdminOpen}

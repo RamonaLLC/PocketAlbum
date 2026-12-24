@@ -97,12 +97,18 @@ export function registerCommunitySafety(router:Router,db:DatabaseSync) {
     const result=db.prepare(`INSERT OR IGNORE INTO community_reports (id, reporter_id, subject_id, kind,content_id,reason,created_at)
       VALUES(?,?,?,?,?,?,?)`).run(randomUUID(),actor,data.owner,kind,content_id,reason.trim(),new Date().toISOString());
     if(!result.changes) return res.status(409).json({error:'You already reported this content.'});
+    if(reason.trim().toLowerCase().startsWith('child safety')){
+      const notify=db.prepare(`INSERT INTO notifications(id,user_id,type,title,message,data_json,is_read,created_at) VALUES(?,?,'community_safety','Priority safety report','A child safety concern requires prompt review in the Admin Hub.',?,0,?)`);
+      for(const account of db.prepare('SELECT id FROM users WHERE is_admin=1 OR is_mod=1').all()){
+        notify.run(randomUUID(),String(account.id),JSON.stringify({kind}),new Date().toISOString());
+      }
+    }
     return res.status(201).json({success:true});
   });
   router.get('/admin/community-reports',requireActor,(_req,res)=>{
     if(!moderator(db,res.locals.accountId)) return res.status(403).json({error:'Moderator access required.'});
     const reports=db.prepare(`SELECT r.id,r.kind,r.content_id,r.subject_id,r.reason,r.created_at,u.username AS subject_username
-      FROM community_reports r JOIN users u ON u.id=r.subject_id WHERE r.state='pending' ORDER BY r.created_at ASC`).all();
+      FROM community_reports r JOIN users u ON u.id=r.subject_id WHERE r.state='pending' ORDER BY (LOWER(r.reason) LIKE 'child safety%') DESC,r.created_at ASC`).all();
     return res.json(reports.map(r=>{
       const data=isKind(r.kind)?subject(db,r.kind,String(r.content_id)):undefined;
       const row=data?.row;

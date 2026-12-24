@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { initializeApp, getApps, type FirebaseOptions } from 'firebase/app';
 import { getAuth, setPersistence, inMemoryPersistence, GoogleAuthProvider, createUserWithEmailAndPassword,
   signInWithEmailAndPassword, signInWithPopup, sendEmailVerification, sendPasswordResetEmail, signOut, type User as FirebaseUser } from 'firebase/auth';
+import {AgeScreen} from './AgeScreen';
 import { Coins } from 'lucide-react';
 
 export type AccountConfig = { mode: 'preview' } | { mode: 'firebase'; firebase: FirebaseOptions };
@@ -11,6 +12,7 @@ async function startSession(user: FirebaseUser) {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ idToken: await user.getIdToken(true) }),
   });
+  if(response.status===403){const data=await response.json().catch(()=>({}));if(data.code==='AGE_CHECK_REQUIRED')throw Object.assign(new Error('Age check required.'),{code:'pocketalbum/age-check'});}
   if (response.status===403) throw Object.assign(new Error('Account access restricted.'),{code:'pocketalbum/restricted'});
   if (!response.ok) throw new Error('Cannot start your session. Verify your email and try again.');
   const { userId } = await response.json();
@@ -20,6 +22,7 @@ async function startSession(user: FirebaseUser) {
 export function SignIn({ config, onSignedIn }: {
   config: FirebaseOptions; onSignedIn: (id: string) => Promise<void>;
 }) {
+  const [ageEligible,setAgeEligible]=useState<boolean|null>(null);
   const [mode, setMode] = useState<'login' | 'register' | 'reset'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -27,12 +30,18 @@ export function SignIn({ config, onSignedIn }: {
   const [message, setMessage] = useState('');
   const [problem, setProblem] = useState('');
   const [auth, setAuth] = useState<ReturnType<typeof getAuth> | null>(null);
+  useEffect(()=>{
+    let alive=true;
+    fetch('/api/auth/age-status',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then((data:any)=>{if(alive)setAgeEligible(data.eligible===true);}).catch(()=>{if(alive)setAgeEligible(false);});
+    return()=>{alive=false;};
+  },[]);
   useEffect(() => {
+    if(!ageEligible)return;
     const app = getApps().find(a => a.name === 'pocketalbum') ?? initializeApp(config, 'pocketalbum');
     const instance = getAuth(app);
     setPersistence(instance, inMemoryPersistence).then(() => setAuth(instance))
       .catch(() => setProblem('Sign-in is unavailable. Please try again later.'));
-  }, [config]);
+  }, [config,ageEligible]);
 
   async function run(action: 'submit' | 'google' | 'resend') {
     if (!auth || busy) return;
@@ -74,7 +83,8 @@ export function SignIn({ config, onSignedIn }: {
     } catch (err: any) {
       await signOut(auth).catch(() => {});
       const code = err?.code;
-      if (code==='pocketalbum/restricted') {
+      if(code==='pocketalbum/age-check'){setAgeEligible(false);setProblem('Please confirm eligibility again.');}
+      else if (code==='pocketalbum/restricted') {
         setProblem('This PocketAlbum account is restricted. Contact the administrator or request account deletion below.');
       } else if (mode === 'reset' && code === 'auth/user-not-found') {
         setMessage('If an account exists, check your inbox for a password reset link.');
@@ -95,10 +105,13 @@ export function SignIn({ config, onSignedIn }: {
   const switchMode = (next: typeof mode) => {
     setMode(next); setMessage(''); setProblem(''); setPassword('');
   };
+  if(ageEligible===null)return <main className="min-h-screen bg-sheet flex items-center justify-center">Checking eligibility…</main>;
+  if(!ageEligible)return <AgeScreen onEligible={()=>setAgeEligible(true)}/>;
   const title = mode === 'register' ? 'Create your account' : mode === 'reset' ? 'Reset your password' : 'Welcome to PocketAlbum';
   return (
     <main className="min-h-screen bg-sheet flex items-center justify-center p-5">
       <section className="bg-paper border border-rule rounded-3xl max-w-md w-full p-7 shadow-xl">
+        <a href="/privacy" className="block text-right text-xs underline">Privacy notice</a>
         <a href="/community-rules" className="block text-right text-xs underline">Community rules</a>
         <Coins className="w-10 h-10 mx-auto text-brass" aria-hidden="true" />
         <p className="text-center text-xs uppercase tracking-widest text-brass mt-3">PocketAlbum · Field Guide</p>

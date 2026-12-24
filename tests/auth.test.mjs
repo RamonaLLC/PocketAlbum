@@ -60,10 +60,20 @@ test('Firebase account sessions, actor authorization, and real-account isolation
   const base = 'http://127.0.0.1:' + server.address().port + '/api';
   const request = (path, { cookie, method = 'GET', body, requestOrigin = origin } = {}) =>
     fetch(base + path, { method, headers: { ...(cookie ? { cookie } : {}), Origin: requestOrigin, 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+  function findCookie(response,name){
+    const value=response.headers.getSetCookie().find(c=>c.startsWith(name+'='));
+    assert.ok(value,name+' missing');
+    return value;
+  }
+  async function adultGate(){
+    const response=await request('/auth/age-check',{method:'POST',body:{birthDate:'1990-01-01'}});
+    assert.equal(response.status,200);
+    return findCookie(response,'__Host-pocketalbum_age').split(';')[0];
+  }
   async function login(token) {
-    const response = await request('/auth/session', { method: 'POST', body: { idToken: token } });
+    const response = await request('/auth/session', { method: 'POST', cookie:await adultGate(), body: { idToken: token } });
     assert.equal(response.status, 200);
-    const value = response.headers.get('set-cookie');
+    const value = findCookie(response,'__Host-pocketalbum_session');
     assert.match(value, /__Host-pocketalbum_session=/);
     assert.match(value, /HttpOnly/);
     assert.match(value, /Secure/);
@@ -72,14 +82,29 @@ test('Firebase account sessions, actor authorization, and real-account isolation
   }
   assert.equal((await request('/users')).status, 401);
   assert.equal((await request('/auth/session', { method: 'POST', body: { idToken: 'alice-token' }, requestOrigin: 'https://evil.test' })).status, 403);
+  assert.equal((await request('/auth/session',{method:'POST',body:{idToken:'alice-token'}})).status,403);
+  const under=await request('/auth/age-check',{method:'POST',body:{birthDate:new Date(Date.now()-365*24*60*60*1000).toISOString().slice(0,10)}});
+  assert.equal(under.status,403);
+  const underCookie=findCookie(under,'__Host-pocketalbum_age').split(';')[0];
+  assert.equal((await request('/auth/age-check',{method:'POST',cookie:underCookie,body:{birthDate:'1990-01-01'}})).status,403);
+  assert.equal((await request('/auth/session',{method:'POST',cookie:underCookie,body:{idToken:'alice-token'}})).status,403);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM users').get().n,0);
   for (const token of ['forged', 'unverified', 'stale', 'anonymous']) {
-    assert.equal((await request('/auth/session', { method: 'POST', body: { idToken: token } })).status, 401);
+    assert.equal((await request('/auth/session', { method: 'POST', cookie:await adultGate(), body: { idToken: token } })).status, 401);
   }
   const alice = await login('alice-token');
   const bob = await login('bob-token');
   assert.notEqual(alice.id, bob.id);
   assert.equal((await login('alice-token')).id, alice.id);
   assert.equal((await request('/auth/me', { cookie: alice.cookie })).status, 200);
+  assert.equal((await (await request('/auth/me',{cookie:alice.cookie})).json()).ageEligible,true);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM age_eligibility_checks').get().n,2);
+  assert.ok(!db.prepare("PRAGMA table_info('age_eligibility_checks')").all().some(col=>String(col.name).includes('birth')));
+  // Already signed-in accounts without a prior eligibility record cannot use app routes.
+  db.prepare('DELETE FROM age_eligibility_checks WHERE user_id=?').run(alice.id);
+  assert.equal((await request('/users',{cookie:alice.cookie})).status,403);
+  assert.equal((await request('/auth/age-confirm',{method:'POST',cookie:alice.cookie})).status,403);
+  assert.equal((await request('/auth/age-confirm',{method:'POST',cookie:alice.cookie+'; '+await adultGate()})).status,200);
   const { COMMUNITY_RULES_VERSION } = await import('../shared/communityRules.ts');
   assert.equal((await (await request('/auth/me', {cookie:alice.cookie})).json()).communityRulesAccepted,false);
   assert.equal((await request('/users', {cookie:alice.cookie})).status,403);
@@ -160,7 +185,8 @@ test('Firebase account sessions, actor authorization, and real-account isolation
     assert.equal((await adminReq('/admin/community-hidden/'+kind+'/'+id,{reason:'Test restore'},'DELETE')).status,200);
     assert.ok((await get(path+(kind==='group'?'':'?owner_id='+alice.id),bob)).some(row=>row.id===id));
   }
-  assert.equal((await post('/community/reports',bob,{kind:'profile',content_id:owner.id,reason:'Test report'})).status,201);
+  assert.equal((await post('/community/reports',bob,{kind:'profile',content_id:owner.id,reason:'Child safety concern: test only'})).status,201);
+  assert.ok(db.prepare("SELECT 1 FROM notifications WHERE user_id=? AND type='community_safety'").get(owner.id));
   const ownerReport=(await get('/admin/community-reports',owner)).find(row=>row.content_id===owner.id);
   assert.equal((await adminReq('/admin/community-reports/'+ownerReport.id+'/resolve',{decision:'hide',reason:'Protected owner'})).status,403);
   assert.equal((await adminReq('/admin/community-reports/'+ownerReport.id+'/resolve',{decision:'dismiss',reason:'Test dismissal'})).status,200);
@@ -199,13 +225,19 @@ test('Firebase account sessions, actor authorization, and real-account isolation
   assert.equal((await request('/users/'+alice.id,{method:'PUT',cookie:alice.cookie,body:{username:'Devin Jenkins'}})).status,400);
   assert.equal((await adminReq('/admin/hub/accounts/'+bob.id,{action:'suspend',reason:'Test suspension',until:new Date(Date.now()+3600000).toISOString()})).status,200);
   assert.equal((await request('/users',{cookie:bob.cookie})).status,401);
-  assert.equal((await request('/auth/session',{method:'POST',body:{idToken:'bob-token'}})).status,403);
+  assert.equal((await request('/auth/session',{method:'POST',cookie:await adultGate(),body:{idToken:'bob-token'}})).status,403);
   assert.equal((await adminReq('/admin/hub/accounts/'+bob.id,{action:'restore',reason:'Test restore'})).status,200);
   assert.equal((await login('bob-token')).id,bob.id);
   assert.equal((await adminReq('/admin/hub/accounts/'+bob.id,{action:'ban',reason:'Test ban'})).status,200);
-  assert.equal((await request('/auth/session',{method:'POST',body:{idToken:'bob-token'}})).status,403);
+  assert.equal((await request('/auth/session',{method:'POST',cookie:await adultGate(),body:{idToken:'bob-token'}})).status,403);
   assert.equal((await adminReq('/admin/hub/accounts/'+bob.id,{action:'restore',reason:'Test unblock'})).status,200);
   assert.equal((await login('bob-token')).id,bob.id);
+  assert.equal((await post('/suggestions',bob,{suggestion:'Test app suggestion'})).status,201);
+  const suggestion=(await get('/admin/hub/suggestions',owner)).find(row=>row.content==='Test app suggestion');
+  assert.ok(suggestion);
+  assert.equal((await request('/admin/hub/suggestions',{cookie:bob.cookie})).status,403);
+  assert.equal((await adminReq('/admin/hub/suggestions/'+suggestion.id,{action:'resolved',reason:'Test review'})).status,200);
+  assert.equal((await get('/admin/hub/suggestions',owner)).find(row=>row.id===suggestion.id).state,'resolved');
   assert.ok((await get('/admin/hub/audit',owner)).length>=10);
   assert.equal(db.prepare("SELECT COUNT(*) n FROM chat_messages WHERE id LIKE 'safety-msg-%'").get().n,2);
   assert.ok(db.prepare("SELECT 1 FROM chat_groups WHERE id='safety-group'").get());

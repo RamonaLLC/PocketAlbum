@@ -7,6 +7,8 @@ import { FacebookAutomationManager } from './server/facebookAutomation.ts';
 import { NewsService } from './server/newsService.ts';
 import { authConfiguration, createAccountAuth, initAccountTables } from './server/auth.ts';
 import { authorizeAccount } from './server/accountAccess.ts';
+import {publicPrivacyNotice} from './server/privacyNotice.ts';
+import {androidAssetLinks} from './server/androidLinks.ts';
 import { db } from './server/db.ts';
 
 async function startServer() {
@@ -28,6 +30,14 @@ async function startServer() {
   NewsService.initTables();
 
   const app = express();
+  app.disable('x-powered-by');
+  app.use((_req,res,next)=>{
+    res.set('X-Content-Type-Options','nosniff');
+    res.set('Referrer-Policy','strict-origin-when-cross-origin');
+    res.set('X-Frame-Options','DENY');
+    res.set('Permissions-Policy','camera=(self), microphone=(), geolocation=()');
+    next();
+  });
   const PORT = Number(process.env.PORT) || 3000;
 
   // Local real-account mode uses only the loopback interface and the exact
@@ -43,7 +53,20 @@ async function startServer() {
   app.use(express.json({ limit: '50mb' }));
   app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
+  // Do not return the SPA's HTML for an unconfigured Digital Asset Links file.
+  app.get('/.well-known/assetlinks.json',(_req,res)=>{
+    const links=androidAssetLinks(process.env.POCKETALBUM_ANDROID_PACKAGE,process.env.POCKETALBUM_ANDROID_SHA256);
+    if(!links) return res.status(404).json({error:'Android signing association not configured.'});
+    res.set('Cache-Control','public, max-age=300').json(links);
+  });
+
   // API routes mounted FIRST
+  app.get('/api/privacy-notice',(_req,res)=>{
+    res.set('Cache-Control','no-store');
+    const policy=publicPrivacyNotice(process.env.POCKETALBUM_PUBLIC_PRIVACY_NOTICE,process.env.POCKETALBUM_PRIVACY_APPROVED);
+    if(!policy)return res.status(503).json({error:'Final privacy notice not published.'});
+    return res.json(policy);
+  });
   app.get('/api/health', (_req, res) => res.json({ status: 'ok', app: 'PocketAlbum' }));
   if (authConfig) {
     const accounts = createAccountAuth(authConfig);

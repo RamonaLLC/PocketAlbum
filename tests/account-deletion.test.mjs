@@ -15,6 +15,8 @@ test('verified deletion requests erase related account data durably and preserve
   const {COMMUNITY_RULES_VERSION}=await import('../shared/communityRules.ts');
   acceptCommunityRules(db,a,COMMUNITY_RULES_VERSION);acceptCommunityRules(db,b,COMMUNITY_RULES_VERSION);
   const now=new Date().toISOString();
+  db.prepare("INSERT INTO age_eligibility_checks VALUES(?,'18-plus-v1',?)").run(a,now);
+  db.prepare("INSERT INTO age_eligibility_checks VALUES(?,'18-plus-v1',?)").run(b,now);
   const issue=db.prepare('SELECT id FROM album_issues LIMIT 1').get().id;
   db.prepare("INSERT INTO collection_items(id,owner_id,issue_id,condition_type,created_at,updated_at) VALUES(?,?,?,'raw',?,?)").run('coin-a',a,issue,now,now);
   db.prepare("INSERT INTO collection_items(id,owner_id,issue_id,condition_type,created_at,updated_at) VALUES(?,?,?,'raw',?,?)").run('coin-b',b,issue,now,now);
@@ -76,6 +78,8 @@ test('verified deletion requests erase related account data durably and preserve
   assert.equal(db.prepare('SELECT COUNT(*) n FROM community_reports').get().n,0);
   assert.equal(db.prepare("SELECT subject_id FROM community_hidden WHERE kind='group' AND content_id='shared'").get().subject_id,b);
   assert.equal(db.prepare('SELECT COUNT(*) n FROM admin_account_restrictions').get().n,0);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM age_eligibility_checks WHERE user_id=?').get(a).n,0);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM age_eligibility_checks WHERE user_id=?').get(b).n,1);
   assert.equal(db.prepare('SELECT COUNT(*) n FROM community_rules_acceptances WHERE user_id=?').get(a).n,0);
   assert.equal(db.prepare('SELECT COUNT(*) n FROM community_rules_acceptances WHERE user_id=?').get(b).n,1);
 

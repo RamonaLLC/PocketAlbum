@@ -237,6 +237,7 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
                   onChange={e => setReportReason(e.target.value)}
                   className="w-full px-3 py-2 bg-sheet border border-rule/50 rounded-xl text-xs text-ink focus:outline-none focus:border-pine"
                 >
+                  <option value="Child safety concern">Child safety concern</option>
                   <option value="Inappropriate or offensive language">Inappropriate or offensive language</option>
                   <option value="Spam or rapid message flooding">Spam or rapid message flooding</option>
                   <option value="Harassment, hostility, or bullying">Harassment, hostility, or bullying</option>
