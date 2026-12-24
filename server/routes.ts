@@ -13,7 +13,7 @@ import { awardBadges, earnedBadges } from './badges.ts';
 import { registerChatReviewRoutes } from './chatReviews.ts';
 import { claimWelcome } from './welcome.ts';
 
-const router = express.Router();
+const router = express.Router({ caseSensitive: true, strict: true });
 
 router.post('/users/:id/welcome', (req, res) => {
   try {
@@ -651,7 +651,7 @@ router.get('/coins/compare', (req, res) => {
       const itemGrade = normalizeGradeString(item.grade);
       const itemCategory = mapSeriesToCoinCategory(item.series_name, item.denomination_name);
 
-      const gradeMatches = itemGrade === targetGrade;
+      const gradeMatches = itemGrade === targetGrade && (!res.locals.accountId || !item.is_collection_private || item.owner_id === res.locals.accountId);
       const categoryMatches = !targetCategory || itemCategory.toLowerCase() === targetCategory.toLowerCase();
 
       return gradeMatches && categoryMatches;

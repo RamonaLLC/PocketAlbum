@@ -16,6 +16,7 @@ import { BullionSection } from './components/BullionSection.tsx';
 import { ColonialsSection } from './components/ColonialsSection.tsx';
 import { Leaderboards } from './components/Leaderboards.tsx';
 import { ChatSection } from './components/ChatSection.tsx';
+import { SignIn, type AccountConfig } from './components/SignIn';
 import { ProfileModal } from './components/ProfileModal.tsx';
 import { FriendsModal } from './components/FriendsModal.tsx';
 import { QuickAddCoinModal } from './components/QuickAddCoinModal.tsx';
@@ -60,6 +61,9 @@ export default function App() {
 
   // Current logged in user (persisted in localStorage or default to Devin)
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [accountConfig, setAccountConfig] = useState<AccountConfig | null>(null);
+  const [accountError, setAccountError] = useState('');
+  const [authReady, setAuthReady] = useState(false);
   const [welcomeUserId, setWelcomeUserId] = useState<string | null>(null);
   useEffect(() => {
     if (!currentUser?.id) return;
@@ -120,40 +124,53 @@ export default function App() {
   }[]>([]);
 
 
-  // Initial load
+  // Real authentication always asks the server who is signed in. Demo
+  // profile switching is limited to the explicitly selected local preview.
   useEffect(() => {
-    const savedUserId = localStorage.getItem('pocket_album_user_id') || 'user_devin';
-    loadUser(savedUserId);
-  }, []);
-
-  const loadUser = async (userId: string) => {
-    try {
-      const [u, fList, reqs] = await Promise.all([
-        fetchUserProfile(userId),
-        fetchFriends(userId),
-        fetchFriendRequests(userId),
-      ]);
-      setCurrentUser(u);
-      setFriendsCount(fList.length);
-      setPendingRequestsCount(reqs.received?.length || 0);
-      localStorage.setItem('pocket_album_user_id', u.id);
-    } catch (err) {
-      console.error('Failed to load user, trying first user:', err);
+    let alive = true;
+    async function boot() {
       try {
-        const users = await fetchUsers();
-        if (users.length > 0) {
-          const first = await fetchUserProfile(users[0].id);
-          const fList = await fetchFriends(first.id);
-          const reqs = await fetchFriendRequests(first.id);
-          setCurrentUser(first);
-          setFriendsCount(fList.length);
-          setPendingRequestsCount(reqs.received?.length || 0);
-          localStorage.setItem('pocket_album_user_id', first.id);
-        }
-      } catch (e) {
-        console.error('Failed to load fallback user:', e);
+        const configResponse = await fetch('/api/auth/config', { cache: 'no-store' });
+        if (!configResponse.ok) throw new Error('Authentication unavailable');
+        const config: AccountConfig = await configResponse.json();
+        if (!alive) return;
+        setAccountConfig(config);
+        if (config.mode === 'preview') {
+          const id = localStorage.getItem('pocket_album_user_id') || 'user_devin';
+          await loadUser(id, true);
+        } else if (config.mode === 'firebase') {
+          localStorage.removeItem('pocket_album_user_id');
+          const session = await fetch('/api/auth/me', { cache: 'no-store' });
+          if (session.ok) {
+            const { userId } = await session.json();
+            await loadUser(userId);
+          } else if (session.status !== 401) throw new Error('Could not check session');
+        } else throw new Error('Unknown authentication configuration');
+      } catch {
+        if (alive) setAccountError('Could not start PocketAlbum. Please refresh and try again.');
+      } finally {
+        if (alive) setAuthReady(true);
       }
     }
+    void boot();
+    return () => { alive = false; };
+  }, []);
+
+  const loadUser = async (userId: string, preview = false) => {
+    const [u, fList, reqs] = await Promise.all([
+      fetchUserProfile(userId), fetchFriends(userId), fetchFriendRequests(userId),
+    ]);
+    setCurrentUser(u);
+    setFriendsCount(fList.length);
+    setPendingRequestsCount(reqs.received?.length || 0);
+    if (preview) localStorage.setItem('pocket_album_user_id', u.id);
+  };
+
+  const logout = async () => {
+    const result = await fetch('/api/auth/logout', { method: 'POST' });
+    if (!result.ok) throw new Error('Could not sign out. Try again.');
+    localStorage.removeItem('pocket_album_user_id');
+    window.location.reload();
   };
 
   const refreshSocialCounts = async () => {
@@ -175,8 +192,8 @@ export default function App() {
     setCurrentUser(newUser);
     setViewingUser(null);
     setScreenHistory([]);
-    localStorage.setItem('pocket_album_user_id', newUser.id);
-    await loadUser(newUser.id);
+    if (accountConfig?.mode === 'preview') localStorage.setItem('pocket_album_user_id', newUser.id);
+    await loadUser(newUser.id, accountConfig?.mode === 'preview');
   };
 
   const handleViewOtherUser = async (targetUserId: string, options?: { fromFriendsModal?: boolean }) => {
@@ -309,6 +326,8 @@ export default function App() {
   };
 
   if (!currentUser) {
+    if (authReady && accountError) return <main className="min-h-screen bg-sheet flex items-center justify-center p-4"><div role="alert">{accountError} <button className="underline" onClick={() => window.location.reload()}>Reload</button></div></main>;
+    if (authReady && accountConfig?.mode === 'firebase') return <SignIn config={accountConfig.firebase} onSignedIn={id => loadUser(id)} />;
     return (
       <div className="min-h-screen bg-sheet flex items-center justify-center text-secondary">
         <div className="text-center">
@@ -656,6 +675,8 @@ export default function App() {
         currentUser={currentUser}
         onLayoutChanged={layout => setCurrentUser(user => user?.id === currentUser.id ? { ...user, album_layout: layout } : user)}
         onUserChanged={handleSwitchUser}
+        preview={accountConfig?.mode === 'preview'}
+        onLogout={logout}
         onOpenFacebookAdmin={() => setIsFacebookAdminOpen(true)}
       />
 

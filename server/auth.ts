@@ -1,0 +1,128 @@
+import express, { type Request, type Response, type RequestHandler } from 'express';
+import { randomUUID, createHash } from 'node:crypto';
+import { applicationDefault, initializeApp } from 'firebase-admin/app';
+import { getAuth, type Auth, type DecodedIdToken } from 'firebase-admin/auth';
+import { db } from './db.ts';
+
+const COOKIE = '__Host-pocketalbum_session';
+const LIFETIME = 5 * 24 * 60 * 60 * 1000;
+const cookieOptions = { httpOnly: true, secure: true, sameSite: 'lax' as const, path: '/' };
+
+export function authConfiguration() {
+  if (process.env.POCKETALBUM_AUTH_MODE === 'preview') {
+    if (process.env.NODE_ENV === 'production') throw new Error('Demo authentication is forbidden in production.');
+    return null;
+  }
+  const apiKey = process.env.FIREBASE_WEB_API_KEY;
+  const authDomain = process.env.FIREBASE_AUTH_DOMAIN;
+  const projectId = process.env.FIREBASE_PROJECT_ID;
+  const appId = process.env.FIREBASE_WEB_APP_ID;
+  const origin = process.env.POCKETALBUM_PUBLIC_ORIGIN;
+  if (!apiKey || !authDomain || !projectId || !appId || !origin ||
+      !origin.startsWith('https://') || new URL(origin).origin !== origin) {
+    throw new Error('Real accounts require Firebase web settings and an HTTPS POCKETALBUM_PUBLIC_ORIGIN. For local demo only set POCKETALBUM_AUTH_MODE=preview.');
+  }
+  if (process.env.FIREBASE_AUTH_EMULATOR_HOST) throw new Error('Firebase Auth emulator is not allowed in real-account mode.');
+  return { publicConfig: { apiKey, authDomain, projectId, appId }, origin };
+}
+
+export function initAccountTables() {
+  db.exec(`CREATE TABLE IF NOT EXISTS auth_identities (
+    firebase_uid TEXT PRIMARY KEY NOT NULL,
+    user_id TEXT UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE
+  );
+  CREATE TABLE IF NOT EXISTS auth_sessions (
+    session_hash TEXT PRIMARY KEY NOT NULL,
+    firebase_uid TEXT NOT NULL REFERENCES auth_identities(firebase_uid) ON DELETE CASCADE,
+    expires_at INTEGER NOT NULL
+  )`);
+}
+
+export function accountForIdentity(uid: string): string {
+  const found = db.prepare('SELECT user_id FROM auth_identities WHERE firebase_uid = ?').get(uid);
+  if (found) return String(found.user_id);
+  // Never attach a verified identity to a legacy username/email automatically.
+  const account = randomUUID();
+  const username = 'Collector-' + account.slice(0, 12);
+  db.exec('SAVEPOINT create_account');
+  try {
+    db.prepare(`INSERT INTO users (id, username, profile_photo, about_me, account_info, created_at,
+      is_collection_private, facebook_sharing_pref) VALUES (?, ?, '/icon.svg', '', '', ?, 1, 'never')`)
+      .run(account, username, new Date().toISOString());
+    db.prepare('INSERT INTO auth_identities (firebase_uid, user_id) VALUES (?, ?)').run(uid, account);
+    db.exec('RELEASE create_account');
+    return account;
+  } catch (error) {
+    db.exec('ROLLBACK TO create_account; RELEASE create_account');
+    throw error;
+  }
+}
+
+const sessionHash = (value: string) => createHash('sha256').update(value).digest('hex');
+
+function cookie(req: Request): string | undefined {
+  // Reject ambiguity rather than picking between duplicate cookies.
+  const matches = (req.headers.cookie ?? '').split(';').map(p => p.trim()).filter(p => p.startsWith(COOKIE + '='));
+  return matches.length === 1 ? matches[0].slice(COOKIE.length + 1) : undefined;
+}
+
+export function validIdentity(token: DecodedIdToken, recent = false) {
+  return token.email_verified === true && typeof token.uid === 'string' && !!token.uid &&
+    ['password', 'google.com'].includes(token.firebase.sign_in_provider) &&
+    (!recent || (Date.now() / 1000 - token.auth_time < 300 && token.auth_time <= Date.now() / 1000 + 60));
+}
+
+export function createAccountAuth(config: NonNullable<ReturnType<typeof authConfiguration>>, firebaseAuth?: Auth) {
+  const auth = firebaseAuth ?? getAuth(initializeApp({ credential: applicationDefault(), projectId: config.publicConfig.projectId }));
+  const router = express.Router();
+  const sameOrigin: RequestHandler = (req, res, next) => {
+    if (!['GET', 'HEAD'].includes(req.method) && req.get('origin') !== config.origin) {
+      return res.status(403).json({ error: 'Invalid request origin.' });
+    }
+    next();
+  };
+  const noCache: RequestHandler = (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); };
+  const requireAccount: RequestHandler = async (req, res, next) => {
+    try {
+      const value = cookie(req);
+      if (!value) return res.status(401).json({ error: 'Sign in required.' });
+      const issued = db.prepare('SELECT firebase_uid FROM auth_sessions WHERE session_hash=? AND expires_at>?').get(sessionHash(value), Date.now());
+      if (!issued) return res.status(401).json({ error: 'Sign in required.' });
+      const claims = await auth.verifySessionCookie(value, true);
+      if (issued.firebase_uid !== claims.uid || !validIdentity(claims)) return res.status(401).json({ error: 'Sign in required.' });
+      const row = db.prepare('SELECT user_id FROM auth_identities WHERE firebase_uid = ?').get(claims.uid);
+      if (!row) return res.status(401).json({ error: 'Sign in required.' });
+      res.locals.accountId = String(row.user_id);
+      res.locals.firebaseUid = claims.uid;
+      next();
+    } catch {
+      res.status(401).json({ error: 'Session expired. Sign in again.' });
+    }
+  };
+  router.use(noCache, sameOrigin);
+  router.get('/config', (_req, res) => res.json({ mode: 'firebase', firebase: config.publicConfig }));
+  router.post('/session', async (req, res) => {
+    try {
+      const idToken = req.body?.idToken;
+      if (typeof idToken !== 'string' || idToken.length > 10000) return res.status(400).json({ error: 'Invalid sign-in request.' });
+      const token = await auth.verifyIdToken(idToken, true);
+      if (!validIdentity(token, true)) return res.status(401).json({ error: 'Verify your email and sign in again.' });
+      const session = await auth.createSessionCookie(idToken, { expiresIn: LIFETIME });
+      const id = accountForIdentity(token.uid);
+      db.prepare('DELETE FROM auth_sessions WHERE expires_at <= ?').run(Date.now());
+      db.prepare('INSERT OR REPLACE INTO auth_sessions (session_hash, firebase_uid, expires_at) VALUES (?, ?, ?)').run(sessionHash(session), token.uid, Date.now() + LIFETIME);
+      res.cookie(COOKIE, session, { ...cookieOptions, maxAge: LIFETIME });
+      res.json({ userId: id });
+    } catch {
+      res.status(401).json({ error: 'Could not start a session. Sign in again.' });
+    }
+  });
+  router.get('/me', requireAccount, (_req, res) => res.json({ userId: res.locals.accountId }));
+  router.post('/logout', (req, res) => {
+    const value = cookie(req);
+    if (value) db.prepare('DELETE FROM auth_sessions WHERE session_hash = ?').run(sessionHash(value));
+    res.clearCookie(COOKIE, cookieOptions);
+    res.json({ success: true });
+  });
+  return { router, guard: [noCache, sameOrigin, requireAccount] };
+}

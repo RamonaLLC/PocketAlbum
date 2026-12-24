@@ -25,7 +25,7 @@ export function generateId(prefix = ''): string {
   return prefix ? `${prefix}_${time}_${rand}` : `${time}_${rand}`;
 }
 
-export function initDatabase() {
+export function initDatabase(options: { demo?: boolean } = {}) {
   // 1. Users
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
@@ -614,6 +614,7 @@ export function initDatabase() {
     seedMasterNumismaticData();
   }
 
+  if (options.demo !== false) {
   // Ensure default demo users exist
   seedInitialUsersAndDemoData();
 
@@ -642,6 +643,7 @@ export function initDatabase() {
 
   // Ensure rich community comparison specimens are seeded
   seedComparisonCoins();
+  }
   prepareAlbums(db);
   prepareProofAlbums(db);
   // The former report threshold suspended accounts. Release only those automatic suspensions.

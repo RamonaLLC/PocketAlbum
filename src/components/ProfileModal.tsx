@@ -11,6 +11,8 @@ interface ProfileModalProps {
   onLayoutChanged: (layout: AlbumLayout) => void;
   onUserChanged: (user: User) => void;
   onOpenFacebookAdmin?: () => void;
+  preview?: boolean;
+  onLogout?: () => Promise<void>;
 }
 
 export const ProfileModal: React.FC<ProfileModalProps> = ({
@@ -20,6 +22,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   onLayoutChanged,
   onUserChanged,
   onOpenFacebookAdmin,
+  preview = false,
+  onLogout,
 }) => {
   const [tab, setTab] = useState<'edit' | 'switch' | 'register'>('edit');
   const layout = currentUser.album_layout ?? 'all';
@@ -195,7 +199,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           >
             Edit Profile
           </button>
-          <button
+          {preview && <button
             onClick={() => {
               setTab('switch');
               handleLoadUsersForSwitch();
@@ -208,8 +212,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           >
             <ArrowRightLeft className="w-3.5 h-3.5" />
             Switch User
-          </button>
-          <button
+          </button>}
+          {preview && <button
             onClick={() => setTab('register')}
             className={`flex-1 py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
               tab === 'register'
@@ -219,7 +223,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           >
             <UserPlus className="w-3.5 h-3.5" />
             New Account
-          </button>
+          </button>}
+          {!preview && <button className="flex-1 py-2 rounded-xl text-secondary hover:text-ink"
+            onClick={() => onLogout?.().catch(err => setError(err.message))}>Sign out</button>}
         </div>
 
         {error && (
@@ -484,7 +490,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         )}
 
         {/* Tab 2: Switch User */}
-        {tab === 'switch' && (
+        {preview && tab === 'switch' && (
           <div className="p-6 space-y-3">
             <p className="text-xs text-secondary">
               Select an account below to log into their collection:
@@ -543,7 +549,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         )}
 
         {/* Tab 3: Register New Account */}
-        {tab === 'register' && (
+        {preview && tab === 'register' && (
           <form onSubmit={handleRegisterSubmit} className="p-6 space-y-4">
             <div>
               <label className="block text-xs font-serif font-semibold text-ink mb-1">

@@ -1,0 +1,54 @@
+# PocketAlbum: email and Google account authentication
+
+This change adds sign-up/sign-in to the existing React + Express application, backed by Firebase Authentication.
+It deliberately does not accept an unverified email address or a local-storage profile ID as proof of identity.
+
+## Staging setup (one-time owner steps)
+
+1. Create a separate project at [Firebase Console](https://console.firebase.google.com/) for staging, or use your existing approved Firebase project.
+2. Add a Web app in Project settings. Copy **only** the public Web config values to the host environment:
+   - `FIREBASE_PROJECT_ID` = projectId
+   - `FIREBASE_WEB_API_KEY` = apiKey
+   - `FIREBASE_AUTH_DOMAIN` = authDomain
+   - `FIREBASE_WEB_APP_ID` = appId
+3. Authentication → Sign-in method: enable **Email/Password** and **Google**. Set a support email for Google. Keep one account per email, enable email enumeration protection and set a strong password policy. Customize verification/reset email templates.
+4. Authentication → Settings → Authorized domains: add the exact staging hostname. Set up the Google OAuth brand/consent configuration for the app if prompted. Follow [Firebase's Google sign-in instructions](https://firebase.google.com/docs/auth/web/google-signin). Do not paste private OAuth client secrets into ChatGPT or Git.
+5. Give the server Application Default Credentials with permission to use Firebase Auth in this project. Prefer the hosting environment's managed service identity. For a non-Google host mount the service-account JSON through the host's secret manager, and set `GOOGLE_APPLICATION_CREDENTIALS` to its private mounted path. Never put that file in this repository or expose it to the client.
+6. Set `POCKETALBUM_PUBLIC_ORIGIN` to the exact HTTPS origin serving PocketAlbum (e.g. `https://staging.example.com`, no trailing slash). Configure HTTPS at the hosting proxy and use a fresh, persistent `POCKETALBUM_DB_PATH`. Do not enable preview mode in production.
+7. Run `npm ci`, `npm run build`, `npm start` (Node.js 24). Browse the HTTPS staging URL. The app should show the sign-in screen.
+
+In real-account mode the server refuses to start against databases with legacy/demo profiles that lack a verified identity mapping. Back up any existing real collector records and separately plan an owner-verified migration. **Do not delete or replace existing production data.** The demo remains available for local development with `POCKETALBUM_AUTH_MODE=preview npm run dev`; it binds to loopback by default.
+
+## What changed
+
+- Email/password creation, verification email, login, resend verification, password reset.
+- Google sign-in with Firebase's web SDK. New accounts are created on first verified sign-in; repeat sign-ins use their existing Firebase UID.
+- Firebase ID tokens exchanged only after recent sign-in and verified email, for server-issued Secure/HttpOnly/SameSite session cookies. Session validity and revocation are checked on protected API calls, with hashed server-side session tracking for logout. No Firebase tokens or passwords in local storage.
+- New collector profiles start private, with Facebook publishing disabled. No automatic linkage to demo accounts or admin status based on username.
+- Authentication applies to all collection/community API routes outside explicit local demo. Server-side checks bind actor IDs to the session; validate collection ownership and private collection access; restrict group chat and administrator operations. The existing UI remains intact after login.
+- Sign-out replaces the production account switcher. Existing profile editing remains available.
+- The compiled backend is outside the public static directory.
+
+## Verification
+
+Run:
+```sh
+npm ci
+npm run lint
+npm run build
+node --import tsx --test tests/auth.test.mjs
+node --import tsx --test tests/*.test.mjs
+```
+
+The new HTTP integration test exercises account creation/linking, provider rejection, origin checks, session cookies, forged IDs, collection privacy, admin restrictions and sign-out with a simulated Firebase provider. It does **not** verify real Google OAuth, email delivery, or live Firebase project configuration. In HTTPS staging manually verify those flows with test accounts and two devices, including reload, expired sessions, resend and recovery, unauthorized account access, and profile changes. Firebase's recommended [session-cookie implementation](https://firebase.google.com/docs/auth/admin/manage-cookies) is the basis for the flow.
+
+## Remaining before app store submission
+
+This is the web authentication milestone, not a production-certification claim or a completed mobile app release.
+- Apple App Review Guideline 4.8: Google login generally requires an equivalent privacy-preserving login option; plan Sign in with Apple for the native iOS release unless a documented exception applies. Native Google/Apple sign-in must use platform-compatible provider flows rather than a popup embedded in a WebView.
+- Implement and verify in-app account deletion, associated data deletion, and an external request URL for Google Play. Define account deletion behavior for the Firebase identity, shared social data, retained backups, group ownership, and any previous Facebook posts. Do not simply delete the user row.
+- Set up iOS/Android native builds, signing, permissions, photo picker, privacy manifests and stores' data disclosures. Review all API authorization, privacy (including public profile/leaderboard metrics), UGC blocking/reporting/moderation, and dependency/security testing before launch.
+- Verify distribution rights for each credit-listed reference image (including 16 external preview images).
+- Complete developer account and store testing requirements. Neither store approval can be guaranteed.
+
+Official policy: [Apple App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/), [Google Play account deletion](https://support.google.com/googleplay/android-developer/answer/10144311).

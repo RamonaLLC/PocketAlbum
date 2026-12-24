@@ -1,0 +1,138 @@
+import React, { useEffect, useState } from 'react';
+import { initializeApp, getApps, type FirebaseOptions } from 'firebase/app';
+import { getAuth, setPersistence, inMemoryPersistence, GoogleAuthProvider, createUserWithEmailAndPassword,
+  signInWithEmailAndPassword, signInWithPopup, sendEmailVerification, sendPasswordResetEmail, signOut, type User as FirebaseUser } from 'firebase/auth';
+import { Coins } from 'lucide-react';
+
+export type AccountConfig = { mode: 'preview' } | { mode: 'firebase'; firebase: FirebaseOptions };
+
+async function startSession(user: FirebaseUser) {
+  const response = await fetch('/api/auth/session', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ idToken: await user.getIdToken(true) }),
+  });
+  if (!response.ok) throw new Error('Cannot start your session. Verify your email and try again.');
+  const { userId } = await response.json();
+  return userId as string;
+}
+
+export function SignIn({ config, onSignedIn }: {
+  config: FirebaseOptions; onSignedIn: (id: string) => Promise<void>;
+}) {
+  const [mode, setMode] = useState<'login' | 'register' | 'reset'>('login');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [problem, setProblem] = useState('');
+  const [auth, setAuth] = useState<ReturnType<typeof getAuth> | null>(null);
+  useEffect(() => {
+    const app = getApps().find(a => a.name === 'pocketalbum') ?? initializeApp(config, 'pocketalbum');
+    const instance = getAuth(app);
+    setPersistence(instance, inMemoryPersistence).then(() => setAuth(instance))
+      .catch(() => setProblem('Sign-in is unavailable. Please try again later.'));
+  }, [config]);
+
+  async function run(action: 'submit' | 'google' | 'resend') {
+    if (!auth || busy) return;
+    setBusy(true); setMessage(''); setProblem('');
+    try {
+      if (action === 'google') {
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        const result = await signInWithPopup(auth, provider);
+        const id = await startSession(result.user);
+        await signOut(auth);
+        await onSignedIn(id);
+        return;
+      }
+      if (mode === 'reset') {
+        await sendPasswordResetEmail(auth, email.trim());
+        setMessage('If an account exists, check your inbox for a password reset link.');
+        return;
+      }
+      if (mode === 'register') {
+        const result = await createUserWithEmailAndPassword(auth, email.trim(), password);
+        await sendEmailVerification(result.user);
+        await signOut(auth);
+        setMode('login');
+        setPassword('');
+        setMessage('Check your inbox and verify your email, then sign in.');
+        return;
+      }
+      const result = await signInWithEmailAndPassword(auth, email.trim(), password);
+      if (!result.user.emailVerified) {
+        if (action === 'resend') await sendEmailVerification(result.user);
+        setMessage(action === 'resend' ? 'Verification email sent. Check your inbox.' : 'Verify your email first. You can resend the verification email below.');
+        await signOut(auth);
+        return;
+      }
+      const id = await startSession(result.user);
+      await signOut(auth);
+      await onSignedIn(id);
+    } catch (err: any) {
+      await signOut(auth).catch(() => {});
+      const code = err?.code;
+      if (mode === 'reset' && code === 'auth/user-not-found') {
+        setMessage('If an account exists, check your inbox for a password reset link.');
+      } else if (code === 'auth/account-exists-with-different-credential') {
+        setProblem('An account already uses that email. Sign in using your original method.');
+      } else if (code === 'auth/popup-blocked' || code === 'auth/popup-closed-by-user') {
+        setProblem('Google sign-in did not complete. Allow the sign-in window and try again.');
+      } else if (code === 'auth/too-many-requests') {
+        setProblem('Too many attempts. Wait a moment and try again.');
+      } else if (code === 'auth/weak-password') {
+        setProblem('Choose a stronger password.');
+      } else {
+        setProblem('Could not complete sign-in. Check your details or try resetting your password.');
+      }
+    } finally { setBusy(false); }
+  }
+
+  const switchMode = (next: typeof mode) => {
+    setMode(next); setMessage(''); setProblem(''); setPassword('');
+  };
+  const title = mode === 'register' ? 'Create your account' : mode === 'reset' ? 'Reset your password' : 'Welcome to PocketAlbum';
+  return (
+    <main className="min-h-screen bg-sheet flex items-center justify-center p-5">
+      <section className="bg-paper border border-rule rounded-3xl max-w-md w-full p-7 shadow-xl">
+        <Coins className="w-10 h-10 mx-auto text-brass" aria-hidden="true" />
+        <p className="text-center text-xs uppercase tracking-widest text-brass mt-3">PocketAlbum · Field Guide</p>
+        <h1 className="text-center font-serif font-bold text-2xl text-ink mt-2">{title}</h1>
+        <p className="text-center text-sm text-secondary mt-2 mb-5">Your collection, all in one place.</p>
+        {message && <p role="status" className="text-sm text-pine bg-sheet p-3 rounded-lg mb-3">{message}</p>}
+        {problem && <p role="alert" className="text-sm text-red-800 bg-red-100 p-3 rounded-lg mb-3">{problem}</p>}
+        <form onSubmit={e => { e.preventDefault(); void run('submit'); }} className="space-y-3">
+          <label className="block text-sm text-ink">Email
+            <input type="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)}
+              className="w-full mt-1 rounded-xl border border-rule bg-sheet p-3 text-ink" />
+          </label>
+          {mode !== 'reset' && <label className="block text-sm text-ink">Password
+            <input type="password" required minLength={mode === 'register' ? 8 : undefined}
+              autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+              value={password} onChange={e => setPassword(e.target.value)}
+              className="w-full mt-1 rounded-xl border border-rule bg-sheet p-3 text-ink" />
+          </label>}
+          <button type="submit" disabled={!auth || busy} className="w-full bg-pine text-white rounded-xl py-3 font-semibold disabled:opacity-50">
+            {busy ? 'Please wait…' : mode === 'register' ? 'Create account' : mode === 'reset' ? 'Send reset link' : 'Sign in'}
+          </button>
+          {mode === 'login' && <div className="flex justify-between text-sm gap-2">
+            <button type="button" disabled={busy} onClick={() => switchMode('reset')} className="text-pine underline">Forgot password?</button>
+            <button type="button" disabled={busy || !auth || !email || !password} onClick={() => void run('resend')} className="text-pine underline">Resend verification</button>
+          </div>}
+        </form>
+        {mode !== 'reset' && <>
+          <div className="text-center my-4 text-sm text-secondary">or</div>
+          <button type="button" disabled={!auth || busy} onClick={() => void run('google')}
+            className="w-full rounded-xl border border-rule text-ink bg-white py-3 font-semibold disabled:opacity-50">
+            Continue with Google
+          </button>
+        </>}
+        <p className="mt-5 text-center text-sm text-secondary">
+          {mode === 'login' ? <>New to PocketAlbum? <button className="text-pine underline font-semibold" disabled={busy} onClick={() => switchMode('register')}>Create account</button></>
+          : <button className="text-pine underline font-semibold" disabled={busy} onClick={() => switchMode('login')}>Back to sign in</button>}
+        </p>
+      </section>
+    </main>
+  );
+}
