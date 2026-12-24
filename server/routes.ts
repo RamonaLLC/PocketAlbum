@@ -1,3 +1,4 @@
+import {demoArticleIds} from './newsReleasePolicy.ts';
 import { randomUUID } from 'node:crypto';
 import { voteState, weekStart, DAY } from './pageEvents.ts';
 import express from 'express';
@@ -11,9 +12,12 @@ import { varietyTypes } from '../src/varietyTypes.ts';
 import { albumSeriesId } from '../src/seriesAliases.ts';
 import { awardBadges, earnedBadges } from './badges.ts';
 import { registerChatReviewRoutes } from './chatReviews.ts';
+import {registerAdminActions,prohibitedName,groupRestriction} from './adminActions.ts';
+import {registerCommunitySafety,visibleUser,visibleItem,visibleGroup,canInteract} from './communitySafety.ts';
 import { claimWelcome } from './welcome.ts';
+import { validUsername, usernameKey, usernameTaken, usernameConflict } from './usernames.ts';
 
-const router = express.Router();
+const router = express.Router({ caseSensitive: true, strict: true });
 
 router.post('/users/:id/welcome', (req, res) => {
   try {
@@ -95,7 +99,7 @@ router.get('/users', (req, res) => {
       }
     }
 
-    res.json(rows);
+    res.json(rows.filter(row => visibleUser(db,res.locals.accountId,row.id)));
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -164,11 +168,9 @@ router.put('/users/:id', (req, res) => {
     }
 
     // Check unique username if changed
-    if (username) {
-      const existing = db.prepare(`SELECT id FROM users WHERE LOWER(username) = LOWER(?) AND id != ?`).get(username.trim(), userId);
-      if (existing) {
-        return res.status(400).json({ error: 'Username already taken by another account' });
-      }
+    if (username !== undefined) {
+      if (!validUsername(username) || prohibitedName(db,userId,username)) return res.status(400).json({error:'Choose an available username (3–40 characters).'});
+      if (usernameTaken(db,username,userId)) return res.status(409).json({error:'Username already taken by another account.'});
     }
 
     const current = db.prepare(`SELECT * FROM users WHERE id = ?`).get(userId) as any;
@@ -184,9 +186,9 @@ router.put('/users/:id', (req, res) => {
     const updatedFbPref = ['auto', 'ask', 'never'].includes(facebook_sharing_pref) ? facebook_sharing_pref : (current.facebook_sharing_pref || 'auto');
 
     db.prepare(`
-      UPDATE users SET username = ?, profile_photo = ?, about_me = ?, account_info = ?, is_collection_private = ?, facebook_sharing_pref = ?, album_layout = ?
+      UPDATE users SET username = ?, username_key = ?, profile_photo = ?, about_me = ?, account_info = ?, is_collection_private = ?, facebook_sharing_pref = ?, album_layout = ?
       WHERE id = ?
-    `).run(updatedUsername, updatedPhoto, updatedAbout, updatedAccount, updatedPrivate, updatedFbPref, album_layout ?? current.album_layout, userId);
+    `).run(updatedUsername, usernameKey(updatedUsername), updatedPhoto, updatedAbout, updatedAccount, updatedPrivate, updatedFbPref, album_layout ?? current.album_layout, userId);
 
     const updatedUser = db.prepare(`
       SELECT u.*,
@@ -198,6 +200,7 @@ router.put('/users/:id', (req, res) => {
     updatedUser.badges = earnedBadges(db, userId);
     res.json(updatedUser);
   } catch (error: any) {
+    if (usernameConflict(error)) return res.status(409).json({error:'Username already taken by another account.'});
     res.status(500).json({ error: error.message });
   }
 });
@@ -221,15 +224,9 @@ router.put('/users/:id/facebook-pref', (req, res) => {
 router.post('/auth/register', (req, res) => {
   try {
     const { username, profile_photo, about_me, account_info } = req.body;
-    if (!username || !username.trim()) {
-      return res.status(400).json({ error: 'Username is required' });
-    }
-
+    if (!validUsername(username)) return res.status(400).json({error:'Choose a username (3–40 characters).'});
     const cleanUsername = username.trim();
-    const existing = db.prepare(`SELECT * FROM users WHERE LOWER(username) = LOWER(?)`).get(cleanUsername);
-    if (existing) {
-      return res.status(400).json({ error: 'Username is already registered. Please choose another username or log into that account.' });
-    }
+    if (usernameTaken(db,cleanUsername)) return res.status(409).json({error:'Username is already registered. Please choose another username.'});
 
     const newId = generateId('user');
     const photo = profile_photo || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&auto=format&fit=crop&q=80';
@@ -238,9 +235,9 @@ router.post('/auth/register', (req, res) => {
     const createdAt = new Date().toISOString();
 
     db.prepare(`
-      INSERT INTO users (id, username, profile_photo, about_me, account_info, facebook_sharing_pref, created_at)
-      VALUES (?, ?, ?, ?, ?, 'auto', ?)
-    `).run(newId, cleanUsername, photo, about, account, createdAt);
+      INSERT INTO users (id, username, username_key, profile_photo, about_me, account_info, facebook_sharing_pref, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, 'auto', ?)
+    `).run(newId, cleanUsername, usernameKey(cleanUsername), photo, about, account, createdAt);
 
     const user = db.prepare(`
       SELECT u.*, 0 as total_votes, 0 as coins_count FROM users u WHERE id = ?
@@ -248,6 +245,7 @@ router.post('/auth/register', (req, res) => {
 
     res.status(201).json(user);
   } catch (error: any) {
+    if (usernameConflict(error)) return res.status(409).json({error:'Username already taken by another account.'});
     res.status(500).json({ error: error.message });
   }
 });
@@ -448,7 +446,7 @@ router.get('/collection', (req, res) => {
       item.photos = photos;
     }
 
-    res.json(rows);
+    res.json(rows.filter(row => visibleItem(db,res.locals.accountId,'coin',row.id,row.owner_id)));
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -495,7 +493,7 @@ router.get('/collection/recently-added', (req, res) => {
       }
     }
 
-    res.json(rows);
+    res.json(rows.filter(row => visibleItem(db,res.locals.accountId,'coin',row.id,row.owner_id)));
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -651,10 +649,10 @@ router.get('/coins/compare', (req, res) => {
       const itemGrade = normalizeGradeString(item.grade);
       const itemCategory = mapSeriesToCoinCategory(item.series_name, item.denomination_name);
 
-      const gradeMatches = itemGrade === targetGrade;
+      const gradeMatches = itemGrade === targetGrade && (!res.locals.accountId || !item.is_collection_private || item.owner_id === res.locals.accountId);
       const categoryMatches = !targetCategory || itemCategory.toLowerCase() === targetCategory.toLowerCase();
 
-      return gradeMatches && categoryMatches;
+      return gradeMatches && categoryMatches && visibleItem(db,res.locals.accountId,'coin',item.id,item.owner_id);
     });
 
     // Populate photos & category
@@ -911,7 +909,7 @@ router.get('/bullion', (req, res) => {
       rows = db.prepare(query).all(String(ownerId));
     }
 
-    const parsed = rows.map(r => ({
+    const parsed = rows.filter(row=>visibleItem(db,res.locals.accountId,'bullion',row.id,row.owner_id)).map(r => ({
       ...r,
       photos: JSON.parse(r.photos_json || '[]')
     }));
@@ -1036,7 +1034,7 @@ router.get('/colonials', (req, res) => {
     query += ` ORDER BY colonial_year(year) ASC NULLS LAST, created_at DESC, id ASC`;
 
     const rows = db.prepare(query).all(...params) as any[];
-    const parsed = rows.map(r => ({
+    const parsed = rows.filter(row=>visibleItem(db,res.locals.accountId,'colonial',row.id,row.owner_id)).map(r => ({
       ...r,
       photos: JSON.parse(r.photos_json || '[]')
     }));
@@ -1189,7 +1187,7 @@ router.get('/friends', (req, res) => {
       ORDER BY u.username ASC
     `).all(String(userId));
 
-    res.json(rows);
+    res.json(rows.filter(row => visibleUser(db,res.locals.accountId,row.id)));
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -1225,7 +1223,7 @@ router.get('/friend-requests', (req, res) => {
       ORDER BY fr.created_at DESC
     `).all(String(userId));
 
-    res.json({ received, sent });
+    res.json({ received:received.filter(r=>visibleUser(db,res.locals.accountId,r.sender_id)), sent:sent.filter(r=>visibleUser(db,res.locals.accountId,r.receiver_id)) });
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -1459,7 +1457,7 @@ router.get('/leaderboards', (req, res) => {
     }
 
     // Calculate dynamic collector score
-    const withScore = rows.map(r => ({
+    const withScore = rows.filter(row=>visibleUser(db,res.locals.accountId,row.id)).map(r => ({
       ...r,
       score: (r.coins_count * 10) + (r.graded_count * 15) + (r.bullion_count * 8) + (r.colonials_count * 12) + (r.total_votes * 25)
     }));
@@ -1556,14 +1554,26 @@ router.get('/chat/groups', (req, res) => {
       ORDER BY g.created_at ASC
     `).all(userId, userId);
 
-    res.json(groups.map(({ moderators_json, ...group }) => ({
+    res.json(groups.filter(group=>visibleGroup(db,res.locals.accountId,group.id)).map(({ moderators_json, ...group }) => ({
       ...group,
-      moderator_usernames: JSON.parse(String(moderators_json || '[]')),
+      moderator_usernames: res.locals.accountId ? db.prepare("SELECT u.id,u.username FROM chat_group_members m JOIN users u ON u.id=m.user_id WHERE group_id=? AND m.role='moderator' ORDER BY u.username").all(group.id).filter(u=>u.id!==group.leader_id&&visibleUser(db,res.locals.accountId,u.id)).map(u=>u.username) : JSON.parse(String(moderators_json || '[]')),
+      ...(res.locals.accountId?latestVisibleGroupMessage(group.id,res.locals.accountId):{}),
     })));
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
 });
+
+function latestVisibleGroupMessage(groupId:unknown,actor:string) {
+  if(typeof groupId!=='string') return {last_message_content:null,last_message_time:null};
+  const message=db.prepare(`SELECT cm.content,cm.created_at FROM chat_messages cm
+    WHERE cm.channel_id=? AND NOT EXISTS(SELECT 1 FROM chat_message_reviews r WHERE r.message_id=cm.id AND r.state IN ('hidden','removed'))
+    AND NOT EXISTS(SELECT 1 FROM admin_account_restrictions ar WHERE ar.user_id=cm.sender_id AND (ar.kind='ban' OR ar.until_at>?))
+    AND NOT EXISTS(SELECT 1 FROM community_hidden h WHERE h.kind='profile' AND h.content_id=cm.sender_id AND cm.sender_id<>?)
+    AND NOT EXISTS(SELECT 1 FROM community_blocks b WHERE (b.blocker_id=? AND b.blocked_id=cm.sender_id) OR (b.blocked_id=? AND b.blocker_id=cm.sender_id))
+    ORDER BY cm.created_at DESC LIMIT 1`).get('group:'+groupId,new Date().toISOString(),actor,actor,actor);
+  return {last_message_content:message?.content??null,last_message_time:message?.created_at??null};
+}
 
 // 2. Discover / Search groups to join
 router.get('/chat/groups/discover', (req, res) => {
@@ -1608,7 +1618,7 @@ router.get('/chat/groups/discover', (req, res) => {
       }
     }
 
-    res.json(rows);
+    res.json(rows.filter(row => visibleGroup(db,res.locals.accountId,row.id)));
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -1647,6 +1657,8 @@ router.get('/chat/groups/:id', (req, res) => {
         SELECT id FROM chat_group_requests WHERE group_id = ? AND user_id = ? AND status = 'pending'
       `).get(groupId, userId) as any;
       group.has_pending_request = !!pendingReq;
+      const lock=groupRestriction(db,groupId);
+      if(lock?.kind==='lock') group.locked_until=lock.until_at;
     }
 
     res.json(group);
@@ -1830,7 +1842,7 @@ router.get('/chat/groups/:id/members', (req, res) => {
       ORDER BY CASE WHEN cgm.role = 'leader' THEN 0 ELSE 1 END, u.username ASC
     `).all(groupId);
 
-    res.json(members);
+    res.json(members.filter(m=>visibleUser(db,res.locals.accountId,m.user_id)));
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -2055,7 +2067,7 @@ router.get('/chat/groups/:id/requests', (req, res) => {
       ORDER BY r.created_at ASC
     `).all(groupId);
 
-    res.json(requests);
+    res.json(requests.filter(r=>visibleUser(db,res.locals.accountId,r.user_id)));
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -2162,7 +2174,7 @@ router.get('/chat/invitations', (req, res) => {
       ORDER BY inv.created_at DESC
     `).all(userId);
 
-    res.json({ received, sent });
+    res.json({received: received.filter(r=>visibleUser(db,res.locals.accountId,r.inviter_id)&&visibleGroup(db,res.locals.accountId,r.group_id)),sent:sent.filter(r=>visibleUser(db,res.locals.accountId,r.invited_id)&&visibleGroup(db,res.locals.accountId,r.group_id))});
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -2199,13 +2211,14 @@ router.post('/chat/groups/:id/invite', (req, res) => {
     if (target_user_id) {
       targetUser = db.prepare(`SELECT id, username FROM users WHERE id = ?`).get(target_user_id);
     } else {
-      targetUser = db.prepare(`SELECT id, username FROM users WHERE LOWER(username) = LOWER(?)`).get(target_username.trim());
+      targetUser = db.prepare(`SELECT id, username FROM users WHERE username_key = ?`).get(usernameKey(target_username));
     }
 
     if (!targetUser) {
       return res.status(404).json({ error: 'Collector account not found. Please check the username.' });
     }
 
+    if (!canInteract(db,res.locals.accountId,targetUser.id) || !visibleGroup(db,targetUser.id,groupId)) return res.status(403).json({error:'Collector or group unavailable.'});
     if (targetUser.id === inviter_id) {
       return res.status(400).json({ error: 'You cannot invite yourself.' });
     }
@@ -2332,7 +2345,22 @@ router.get('/notifications', (req, res) => {
       WHERE user_id = ? AND is_read = 0
     `).get(userId) as { count: number };
 
-    res.json({ notifications: notifs, unread_count: unreadCount.count });
+    const visibleNotification = (n:any) => {
+      if(!res.locals.accountId) return true;
+      try {
+        const data=JSON.parse(n.data_json||'{}');
+        if(data.group_id && !visibleGroup(db,res.locals.accountId,data.group_id)) return false;
+        if(data.inviter_id && !visibleUser(db,res.locals.accountId,data.inviter_id)) return false;
+        if(data.user_id && !visibleUser(db,res.locals.accountId,data.user_id)) return false;
+        if(data.message_id){
+          const message=db.prepare('SELECT sender_id FROM chat_messages WHERE id=?').get(data.message_id);
+          if(!message || !visibleUser(db,res.locals.accountId,message.sender_id)) return false;
+          if(db.prepare("SELECT 1 FROM chat_message_reviews WHERE message_id=? AND state IN ('hidden','removed')").get(data.message_id)) return false;
+        }
+        return true;
+      } catch { return false; }
+    };
+    res.json({notifications:notifs.filter(visibleNotification),unread_count:res.locals.accountId?db.prepare('SELECT * FROM notifications WHERE user_id=? AND is_read=0').all(userId).filter(visibleNotification).length:unreadCount.count});
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -2388,7 +2416,7 @@ router.get('/chat/messages', (req, res) => {
       LIMIT ?
     `).all(channelId, channelId, limit);
 
-    res.json(rows);
+    res.json(rows.filter(row => visibleUser(db,res.locals.accountId,row.sender_id)));
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -2498,17 +2526,17 @@ router.post('/chat/messages', (req, res) => {
 
     // Detect @username mentions and notify tagged accounts
     if (cleanContent) {
-      const mentions = cleanContent.match(/@([a-zA-Z0-9_-]+)/g);
+      const mentions = cleanContent.match(/@([\p{L}\p{M}\p{N}_'’\-]+)/gu);
       if (mentions && mentions.length > 0) {
-        const uniqueMentions = Array.from(new Set(mentions.map(m => m.slice(1))));
+        const uniqueMentions = Array.from(new Set(mentions.map(m => usernameKey(m.slice(1)))));
         const senderUser = db.prepare(`SELECT username FROM users WHERE id = ?`).get(sender_id) as any;
         const senderName = senderUser ? senderUser.username : 'Someone';
         const channelName = group ? group.name : 'Universal Chat';
 
         for (const taggedName of uniqueMentions) {
           const nameStr = String(taggedName);
-          const taggedUser = db.prepare(`SELECT id, username FROM users WHERE LOWER(username) = LOWER(?)`).get(nameStr) as any;
-          if (taggedUser && taggedUser.id !== sender_id) {
+          const taggedUser = db.prepare(`SELECT id, username FROM users WHERE username_key = ?`).get(usernameKey(nameStr)) as any;
+          if (taggedUser && taggedUser.id !== sender_id && canInteract(db,res.locals.accountId,taggedUser.id) && (!group || visibleGroup(db,taggedUser.id,group.id))) {
             // Verify if group chat that tagged user is in group
             if (group) {
               const isMember = db.prepare(`SELECT id FROM chat_group_members WHERE group_id = ? AND user_id = ?`).get(group.id, taggedUser.id);
@@ -2538,6 +2566,8 @@ router.post('/chat/messages', (req, res) => {
 });
 
 registerChatReviewRoutes(router, db);
+registerCommunitySafety(router,db);
+registerAdminActions(router,db);
 
 
 // Admin / Moderator: Get all reports and banned accounts
@@ -2703,7 +2733,7 @@ router.post('/suggestions', (req, res) => {
 
     res.status(201).json({
       success: true,
-      message: 'Your suggestion was submitted successfully and sent to devinjjenkins90@gmail.com!',
+      message: 'Your suggestion was submitted to the PocketAlbum administrators.',
       target_email: targetEmail,
       mailto_url: mailtoUrl
     });
@@ -3003,7 +3033,9 @@ router.get('/news/articles/:id', (req, res) => {
     const articleId = req.params.id;
     const userId = req.query.current_user_id ? String(req.query.current_user_id) : '';
 
-    // Record view
+    // A direct ID cannot reveal unpublished or sample stories to collectors.
+    const viewerAdmin=res.locals.accountId&&db.prepare('SELECT 1 FROM users WHERE id=? AND is_admin=1').get(res.locals.accountId);
+    if(res.locals.accountId&&!viewerAdmin&&!db.prepare("SELECT 1 FROM news_articles WHERE id=? AND status='PUBLISHED'").get(articleId))return res.status(404).json({error:'Article not found.'});
     db.prepare(`UPDATE news_articles SET views_count = views_count + 1 WHERE id = ?`).run(articleId);
 
     let sql = `
@@ -3043,6 +3075,7 @@ router.get('/news/articles/:id', (req, res) => {
 router.post('/news/articles/:id/react', (req, res) => {
   try {
     const articleId = req.params.id;
+    if(res.locals.accountId&&!db.prepare("SELECT 1 FROM news_articles WHERE id=? AND status='PUBLISHED'").get(articleId))return res.status(404).json({error:'Article not found.'});
     const { user_id, reaction } = req.body;
     if (!user_id) {
       return res.status(400).json({ error: 'User ID is required to react' });
@@ -3237,6 +3270,7 @@ router.put('/news/articles/:id', (req, res) => {
   try {
     const articleId = req.params.id;
     const { is_breaking, is_featured, status, category, related_series_ids, summary, title } = req.body;
+    if(res.locals.accountId && status==='PUBLISHED' && demoArticleIds.some(id=>id===articleId))return res.status(400).json({error:'Example news cannot be published as a live article. Import a genuine source instead.'});
     const now = new Date().toISOString();
 
     db.prepare(`

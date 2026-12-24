@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import type { CoinSeries } from '../types';
-import { seriesAliases, seriesPhotos, type SeriesPhoto } from '../seriesPhotos';
+import { seriesAliases, seriesPhotos, canDisplaySeriesPhoto, type SeriesPhoto } from '../seriesPhotos';
 import { seriesNotes } from '../seriesNotes';
 
 function Specimen({ photo, year, octagonal }: { photo?: SeriesPhoto; year: number; octagonal: boolean }) {
   const [failed, setFailed] = useState(false);
   const [width = 105, height = width, x = 50, y = 50] = photo?.crop || [];
-  if (failed || !photo || photo.year !== year) {
+  if (failed || !photo || !canDisplaySeriesPhoto(photo,import.meta.env.PROD) || photo.year !== year) {
     return <span className="series-coin date-imprint" title="Reference photo unavailable">{year}</span>;
   }
   return (

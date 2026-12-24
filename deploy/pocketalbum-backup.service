@@ -1,0 +1,20 @@
+[Unit]
+Description=Online SQLite PocketAlbum backup
+
+[Service]
+Type=oneshot
+User=pocketalbum
+Group=pocketalbum
+WorkingDirectory=/opt/pocketalbum
+Environment=POCKETALBUM_DB_PATH=/var/lib/pocketalbum/pocketalbum.sqlite3
+Environment=POCKETALBUM_BACKUP_DIR=/var/lib/pocketalbum-backups
+Environment=POCKETALBUM_BACKUP_RETENTION_DAYS=30
+ExecStart=/usr/bin/env node /opt/pocketalbum/scripts/backup-database.mjs
+StateDirectory=pocketalbum-backups
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+RestrictSUIDSGID=true

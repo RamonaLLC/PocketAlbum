@@ -16,10 +16,16 @@ import { BullionSection } from './components/BullionSection.tsx';
 import { ColonialsSection } from './components/ColonialsSection.tsx';
 import { Leaderboards } from './components/Leaderboards.tsx';
 import { ChatSection } from './components/ChatSection.tsx';
+import { SignIn, type AccountConfig } from './components/SignIn';
+import { ReportContent, BlockCollector } from './components/CommunitySafety';
+import {AgeScreen} from './components/AgeScreen';
+import { CommunityRules } from './components/CommunityRules';
+import { COMMUNITY_RULES_VERSION } from '../shared/communityRules';
 import { ProfileModal } from './components/ProfileModal.tsx';
 import { FriendsModal } from './components/FriendsModal.tsx';
 import { QuickAddCoinModal } from './components/QuickAddCoinModal.tsx';
 import { RecentlyAddedSection } from './components/RecentlyAddedSection.tsx';
+import { AdminHub } from './components/admin/AdminHub';
 import { FacebookAutomationCenter } from './components/admin/FacebookAutomationCenter.tsx';
 import { FacebookSharingModal } from './components/FacebookSharingModal.tsx';
 import { NewsCenter } from './components/news/NewsCenter.tsx';
@@ -60,6 +66,11 @@ export default function App() {
 
   // Current logged in user (persisted in localStorage or default to Devin)
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [accountConfig, setAccountConfig] = useState<AccountConfig | null>(null);
+  const [accountError, setAccountError] = useState('');
+  const [authReady, setAuthReady] = useState(false);
+  const [pendingAgeUser,setPendingAgeUser]=useState<string|null>(null);
+  const [pendingRulesUser, setPendingRulesUser] = useState<string | null>(null);
   const [welcomeUserId, setWelcomeUserId] = useState<string | null>(null);
   useEffect(() => {
     if (!currentUser?.id) return;
@@ -77,6 +88,7 @@ export default function App() {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isFriendsOpen, setIsFriendsOpen] = useState(false);
   const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
+  const [isAdminHubOpen,setIsAdminHubOpen]=useState(false);
   const [isFacebookAdminOpen, setIsFacebookAdminOpen] = useState(false);
   const [facebookPromptCoin, setFacebookPromptCoin] = useState<CollectionItem | null>(null);
   const [friendsCount, setFriendsCount] = useState(0);
@@ -120,40 +132,83 @@ export default function App() {
   }[]>([]);
 
 
-  // Initial load
+  // Real authentication always asks the server who is signed in. Demo
+  // profile switching is limited to the explicitly selected local preview.
   useEffect(() => {
-    const savedUserId = localStorage.getItem('pocket_album_user_id') || 'user_devin';
-    loadUser(savedUserId);
-  }, []);
-
-  const loadUser = async (userId: string) => {
-    try {
-      const [u, fList, reqs] = await Promise.all([
-        fetchUserProfile(userId),
-        fetchFriends(userId),
-        fetchFriendRequests(userId),
-      ]);
-      setCurrentUser(u);
-      setFriendsCount(fList.length);
-      setPendingRequestsCount(reqs.received?.length || 0);
-      localStorage.setItem('pocket_album_user_id', u.id);
-    } catch (err) {
-      console.error('Failed to load user, trying first user:', err);
+    let alive = true;
+    async function boot() {
       try {
-        const users = await fetchUsers();
-        if (users.length > 0) {
-          const first = await fetchUserProfile(users[0].id);
-          const fList = await fetchFriends(first.id);
-          const reqs = await fetchFriendRequests(first.id);
-          setCurrentUser(first);
-          setFriendsCount(fList.length);
-          setPendingRequestsCount(reqs.received?.length || 0);
-          localStorage.setItem('pocket_album_user_id', first.id);
-        }
-      } catch (e) {
-        console.error('Failed to load fallback user:', e);
+        const configResponse = await fetch('/api/auth/config', { cache: 'no-store' });
+        if (!configResponse.ok) throw new Error('Authentication unavailable');
+        const config: AccountConfig = await configResponse.json();
+        if (!alive) return;
+        setAccountConfig(config);
+        if (config.mode === 'preview') {
+          const id = localStorage.getItem('pocket_album_user_id') || 'user_devin';
+          await loadUser(id, true);
+        } else if (config.mode === 'firebase') {
+          localStorage.removeItem('pocket_album_user_id');
+          const session = await fetch('/api/auth/me', { cache: 'no-store' });
+          if (session.ok) {
+            const { userId, ageEligible, communityRulesAccepted } = await session.json();
+            if(!ageEligible)setPendingAgeUser(userId);
+            else if (communityRulesAccepted) await loadUser(userId);
+            else setPendingRulesUser(userId);
+          } else if (session.status !== 401) throw new Error('Could not check session');
+        } else throw new Error('Unknown authentication configuration');
+      } catch {
+        if (alive) setAccountError('Could not start PocketAlbum. Please refresh and try again.');
+      } finally {
+        if (alive) setAuthReady(true);
       }
     }
+    void boot();
+    return () => { alive = false; };
+  }, []);
+
+  const loadUser = async (userId: string, preview = false) => {
+    const [u, fList, reqs] = await Promise.all([
+      fetchUserProfile(userId), fetchFriends(userId), fetchFriendRequests(userId),
+    ]);
+    setCurrentUser(u);
+    setFriendsCount(fList.length);
+    setPendingRequestsCount(reqs.received?.length || 0);
+    if (preview) localStorage.setItem('pocket_album_user_id', u.id);
+  };
+
+  const onRealSignIn = async (userId: string) => {
+    const response = await fetch('/api/auth/me', {cache:'no-store'});
+    if (!response.ok) throw new Error('Unable to check community rules.');
+    const session = await response.json();
+    if (session.userId !== userId) throw new Error('Session changed.');
+    if(!session.ageEligible)setPendingAgeUser(userId);
+    else if (session.communityRulesAccepted) await loadUser(userId);
+    else setPendingRulesUser(userId);
+  };
+
+  const confirmExistingAge=async()=>{
+    if(!pendingAgeUser)return;
+    const response=await fetch('/api/auth/age-confirm',{method:'POST'});
+    if(!response.ok)throw new Error('Could not confirm eligibility.');
+    await onRealSignIn(pendingAgeUser);setPendingAgeUser(null);
+  };
+
+  const acceptRules = async () => {
+    if (!pendingRulesUser) return;
+    const response = await fetch('/api/auth/community-rules', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({accepted:true,version:COMMUNITY_RULES_VERSION}),
+    });
+    if (!response.ok) throw new Error('Unable to accept community rules.');
+    await loadUser(pendingRulesUser);
+    setPendingRulesUser(null);
+  };
+
+  const logout = async () => {
+    const result = await fetch('/api/auth/logout', { method: 'POST' });
+    if (!result.ok) throw new Error('Could not sign out. Try again.');
+    localStorage.removeItem('pocket_album_user_id');
+    window.location.reload();
   };
 
   const refreshSocialCounts = async () => {
@@ -175,8 +230,8 @@ export default function App() {
     setCurrentUser(newUser);
     setViewingUser(null);
     setScreenHistory([]);
-    localStorage.setItem('pocket_album_user_id', newUser.id);
-    await loadUser(newUser.id);
+    if (accountConfig?.mode === 'preview') localStorage.setItem('pocket_album_user_id', newUser.id);
+    await loadUser(newUser.id, accountConfig?.mode === 'preview');
   };
 
   const handleViewOtherUser = async (targetUserId: string, options?: { fromFriendsModal?: boolean }) => {
@@ -308,7 +363,12 @@ export default function App() {
     }
   };
 
+  if(pendingAgeUser)return <AgeScreen onEligible={confirmExistingAge} onLogout={logout}/>;
+  if (pendingRulesUser) return <CommunityRules onAccept={acceptRules} onLogout={logout} />;
+
   if (!currentUser) {
+    if (authReady && accountError) return <main className="min-h-screen bg-sheet flex items-center justify-center p-4"><div role="alert">{accountError} <button className="underline" onClick={() => window.location.reload()}>Reload</button></div></main>;
+    if (authReady && accountConfig?.mode === 'firebase') return <SignIn config={accountConfig.firebase} onSignedIn={onRealSignIn} />;
     return (
       <div className="min-h-screen bg-sheet flex items-center justify-center text-secondary">
         <div className="text-center">
@@ -341,7 +401,7 @@ export default function App() {
           fetchUserProfile(currentUser.id).then(setCurrentUser).catch(err => console.error('Profile refresh failed:', err));
         }}
         onFriends={() => setIsFriendsOpen(true)}
-        onAdmin={() => setIsFacebookAdminOpen(true)}
+        onAdmin={() => accountConfig?.mode==='firebase' ? setIsAdminHubOpen(true) : setIsFacebookAdminOpen(true)}
       />
       <main className={activeTab === 'collection' ? 'guide-content' : 'guide-content secondary-page'}>
         {/* A profile opened from another screen always has a return action. */}
@@ -420,6 +480,8 @@ export default function App() {
                   </>
                 )}
               </button>
+              <ReportContent kind="profile" id={displayUser.id} label="Report profile" />
+              <BlockCollector id={displayUser.id} username={displayUser.username} />
               </>}
 
               {/* Return to last screen: spans 2 columns on mobile, auto width on desktop, wrapped text */}
@@ -633,6 +695,7 @@ export default function App() {
       )}
 
       {/* Admin Facebook Automation Center */}
+      {isAdminHubOpen && currentUser && (currentUser.is_admin||currentUser.is_mod) && <AdminHub currentUser={currentUser} onClose={()=>setIsAdminHubOpen(false)} onFacebook={()=>setIsFacebookAdminOpen(true)} onNews={()=>navigate('news')} />}
       {isFacebookAdminOpen && currentUser && (
         <FacebookAutomationCenter
           isOpen={isFacebookAdminOpen}
@@ -656,7 +719,10 @@ export default function App() {
         currentUser={currentUser}
         onLayoutChanged={layout => setCurrentUser(user => user?.id === currentUser.id ? { ...user, album_layout: layout } : user)}
         onUserChanged={handleSwitchUser}
+        preview={accountConfig?.mode === 'preview'}
+        onLogout={logout}
         onOpenFacebookAdmin={() => setIsFacebookAdminOpen(true)}
+        onOpenAdminHub={()=>setIsAdminHubOpen(true)}
       />
 
       {/* Friends & Network Modal */}

@@ -7,15 +7,18 @@ import { MASTER_DENOMINATIONS, MASTER_SERIES, MASTER_COIN_ERRORS } from './numis
 import { generateMasterCatalogIssues } from './numismaticIssues.ts';
 import { prepareAlbums } from './albums.ts';
 import { prepareProofAlbums } from './proofCatalog.ts';
+import {initAdminActions} from './adminActions.ts';
+import { initCommunitySafety } from './communitySafety.ts';
 import { awardBadges } from './badges.ts';
+import { initUsernameUniqueness, usernameKey } from './usernames.ts';
 
-// Ensure data directory exists
-const DATA_DIR = path.join(process.cwd(), 'data');
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
+// The production database must be on an explicitly selected persistent disk.
+const configuredPath=process.env.POCKETALBUM_DB_PATH;
+if(process.env.NODE_ENV==='production'&&(!configuredPath||!path.isAbsolute(configuredPath))){
+  throw new Error('Production requires an absolute persistent POCKETALBUM_DB_PATH.');
 }
-
-const DB_PATH = process.env.POCKETALBUM_DB_PATH || path.join(DATA_DIR, 'coin_collector.db');
+const DB_PATH=configuredPath||path.join(process.cwd(),'data','coin_collector.db');
+if(DB_PATH!==':memory:') fs.mkdirSync(path.dirname(path.resolve(DB_PATH)),{recursive:true});
 export const db = new DatabaseSync(DB_PATH);
 
 // Helper for generating UUIDs
@@ -25,7 +28,7 @@ export function generateId(prefix = ''): string {
   return prefix ? `${prefix}_${time}_${rand}` : `${time}_${rand}`;
 }
 
-export function initDatabase() {
+export function initDatabase(options: { demo?: boolean } = {}) {
   // 1. Users
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
@@ -37,6 +40,7 @@ export function initDatabase() {
       created_at TEXT NOT NULL
     );
   `);
+  initUsernameUniqueness(db);
   db.exec(`
     CREATE TABLE IF NOT EXISTS user_badges (
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -51,6 +55,9 @@ export function initDatabase() {
       seen_at TEXT NOT NULL
     );
   `);
+
+  initCommunitySafety(db);
+  initAdminActions(db);
 
   // 2. Denominations
   db.exec(`
@@ -515,6 +522,12 @@ export function initDatabase() {
     );
   `);
 
+  db.exec(`CREATE TABLE IF NOT EXISTS facebook_post_subjects (
+    queue_id TEXT NOT NULL REFERENCES facebook_post_queue(id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL,
+    PRIMARY KEY(queue_id, user_id)
+  )`);
+
   // Initialize default Facebook settings
   try {
     // Page credentials and verification state never belong in this tracked file.
@@ -614,6 +627,7 @@ export function initDatabase() {
     seedMasterNumismaticData();
   }
 
+  if (options.demo !== false) {
   // Ensure default demo users exist
   seedInitialUsersAndDemoData();
 
@@ -642,6 +656,7 @@ export function initDatabase() {
 
   // Ensure rich community comparison specimens are seeded
   seedComparisonCoins();
+  }
   prepareAlbums(db);
   prepareProofAlbums(db);
   // The former report threshold suspended accounts. Release only those automatic suspensions.
@@ -897,8 +912,8 @@ function seedInitialUsersAndDemoData() {
   console.log('Seeding initial community collectors and sample collection items...');
 
   const insertUser = db.prepare(`
-    INSERT INTO users (id, username, profile_photo, about_me, account_info, created_at)
-    VALUES (?, ?, ?, ?, ?, ?)
+    INSERT INTO users (id, username, username_key, profile_photo, about_me, account_info, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
   `);
 
   // Default primary user
@@ -910,7 +925,7 @@ function seedInitialUsersAndDemoData() {
     account_info: 'Collector since 2012 • ANA Member #319488 • Specializing in MS Red Cents',
     created_at: new Date(Date.now() - 90 * 86400000).toISOString()
   };
-  insertUser.run(primaryUser.id, primaryUser.username, primaryUser.profile_photo, primaryUser.about_me, primaryUser.account_info, primaryUser.created_at);
+  insertUser.run(primaryUser.id, primaryUser.username, usernameKey(primaryUser.username), primaryUser.profile_photo, primaryUser.about_me, primaryUser.account_info, primaryUser.created_at);
 
   // Other collectors for social, leaderboards, and chat
   const demoUsers = [
@@ -949,7 +964,7 @@ function seedInitialUsersAndDemoData() {
   ];
 
   for (const u of demoUsers) {
-    insertUser.run(u.id, u.username, u.profile_photo, u.about_me, u.account_info, u.created_at);
+    insertUser.run(u.id, u.username, usernameKey(u.username), u.profile_photo, u.about_me, u.account_info, u.created_at);
   }
 
   // Pre-seed friendships

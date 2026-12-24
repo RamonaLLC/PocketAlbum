@@ -1,3 +1,4 @@
+import { BlockedCollectors } from './CommunitySafety';
 import React, { useState } from 'react';
 import { AlbumLayout, User } from '../types.ts';
 import { updateUserProfile, registerUser, fetchUsers, submitAppSuggestion } from '../utils/api.ts';
@@ -11,6 +12,9 @@ interface ProfileModalProps {
   onLayoutChanged: (layout: AlbumLayout) => void;
   onUserChanged: (user: User) => void;
   onOpenFacebookAdmin?: () => void;
+  onOpenAdminHub?: () => void;
+  preview?: boolean;
+  onLogout?: () => Promise<void>;
 }
 
 export const ProfileModal: React.FC<ProfileModalProps> = ({
@@ -20,6 +24,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   onLayoutChanged,
   onUserChanged,
   onOpenFacebookAdmin,
+  onOpenAdminHub,
+  preview = false,
+  onLogout,
 }) => {
   const [tab, setTab] = useState<'edit' | 'switch' | 'register'>('edit');
   const layout = currentUser.album_layout ?? 'all';
@@ -74,7 +81,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     setSuggestionFeedback(null);
     try {
       const res = await submitAppSuggestion(currentUser.id, suggestionText.trim());
-      setSuggestionFeedback('Your suggestion has been submitted and directed to devinjjenkins90@gmail.com! Thank you.');
+      setSuggestionFeedback('Your suggestion was submitted to the PocketAlbum Admin Hub. Thank you.');
       setSuggestionText('');
       if (res.mailto_link) {
         window.location.href = res.mailto_link;
@@ -195,7 +202,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           >
             Edit Profile
           </button>
-          <button
+          {preview && <button
             onClick={() => {
               setTab('switch');
               handleLoadUsersForSwitch();
@@ -208,8 +215,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           >
             <ArrowRightLeft className="w-3.5 h-3.5" />
             Switch User
-          </button>
-          <button
+          </button>}
+          {preview && <button
             onClick={() => setTab('register')}
             className={`flex-1 py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
               tab === 'register'
@@ -219,9 +226,19 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           >
             <UserPlus className="w-3.5 h-3.5" />
             New Account
-          </button>
+          </button>}
+          {!preview && <button className="flex-1 py-2 rounded-xl text-secondary hover:text-ink"
+            onClick={() => onLogout?.().catch(err => setError(err.message))}>Sign out</button>}
         </div>
 
+        {!preview && <div className="px-6 py-3 border-b border-rule/30 text-sm">
+          <a href="/privacy" className="text-pine underline font-semibold mr-5">Privacy notice</a>
+          <a href="/community-rules" className="text-brass underline font-semibold mr-5">Community rules</a>
+          <a href="/account-deletion" className="text-red-800 underline font-semibold">Delete account and data</a>
+          <a className="block mt-2 underline text-pine" href="/child-safety">Safety and reporting contact</a>
+          <a className="block mt-2 underline text-pine" href="/licenses/README.txt" target="_blank" rel="noreferrer">Image credits and licenses</a>
+          <BlockedCollectors />
+        </div>}
         {error && (
           <div className="mx-6 mt-4 p-3 bg-red-100/60 border border-red-400 rounded-xl text-xs text-red-800">
             {error}
@@ -447,6 +464,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 </label>
               </div>
 
+              {!preview && Boolean(currentUser.is_admin || currentUser.is_mod) && onOpenAdminHub && <div className="pt-2 border-t border-rule/30">
+                <button type="button" className="w-full py-3 px-3 rounded-xl bg-pine text-sheet font-semibold flex items-center justify-center gap-2" onClick={()=>{onClose();onOpenAdminHub();}}><Shield size={18}/>Open Admin Hub</button>
+              </div>}
               {Boolean(currentUser.is_admin) && onOpenFacebookAdmin && (
                 <div className="pt-2 border-t border-rule/30">
                   <button
@@ -484,7 +504,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         )}
 
         {/* Tab 2: Switch User */}
-        {tab === 'switch' && (
+        {preview && tab === 'switch' && (
           <div className="p-6 space-y-3">
             <p className="text-xs text-secondary">
               Select an account below to log into their collection:
@@ -543,7 +563,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         )}
 
         {/* Tab 3: Register New Account */}
-        {tab === 'register' && (
+        {preview && tab === 'register' && (
           <form onSubmit={handleRegisterSubmit} className="p-6 space-y-4">
             <div>
               <label className="block text-xs font-serif font-semibold text-ink mb-1">

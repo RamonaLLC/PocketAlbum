@@ -108,6 +108,22 @@ export class FacebookService {
     return this.session?.enabledAt;
   }
 
+  // A deletion initiated by an authenticated collector may include a post
+  // previously published by PocketAlbum. Never delete an arbitrary Page post.
+  public static async removeOwnedPost(postId: string): Promise<boolean> {
+    const session = this.session;
+    if (!session || session.info.page_id !== FACEBOOK_PAGE_ID ||
+      !new RegExp('^' + session.info.page_id + '_[0-9]+$').test(postId)) return false;
+    try {
+      const response = await fetch(this.base + '/' + postId, {
+        method: 'DELETE', headers: { Authorization: 'Bearer ' + session.token },
+        signal: AbortSignal.timeout(15000), redirect: 'error',
+      });
+      const result = await response.json();
+      return response.ok && result?.success === true;
+    } catch { return false; }
+  }
+
   public static async publishPost(post: { content: string }): Promise<PublishResult> {
     const session = this.session;
     if (!session?.enabledAt) {

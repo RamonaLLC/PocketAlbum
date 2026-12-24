@@ -1,6 +1,6 @@
 import { formatOunces } from '../utils/bullion.ts';
 import React, { useRef } from 'react';
-import { BookOpen, Facebook, MessageCircle, Newspaper, Plus, Search, Settings, Trophy, Users, X } from 'lucide-react';
+import { BookOpen, Shield, MessageCircle, Newspaper, Plus, Search, Settings, Trophy, Users, X } from 'lucide-react';
 import type { User } from '../types';
 import { BadgeCase } from './BadgeCase';
 
@@ -64,7 +64,7 @@ export function FieldGuideHeader({ user, friends, pending, searching, onSearch, 
               {pending > 0 && <span>{pending} pending</span>}
             </button>
             {Boolean(user.is_admin) && <button id="admin-fb-automation-header-btn" onClick={() => open(onAdmin)}>
-              <Facebook />Facebook automation
+              <Shield />Admin settings
             </button>}
           </div>
         </div>

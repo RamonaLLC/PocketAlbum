@@ -1,3 +1,4 @@
+import { ReportContent } from '../CommunitySafety';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   X, Users, Settings, UserMinus, UserPlus, Check, Ban,
@@ -248,6 +249,7 @@ export const GroupDetailsModal: React.FC<GroupDetailsModalProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="text-lg font-serif font-bold text-ink truncate">{group.name}</h3>
+                {!isLeader && <ReportContent kind="group" id={group.id} label="Report group" />}
                 {isLeader && (
                   <span className="px-2 py-0.5 rounded-full text-[11px] font-serif font-bold bg-pine/10 text-fir border border-pine/40">
                     Host / Leader

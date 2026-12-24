@@ -1,0 +1,75 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Production requires explicit, approved deployment and package values.
+// The debug placeholder is intentionally a non-resolving domain.
+def releaseOrigin = providers.gradleProperty('pocketAlbumOrigin').orNull
+def releasePackage = providers.gradleProperty('pocketAlbumPackage').orNull
+def origin = releaseOrigin ?: 'https://pocketalbum.invalid'
+def packageName = releasePackage ?: 'com.ramonallc.pocketalbum'
+def uri = new URI(origin)
+if (uri.scheme != 'https' || !uri.host || uri.userInfo || uri.port != -1 || uri.rawQuery || uri.rawFragment || (uri.rawPath && uri.rawPath != '/')) {
+    throw new GradleException('PocketAlbum requires a permanent HTTPS origin without path, query, or port.')
+}
+if (!(packageName ==~ /[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+/)) {
+    throw new GradleException('Invalid Android application ID.')
+}
+origin = 'https://' + uri.host
+def statement = groovy.json.JsonOutput.toJson([[relation:['delegate_permission/common.handle_all_urls'],target:[namespace:'web',site:origin]]])
+def signingPath = System.getenv('POCKETALBUM_UPLOAD_KEYSTORE')
+def signingAlias = System.getenv('POCKETALBUM_UPLOAD_ALIAS')
+def signingStorePassword = System.getenv('POCKETALBUM_UPLOAD_STORE_PASSWORD')
+def signingKeyPassword = System.getenv('POCKETALBUM_UPLOAD_KEY_PASSWORD')
+def signingReady = signingPath && signingAlias && signingStorePassword && signingKeyPassword
+
+android {
+    namespace 'com.ramonallc.pocketalbum'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId packageName
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+        manifestPlaceholders = [pocketAlbumOrigin: origin, pocketAlbumHost: uri.host]
+        resValue 'string', 'asset_statements', statement.replace('"','\\"')
+    }
+    signingConfigs {
+        release {
+            if (signingReady) {
+                storeFile file(signingPath)
+                storePassword signingStorePassword
+                keyAlias signingAlias
+                keyPassword signingKeyPassword
+            }
+        }
+    }
+    buildTypes {
+        debug { applicationIdSuffix '.preview' }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+tasks.register('validatePocketAlbumRelease') {
+    doLast {
+        if (!releaseOrigin || uri.host.endsWith('.invalid') || !releasePackage || !signingReady) {
+            throw new GradleException('Release requires the verified HTTPS origin, approved application ID and private upload-key configuration.')
+        }
+        if (!file(signingPath).isFile()) throw new GradleException('Upload keystore not found.')
+    }
+}
+tasks.matching { it.name == 'preReleaseBuild' }.configureEach {
+    dependsOn tasks.named('validatePocketAlbumRelease')
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}

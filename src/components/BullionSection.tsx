@@ -1,3 +1,4 @@
+import { ReportContent } from './CommunitySafety';
 import { bullionOunces, formatOunces } from '../utils/bullion.ts';
 import React, { useState, useEffect, useRef } from 'react';
 import { BullionItem } from '../types.ts';
@@ -551,6 +552,7 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
               <div>
                 <span className="text-xs font-serif font-semibold text-pine uppercase">{inspectingItem.material}</span>
                 <h3 className="text-lg font-serif font-bold text-ink">{inspectingItem.label}</h3>
+                {isReadOnly && <ReportContent kind="bullion" id={inspectingItem.id} label="Report item or photo" />}
               </div>
               <button
                 onClick={closeInspection} aria-label="Close bullion details"

@@ -1,3 +1,4 @@
+import { BlockCollector } from '../CommunitySafety';
 import React, { useState } from 'react';
 import { ChatMessage, User } from '../../types.ts';
 import { X, ZoomIn, Flag, Shield, Loader2 } from 'lucide-react';
@@ -68,7 +69,7 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
     if (!content) return null;
 
     // Split on mentions
-    const parts = content.split(/(@[a-zA-Z0-9_-]+)/g);
+    const parts = content.split(/(@[\p{L}\p{M}\p{N}_'’\-]+)/gu);
 
     return parts.map((part, idx) => {
       if (part.startsWith('@')) {
@@ -115,6 +116,7 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
               <Flag size={13} />
             </button>}
           </div>
+          {!isMine&&<BlockCollector id={message.sender_id} username={message.sender_username} />}
           <div className="chat-bubble">
             {message.content && (
               <div className="leading-relaxed">{renderFormattedContent(message.content)}</div>
@@ -235,6 +237,7 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
                   onChange={e => setReportReason(e.target.value)}
                   className="w-full px-3 py-2 bg-sheet border border-rule/50 rounded-xl text-xs text-ink focus:outline-none focus:border-pine"
                 >
+                  <option value="Child safety concern">Child safety concern</option>
                   <option value="Inappropriate or offensive language">Inappropriate or offensive language</option>
                   <option value="Spam or rapid message flooding">Spam or rapid message flooding</option>
                   <option value="Harassment, hostility, or bullying">Harassment, hostility, or bullying</option>

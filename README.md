@@ -4,7 +4,7 @@ Run with Node.js 24 and the project dependencies. The app includes an Express se
 
 ```sh
 npm install
-npm run dev
+POCKETALBUM_AUTH_MODE=preview npm run dev
 ```
 
 Open [PocketAlbum](http://127.0.0.1:3000/). Select the eye beside **Browse albums** for the coin guide. Press it again for the original banners. The browser remembers this choice for coin and commemorative series. Duplicate series from the two imports share a single album. Existing coins retain their original issue IDs.
@@ -39,13 +39,13 @@ In the admin profile menu, select **Facebook automation**. Verify the intended P
 
 The running server checks for scheduled posts every 30 seconds. It uses collection votes for the weekly top three on Sunday at 00:00 UTC and separate coin votes for the daily winner at 15:00 UTC. Results with no votes are skipped. Welcomes are triggered by a first coin. Administrators can compose a Page post under **Page Connection**. Posts are text only. Private collections and sharing preferences are respected.
 
-This is a local preview with sample accounts and a profile switcher. Use only on a trusted machine. Before hosting a public service, add authenticated user and admin sessions and use a production database with real accounts.
+Local preview uses sample accounts and a profile switcher on a trusted machine only. Real account mode uses Firebase; see [authentication setup](AUTH_SETUP.md). Use a fresh staging database and migrate verified existing accounts explicitly before release.
 
 ## News refresh and hosting
 
 The server checks enabled RSS and Atom sources on startup and every 15 minutes while it runs. The news page refreshes its displayed stories every five minutes while visible and when you return to it. New stories requiring approval remain pending until published by an administrator.
 
-For production, build with `npm run build` and start with `npm start` on Node.js 24. The host must keep the server running, allow outbound HTTPS, and provide persistent writable storage for SQLite. Set `POCKETALBUM_DB_PATH` to a file on that storage if needed. The host may set `PORT`. Source availability depends on the publisher. Check **News → Sources** for fetch errors and configure authorized RSS or Atom endpoints. Generic API endpoints are not imported by the RSS/Atom importer.
+For production, complete [authentication setup](AUTH_SETUP.md), build with `npm run build` and start with `npm start` on Node.js 24. The host must keep the server running, allow outbound HTTPS, and provide persistent writable storage for SQLite. Set `POCKETALBUM_DB_PATH` to a file on that storage if needed. The host may set `PORT`. Source availability depends on the publisher. Check **News → Sources** for fetch errors and configure authorized RSS or Atom endpoints. Generic API endpoints are not imported by the RSS/Atom importer.
 
 ## Checks
 

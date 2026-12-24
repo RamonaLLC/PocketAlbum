@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+  <rect width="1024" height="500" fill="#faf7f0"/>
+  <rect x="0" y="0" width="1024" height="12" fill="#b48b3c"/>
+  <rect x="0" y="488" width="1024" height="12" fill="#b48b3c"/>
+  <circle cx="799" cy="250" r="280" fill="#e4ebdf"/>
+  <circle cx="799" cy="250" r="239" fill="none" stroke="#a0b4a6" stroke-width="1"/>
+  <circle cx="799" cy="250" r="191" fill="#faf7f0" stroke="#1c5b43" stroke-width="16"/>
+  <circle cx="799" cy="250" r="140" fill="none" stroke="#1c5b43" stroke-width="8" stroke-dasharray="15 13"/>
+  <path d="M799 133 C808 212 833 236 913 250 C833 264 808 288 799 367 C790 288 765 264 685 250 C765 236 790 212 799 133Z" fill="#1c5b43"/>
+  <path d="M58 81 H376" stroke="#b48b3c" stroke-width="5"/>
+  <text x="58" y="124" fill="#1c5b43" font-family="DejaVu Sans,sans-serif" font-size="21" font-weight="600" letter-spacing="3">THE COLLECTOR'S FIELD GUIDE</text>
+  <text x="54" y="232" fill="#203c30" font-family="DejaVu Serif,serif" font-size="64" font-weight="700">PocketAlbum</text>
+  <text x="58" y="288" fill="#203c30" font-family="DejaVu Sans,sans-serif" font-size="27">Your collection, all in one place.</text>
+  <path d="M58 326 H490" stroke="#b48b3c" stroke-width="2"/>
+  <text x="58" y="378" fill="#1c5b43" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="600">COINS  •  ALBUMS  •  COMMUNITY</text>
+</svg>

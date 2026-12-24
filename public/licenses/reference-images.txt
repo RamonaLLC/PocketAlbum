@@ -1,0 +1,2046 @@
+PocketAlbum — reference image source and license audit
+Metadata checked 2026-12-24 against Wikimedia Commons file descriptions.
+This is an attribution inventory, not an independent legal opinion or a warranty of rights. Original detailed credits are retained.
+PocketAlbum is independently operated by Ramona LLC; it is not sponsored, approved, or affiliated with the United States Mint or the respective grading companies.
+Images of United States coins from the United States Mint are credited as required in the original source credits and this inventory. Use for catalog reference only, not as an actual collector specimen.
+
+assets/coin-defaults/4-stella/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1879-G$4-Stella_Pattern_(Flowing_Hair).jpg
+Title: NNC-US-1879-G$4-Stella Pattern (Flowing Hair).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of 4-stella.jpg, obverse
+
+assets/coin-defaults/4-stella/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1879-G$4-Stella_Pattern_(Flowing_Hair).jpg
+Title: NNC-US-1879-G$4-Stella Pattern (Flowing Hair).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of 4-stella.jpg, reverse
+
+assets/coin-defaults/barber-dime/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1892-10C-Barber_Dime.jpg
+Title: NNC-US-1892-10C-Barber Dime.jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of barber-dime.jpg, obverse
+
+assets/coin-defaults/barber-dime/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1892-10C-Barber_Dime.jpg
+Title: NNC-US-1892-10C-Barber Dime.jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of barber-dime.jpg, reverse
+
+assets/coin-defaults/barber-half-dollar/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1894-O_Barber_half_Dollar_obverse.jpg
+Title: 1894-O Barber half Dollar obverse.jpg
+Artist (source metadata): Patrick20242023
+Recorded license: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0
+Current Commons license: CC BY-SA 4.0
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/barber-half-dollar/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1894-O_Barber_half_Dollar_Reverse.jpg
+Title: 1894-O Barber half Dollar Reverse.jpg
+Artist (source metadata): Patrick20242023
+Recorded license: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0
+Current Commons license: CC BY-SA 4.0
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/barber-quarter/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1903_proof_Barber_quarter_obverse.jpg
+Title: 1903 proof Barber quarter obverse.jpg
+Artist (source metadata): Coin: Charles Barber. Image by Lost Dutchman Rare Coins
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/barber-quarter/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1903_proof_Barber_quarter_reverse.jpg
+Title: 1903 proof Barber quarter reverse.jpg
+Artist (source metadata): Coin: Charles Barber. Image by Lost Dutchman Rare Coins
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/braided-hair-cent/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1850_large_cent_obverse.jpg
+Title: 1850 large cent obverse.jpg
+Artist (source metadata): Coin: Christian Gobrecht, Image by Lost Dutchman Rare Coins
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/braided-hair-cent/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1850_large_cent_reverse.jpg
+Title: 1850 large cent reverse.jpg
+Artist (source metadata): Coin: Christian Gobrecht, Image by Lost Dutchman Rare Coins
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/braided-hair-half-cent/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis%2C_1-2_cent%2C_Philadelphie%2C_1840_-_btv1b11336857z_%282_of_2%29.jpg
+Title: Monnaie - Etats-Unis, 1-2 cent, Philadelphie, 1840 - btv1b11336857z (2 of 2).jpg
+Artist (source metadata): Philadelphie (Etats-Unis ; atelier monétaire). Atelier monétaire
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/braided-hair-half-cent/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis%2C_1-2_cent%2C_Philadelphie%2C_1840_-_btv1b11336857z_%281_of_2%29.jpg
+Title: Monnaie - Etats-Unis, 1-2 cent, Philadelphie, 1840 - btv1b11336857z (1 of 2).jpg
+Artist (source metadata): Philadelphie (Etats-Unis ; atelier monétaire). Atelier monétaire
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/buffalo-nickel/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1913-5C-Buffalo_Nickel_(TyI-mound)_obverse_(cropped).jpg
+Title: NNC-US-1913-5C-Buffalo Nickel (TyI-mound) obverse (cropped).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of buffalo-nickel.jpg, obverse
+
+assets/coin-defaults/buffalo-nickel/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1913-5C-Buffalo_Nickel_(TyI-mound)_reverse_(cropped).jpg
+Title: NNC-US-1913-5C-Buffalo Nickel (TyI-mound) reverse (cropped).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Resized and converted to JPEG
+
+assets/coin-defaults/capped-bust-2-5/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1808-G$2%C2%BD-Capped_Bust_(left)_obverse_(cropped).jpg
+Title: NNC-US-1808-G$2½-Capped Bust (left) obverse (cropped).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of capped-bust-2-5.jpg, obverse
+
+assets/coin-defaults/capped-bust-2-5/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1808-G$2½-Capped_Bust_(left)_reverse_(cropped).jpg
+Title: NNC-US-1808-G$2½-Capped Bust (left) reverse (cropped).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Resized and converted to JPEG
+
+assets/coin-defaults/capped-bust-5/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1807-G$5-Capped_Bust.jpg
+Title: NNC-US-1807-G$5-Capped Bust.jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of capped-bust-5.jpg, obverse
+
+assets/coin-defaults/capped-bust-5/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1807-G$5-Capped_Bust.jpg
+Title: NNC-US-1807-G$5-Capped Bust.jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of capped-bust-5.jpg, reverse
+
+assets/coin-defaults/capped-bust-half-dime/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1829-5C-Capped_Bust.jpg
+Title: NNC-US-1829-5C-Capped Bust.jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of capped-bust-half-dime.jpg, obverse
+
+assets/coin-defaults/capped-bust-half-dime/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1829-5C-Capped_Bust.jpg
+Title: NNC-US-1829-5C-Capped Bust.jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of capped-bust-half-dime.jpg, reverse
+
+assets/coin-defaults/classic-head-2-5/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1834-quarter-eagle.jpg
+Title: 1834-quarter-eagle.jpg
+Artist (source metadata): Victoreasley
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of classic-head-2-5.jpg, obverse
+
+assets/coin-defaults/classic-head-2-5/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1834-quarter-eagle.jpg
+Title: 1834-quarter-eagle.jpg
+Artist (source metadata): Victoreasley
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of classic-head-2-5.jpg, reverse
+
+assets/coin-defaults/classic-head-5/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1834-G$5-Classic_Head.jpg
+Title: NNC-US-1834-G$5-Classic Head.jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of classic-head-5.jpg, obverse
+
+assets/coin-defaults/classic-head-5/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1834-G$5-Classic_Head.jpg
+Title: NNC-US-1834-G$5-Classic Head.jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of classic-head-5.jpg, reverse
+
+assets/coin-defaults/classic-head-cent/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis%2C_1_cent%2C_Philadelphie%2C_1808_-_btv1b113367619_%282_of_2%29.jpg
+Title: Monnaie - Etats-Unis, 1 cent, Philadelphie, 1808 - btv1b113367619 (2 of 2).jpg
+Artist (source metadata): Philadelphie (Etats-Unis ; atelier monétaire). Atelier monétaire
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/classic-head-cent/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis%2C_1_cent%2C_Philadelphie%2C_1808_-_btv1b113367619_%281_of_2%29.jpg
+Title: Monnaie - Etats-Unis, 1 cent, Philadelphie, 1808 - btv1b113367619 (1 of 2).jpg
+Artist (source metadata): Philadelphie (Etats-Unis ; atelier monétaire). Atelier monétaire
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/classic-head-half-cent/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis%2C_1-2_cent%2C_Philadelphie%2C_1809_-_btv1b11336771q_%282_of_2%29.jpg
+Title: Monnaie - Etats-Unis, 1-2 cent, Philadelphie, 1809 - btv1b11336771q (2 of 2).jpg
+Artist (source metadata): Philadelphie (Etats-Unis ; atelier monétaire). Atelier monétaire
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/classic-head-half-cent/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis%2C_1-2_cent%2C_Philadelphie%2C_1809_-_btv1b11336771q_%281_of_2%29.jpg
+Title: Monnaie - Etats-Unis, 1-2 cent, Philadelphie, 1809 - btv1b11336771q (1 of 2).jpg
+Artist (source metadata): Philadelphie (Etats-Unis ; atelier monétaire). Atelier monétaire
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/coronet-head-cent/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis%2C_1_cent%2C_Philadelphie%2C_1816_-_btv1b113367831_%282_of_2%29.jpg
+Title: Monnaie - Etats-Unis, 1 cent, Philadelphie, 1816 - btv1b113367831 (2 of 2).jpg
+Artist (source metadata): Philadelphie (Etats-Unis ; atelier monétaire). Atelier monétaire
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/coronet-head-cent/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis%2C_1_cent%2C_Philadelphie%2C_1816_-_btv1b113367831_%281_of_2%29.jpg
+Title: Monnaie - Etats-Unis, 1 cent, Philadelphie, 1816 - btv1b113367831 (1 of 2).jpg
+Artist (source metadata): Philadelphie (Etats-Unis ; atelier monétaire). Atelier monétaire
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/draped-bust-10/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1795-G$10-Turban_Head_(small_eagle).jpg
+Title: NNC-US-1795-G$10-Turban Head (small eagle).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of draped-bust-10.jpg, obverse
+
+assets/coin-defaults/draped-bust-10/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1795-G$10-Turban_Head_(small_eagle).jpg
+Title: NNC-US-1795-G$10-Turban Head (small eagle).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of draped-bust-10.jpg, reverse
+
+assets/coin-defaults/draped-bust-2-5/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1796-G$2%C2%BD-Turban_Head_(no_stars)_obverse_(cropped).jpg
+Title: NNC-US-1796-G$2½-Turban Head (no stars) obverse (cropped).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of draped-bust-2-5.jpg, obverse
+
+assets/coin-defaults/draped-bust-2-5/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1796-G$2½-Turban_Head_(no_stars)_reverse_(cropped).jpg
+Title: NNC-US-1796-G$2½-Turban Head (no stars) reverse (cropped).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Resized and converted to JPEG
+
+assets/coin-defaults/draped-bust-5/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1795-G$5-Turban_Head_(small_eagle).jpg
+Title: NNC-US-1795-G$5-Turban Head (small eagle).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of draped-bust-5.jpg, obverse
+
+assets/coin-defaults/draped-bust-5/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1795-G$5-Turban_Head_(small_eagle).jpg
+Title: NNC-US-1795-G$5-Turban Head (small eagle).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of draped-bust-5.jpg, reverse
+
+assets/coin-defaults/draped-bust-cent/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1796_cent_obverse.jpg
+Title: 1796 cent obverse.jpg
+Artist (source metadata): Coin: Joseph Wright, Image by Lost Dutchman Rare Coins
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of draped-bust-cent.jpg, obverse
+
+assets/coin-defaults/draped-bust-cent/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1796_cent_reverse.jpg
+Title: 1796 cent reverse.jpg
+Artist (source metadata): Coin: Joseph Wright, Image by Lost Dutchman Rare Coins
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Resized and converted to JPEG
+
+assets/coin-defaults/draped-bust-dime/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1796_dime_obverse.jpg
+Title: 1796 dime obverse.jpg
+Artist (source metadata): Coin: Robert Scot, Image by Lost Dutchman Rare Coins
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of draped-bust-dime.jpg, obverse
+
+assets/coin-defaults/draped-bust-dime/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1796_dime_reverse.jpg
+Title: 1796 dime reverse.jpg
+Artist (source metadata): Coin: Robert Scot, Image by Lost Dutchman Rare Coins
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Resized and converted to JPEG
+
+assets/coin-defaults/draped-bust-dollar/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1795-$1-Draped_bust_(small_eagle).jpg
+Title: NNC-US-1795-$1-Draped bust (small eagle).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of draped-bust-dollar.jpg, obverse
+
+assets/coin-defaults/draped-bust-dollar/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1795-$1-Draped_bust_(small_eagle).jpg
+Title: NNC-US-1795-$1-Draped bust (small eagle).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of draped-bust-dollar.jpg, reverse
+
+assets/coin-defaults/draped-bust-half-cent/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1800_half_cent_obv.jpg
+Title: 1800 half cent obv.jpg
+Artist (source metadata): Unknown authorUnknown author
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of draped-bust-half-cent.jpg, obverse
+
+assets/coin-defaults/draped-bust-half-cent/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1800_half_cent_rev.jpg
+Title: 1800 half cent rev.jpg
+Artist (source metadata): United States Mint
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Resized and converted to JPEG
+
+assets/coin-defaults/draped-bust-half-dime/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1796-5C-Draped_Bust_(small_eagle).jpg
+Title: NNC-US-1796-5C-Draped Bust (small eagle).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of draped-bust-half-dime.jpg, obverse
+
+assets/coin-defaults/draped-bust-half-dime/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1796-5C-Draped_Bust_(small_eagle).jpg
+Title: NNC-US-1796-5C-Draped Bust (small eagle).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of draped-bust-half-dime.jpg, reverse
+
+assets/coin-defaults/draped-bust-half-dollar/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1796_half_dollar_obverse_15_stars.jpg
+Title: 1796 half dollar obverse 15 stars.jpg
+Artist (source metadata): Coin: Robert Scot, Image by Lost Dutchman Rare Coins
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of draped-bust-half-dollar.jpg, obverse
+
+assets/coin-defaults/draped-bust-half-dollar/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1796_half_dollar_reverse_15_stars.jpg
+Title: 1796 half dollar reverse 15 stars.jpg
+Artist (source metadata): Coin: Robert Scot, Image by Lost Dutchman Rare Coins
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Resized and converted to JPEG
+
+assets/coin-defaults/eisenhower-clad/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Eisenhower_dollar_obverse1.jpg
+Title: Eisenhower dollar obverse1.jpg
+Artist (source metadata): Bobby131313 at en.wikipedia
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/eisenhower-clad/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Eisenhower_dollar_reverse1.jpg
+Title: Eisenhower dollar reverse1.jpg
+Artist (source metadata): The original uploader was Bobby131313 at English Wikipedia.
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/eisenhower-dollar/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1_dollar_Dwight_D._Eisenhower_1971_silver.png
+Title: 1 dollar Dwight D. Eisenhower 1971 silver.png
+Artist (source metadata): Windrain
+Recorded license: CC0 http://creativecommons.org/publicdomain/zero/1.0/deed.en http://creativecommons.org/publicdomain/zero/1.0/deed.en
+Current Commons license: CC0
+Local use: Crop/resize of eisenhower-dollar.png, obverse
+
+assets/coin-defaults/eisenhower-dollar/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1_dollar_Dwight_D._Eisenhower_1971_silver.png
+Title: 1 dollar Dwight D. Eisenhower 1971 silver.png
+Artist (source metadata): Windrain
+Recorded license: CC0 http://creativecommons.org/publicdomain/zero/1.0/deed.en http://creativecommons.org/publicdomain/zero/1.0/deed.en
+Current Commons license: CC0
+Local use: Crop/resize of eisenhower-dollar.png, reverse
+
+assets/coin-defaults/flowing-hair-dollar/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Flowing_hair_dollar.jpeg
+Title: Flowing hair dollar.jpeg
+Artist (source metadata): United States Mint, Smithsonian Institution
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of flowing-hair-dollar.jpeg, obverse
+
+assets/coin-defaults/flowing-hair-dollar/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Flowing_hair_dollar_reverse.jpeg
+Title: Flowing hair dollar reverse.jpeg
+Artist (source metadata): United States Mint, Smithsonian Institution
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Resized and converted to JPEG
+
+assets/coin-defaults/flowing-hair-half-dime/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1794_half_dime_obv.jpg
+Title: 1794 half dime obv.jpg
+Artist (source metadata): Unknown authorUnknown author
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of flowing-hair-half-dime.jpg, obverse
+
+assets/coin-defaults/flowing-hair-half-dime/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1794_half_dime_rev.jpg
+Title: 1794 half dime rev.jpg
+Artist (source metadata): Unknown authorUnknown author
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Resized and converted to JPEG
+
+assets/coin-defaults/flowing-hair-large-cent/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1793-1C-Flowing_Hair_Cent_(chain)_(obverse).jpg
+Title: NNC-US-1793-1C-Flowing Hair Cent (chain) (obverse).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of flowing-hair-large-cent.jpg, obverse
+
+assets/coin-defaults/flowing-hair-large-cent/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1793-1C-Flowing_Hair_Cent_(chain)_(reverse).jpg
+Title: NNC-US-1793-1C-Flowing Hair Cent (chain) (reverse).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Resized and converted to JPEG
+
+assets/coin-defaults/flying-eagle-cent/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1856_cent_obv.jpg
+Title: 1856 cent obv.jpg
+Artist (source metadata): Unknown authorUnknown author
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of flying-eagle-cent.jpg, obverse
+
+assets/coin-defaults/flying-eagle-cent/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1856_cent_rev.jpg
+Title: 1856 cent rev.jpg
+Artist (source metadata): Unknown authorUnknown author
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Resized and converted to JPEG
+
+assets/coin-defaults/franklin-half-dollar/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Franklin_Half_1963_D_Obverse.png
+Title: Franklin Half 1963 D Obverse.png
+Artist (source metadata): John Baumgart (Variety Slabbing Service) for the image; John R. Sinnock for the coin design.
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/franklin-half-dollar/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Franklin_Half_1963_D_Reverse.png
+Title: Franklin Half 1963 D Reverse.png
+Artist (source metadata): John Baumgart (Variety Slabbing Service) for the image; John R. Sinnock for the coin design.
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/fugio-cents/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Copper_Cent_of_The_United_States%2C_1787._1931.58.536_%28Obverse%29.jpg
+Title: Copper Cent of The United States, 1787. 1931.58.536 (Obverse).jpg
+Artist (source metadata): American Numismatic Society
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/fugio-cents/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Copper_Cent_of_The_United_States%2C_1787._1931.58.536_%28Reverse%29.jpg
+Title: Copper Cent of The United States, 1787. 1931.58.536 (Reverse).jpg
+Artist (source metadata): American Numismatic Society
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/gobrecht-dollar/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1836-1$-Gobrecht_dollar_obverse_(plain_edge_%26_name)_(cropped).jpg
+Title: NNC-US-1836-1$-Gobrecht dollar obverse (plain edge & name) (cropped).jpg
+Artist (source metadata): Designed by Christian Gobrecht for the US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of gobrecht-dollar.jpg, obverse
+
+assets/coin-defaults/gobrecht-dollar/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1836-1$-Gobrecht_dollar_reverse_(plain_edge_&_name)_(cropped).jpg
+Title: NNC-US-1836-1$-Gobrecht dollar reverse (plain edge & name) (cropped).jpg
+Artist (source metadata): Designed by Christian Gobrecht for the US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Resized and converted to JPEG
+
+assets/coin-defaults/gold-dollar/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1849-G$1-Liberty_head_(Ty1).jpg
+Title: NNC-US-1849-G$1-Liberty head (Ty1).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of gold-dollar.jpg, obverse
+
+assets/coin-defaults/gold-dollar/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1849-G$1-Liberty_head_(Ty1).jpg
+Title: NNC-US-1849-G$1-Liberty head (Ty1).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of gold-dollar.jpg, reverse
+
+assets/coin-defaults/half-dime-1792/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1792_Half_Disme_pattern_(Judd-7).jpg
+Title: 1792 Half Disme pattern (Judd-7).jpg
+Artist (source metadata): Professional Coin Grading Service
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of half-dime-1792.jpg, obverse
+
+assets/coin-defaults/half-dime-1792/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1792_Half_Disme_pattern_(Judd-7).jpg
+Title: 1792 Half Disme pattern (Judd-7).jpg
+Artist (source metadata): Professional Coin Grading Service
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of half-dime-1792.jpg, reverse
+
+assets/coin-defaults/indian-10/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1907-G$10-Indian_Head_(no_motto)_obverse_(cropped).jpg
+Title: NNC-US-1907-G$10-Indian Head (no motto) obverse (cropped).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of indian-10.jpg, obverse
+
+assets/coin-defaults/indian-10/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1907-G$10-Indian_Head_(no_motto)_reverse_(cropped).jpg
+Title: NNC-US-1907-G$10-Indian Head (no motto) reverse (cropped).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Resized and converted to JPEG
+
+assets/coin-defaults/indian-5/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1908-G$5-Indian_Head-obverse(cropped).jpg
+Title: NNC-US-1908-G$5-Indian Head-obverse(cropped).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of indian-5.jpg, obverse
+
+assets/coin-defaults/indian-5/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1908-G$5-Indian_Head-reverse(cropped).jpg
+Title: NNC-US-1908-G$5-Indian Head-reverse(cropped).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Resized and converted to JPEG
+
+assets/coin-defaults/indian-cent/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1859-1C-Indian_Head_Cent_(wreath).jpg
+Title: NNC-US-1859-1C-Indian Head Cent (wreath).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of indian-cent.jpg, obverse
+
+assets/coin-defaults/indian-cent/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1859-1C-Indian_Head_Cent_(wreath).jpg
+Title: NNC-US-1859-1C-Indian Head Cent (wreath).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of indian-cent.jpg, reverse
+
+assets/coin-defaults/jefferson-nickel/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1938-5C-Jefferson_Nickel.jpg
+Title: NNC-US-1938-5C-Jefferson Nickel.jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of jefferson-nickel.jpg, obverse
+
+assets/coin-defaults/jefferson-nickel/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1938-5C-Jefferson_Nickel.jpg
+Title: NNC-US-1938-5C-Jefferson Nickel.jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of jefferson-nickel.jpg, reverse
+
+assets/coin-defaults/jefferson-wartime/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1945-P-Jefferson-War-Nickel-Obverse.JPG
+Title: 1945-P-Jefferson-War-Nickel-Obverse.JPG
+Artist (source metadata): Bobby131313
+Recorded license: CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0
+Current Commons license: CC BY-SA 3.0
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/jefferson-wartime/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1945-P-Jefferson-War-Nickel-Reverse.JPG
+Title: 1945-P-Jefferson-War-Nickel-Reverse.JPG
+Artist (source metadata): Bobby131313
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/kennedy-1964/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:John_F._Kennedy_half-dollar_silver_coin_%281964%29_%28obverse%29_%2854340394390%29.jpg
+Title: John F. Kennedy half-dollar silver coin (1964) (obverse) (54340394390).jpg
+Artist (source metadata): James St. John
+Recorded license: CC BY 2.0 https://creativecommons.org/licenses/by/2.0
+Current Commons license: CC BY 2.0
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/kennedy-1964/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:John_F._Kennedy_half-dollar_silver_coin_%281964%29_%28reverse%29_%2854340394345%29.jpg
+Title: John F. Kennedy half-dollar silver coin (1964) (reverse) (54340394345).jpg
+Artist (source metadata): James St. John
+Recorded license: CC BY 2.0 https://creativecommons.org/licenses/by/2.0
+Current Commons license: CC BY 2.0
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/kennedy-40-silver/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:John_F._Kennedy_half-dollar_coin_%281967%29_%28obverse%29_%2854339953791%29.jpg
+Title: John F. Kennedy half-dollar coin (1967) (obverse) (54339953791).jpg
+Artist (source metadata): James St. John
+Recorded license: CC BY 2.0 https://creativecommons.org/licenses/by/2.0
+Current Commons license: CC BY 2.0
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/kennedy-40-silver/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:John_F._Kennedy_half-dollar_coin_%281967%29_%28reverse%29_%2854340166864%29.jpg
+Title: John F. Kennedy half-dollar coin (1967) (reverse) (54340166864).jpg
+Artist (source metadata): James St. John
+Recorded license: CC BY 2.0 https://creativecommons.org/licenses/by/2.0
+Current Commons license: CC BY 2.0
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/kennedy-bicentennial/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1976HalfObverse.jpg
+Title: 1976HalfObverse.jpg
+Artist (source metadata): RHM22
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/kennedy-bicentennial/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1976HalfReverse.jpg
+Title: 1976HalfReverse.jpg
+Artist (source metadata): Design by Seth Huntington, photo by RHM22
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/kennedy-clad/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:2005_Half_Dollar_Obv_Unc_P.png
+Title: 2005 Half Dollar Obv Unc P.png
+Artist (source metadata): United States Mint
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/kennedy-clad/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:2005_Half_Dollar_Rev_Unc_P.png
+Title: 2005 Half Dollar Rev Unc P.png
+Artist (source metadata): United States Mint
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/liberty-cap-half-cent/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1793-%C2%BDC-Liberty_Cap_Half_Cent_(left).jpg
+Title: NNC-US-1793-½C-Liberty Cap Half Cent (left).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of liberty-cap-half-cent.jpg, obverse
+
+assets/coin-defaults/liberty-cap-half-cent/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1793-%C2%BDC-Liberty_Cap_Half_Cent_(left).jpg
+Title: NNC-US-1793-½C-Liberty Cap Half Cent (left).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of liberty-cap-half-cent.jpg, reverse
+
+assets/coin-defaults/liberty-head-10/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis,_10_dollars,_1838_-_btv1b113364990_(1_of_2).jpg
+Title: Monnaie - Etats-Unis, 10 dollars, 1838 - btv1b113364990 (1 of 2).jpg
+Artist (source metadata): not specified
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of liberty-head-10.jpg, obverse
+
+assets/coin-defaults/liberty-head-10/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis,_10_dollars,_1838_-_btv1b113364990_(2_of_2).jpg
+Title: Monnaie - Etats-Unis, 10 dollars, 1838 - btv1b113364990 (2 of 2).jpg
+Artist (source metadata): not specified
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Resized and converted to JPEG
+
+assets/coin-defaults/liberty-head-20/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1849-G$20-Liberty_Head_(Twenty_D.)_obverse_(cropped).jpg
+Title: NNC-US-1849-G$20-Liberty Head (Twenty D.) obverse (cropped).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of liberty-head-20.jpg, obverse
+
+assets/coin-defaults/liberty-head-20/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1849-G$20-Liberty_Head_(Twenty_D.)_reverse_(cropped).jpg
+Title: NNC-US-1849-G$20-Liberty Head (Twenty D.) reverse (cropped).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Resized and converted to JPEG
+
+assets/coin-defaults/liberty-nickel/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1883-5C-Liberty_Nickel_(no_cents).jpg
+Title: NNC-US-1883-5C-Liberty Nickel (no cents).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of liberty-nickel.jpg, obverse
+
+assets/coin-defaults/liberty-nickel/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1883-5C-Liberty_Nickel_(no_cents).jpg
+Title: NNC-US-1883-5C-Liberty Nickel (no cents).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of liberty-nickel.jpg, reverse
+
+assets/coin-defaults/liberty-seated-dime/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis,_1_dime,_1837_-_btv1b11336582t_(1_of_2).jpg
+Title: Monnaie - Etats-Unis, 1 dime, 1837 - btv1b11336582t (1 of 2).jpg
+Artist (source metadata): not specified
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of liberty-seated-dime.jpg, obverse
+
+assets/coin-defaults/liberty-seated-dime/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis,_1_dime,_1837_-_btv1b11336582t_(2_of_2).jpg
+Title: Monnaie - Etats-Unis, 1 dime, 1837 - btv1b11336582t (2 of 2).jpg
+Artist (source metadata): not specified
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Resized and converted to JPEG
+
+assets/coin-defaults/liberty-seated-half-dime/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1837-5C-Seated_Liberty_(no_stars)_obverse_(cropped).jpg
+Title: NNC-US-1837-5C-Seated Liberty (no stars) obverse (cropped).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of liberty-seated-half-dime.jpg, obverse
+
+assets/coin-defaults/liberty-seated-half-dime/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1837-5C-Seated_Liberty_(no_stars)_reverse_(cropped).jpg
+Title: NNC-US-1837-5C-Seated Liberty (no stars) reverse (cropped).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Resized and converted to JPEG
+
+assets/coin-defaults/liberty-seated-half-dollar/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis,_1-2_dollar,_1839_-_btv1b11336568p_(1_of_2).jpg
+Title: Monnaie - Etats-Unis, 1-2 dollar, 1839 - btv1b11336568p (1 of 2).jpg
+Artist (source metadata): not specified
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of liberty-seated-half-dollar.jpg, obverse
+
+assets/coin-defaults/liberty-seated-half-dollar/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis,_1-2_dollar,_1839_-_btv1b11336568p_(2_of_2).jpg
+Title: Monnaie - Etats-Unis, 1-2 dollar, 1839 - btv1b11336568p (2 of 2).jpg
+Artist (source metadata): not specified
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Resized and converted to JPEG
+
+assets/coin-defaults/liberty-seated-quarter/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis,_1-4_dollar,_1838_-_btv1b11336575r_(1_of_2).jpg
+Title: Monnaie - Etats-Unis, 1-4 dollar, 1838 - btv1b11336575r (1 of 2).jpg
+Artist (source metadata): not specified
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of liberty-seated-quarter.jpg, obverse
+
+assets/coin-defaults/liberty-seated-quarter/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis,_1-4_dollar,_1838_-_btv1b11336575r_(2_of_2).jpg
+Title: Monnaie - Etats-Unis, 1-4 dollar, 1838 - btv1b11336575r (2 of 2).jpg
+Artist (source metadata): not specified
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Resized and converted to JPEG
+
+assets/coin-defaults/lincoln-memorial-copper/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:OneUScent1981.jpg
+Title: OneUScent1981.jpg
+Artist (source metadata): not specified
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped/resized reference face
+
+assets/coin-defaults/lincoln-memorial-copper/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:OneUScent1981.jpg
+Title: OneUScent1981.jpg
+Artist (source metadata): not specified
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped/resized reference face
+
+assets/coin-defaults/lincoln-memorial-zinc/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1984_US_1_cent_obverse.jpg
+Title: 1984 US 1 cent obverse.jpg
+Artist (source metadata): Slashme
+Recorded license: CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0
+Current Commons license: CC BY-SA 3.0
+Local use: Cropped/resized reference face
+
+assets/coin-defaults/lincoln-memorial-zinc/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1984_US_1_cent_reverse.jpg
+Title: 1984 US 1 cent reverse.jpg
+Artist (source metadata): Slashme
+Recorded license: CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0
+Current Commons license: CC BY-SA 3.0
+Local use: Cropped/resized reference face
+
+assets/coin-defaults/lincoln-shield/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:2010_cent_obverse.jpg
+Title: 2010 cent obverse.jpg
+Artist (source metadata): Designer: Victor David Brenner
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped/resized reference face
+
+assets/coin-defaults/lincoln-shield/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Union_Shield_Cent.jpg
+Title: Union Shield Cent.jpg
+Artist (source metadata): Leopard2A7m
+Recorded license: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0
+Current Commons license: CC BY-SA 4.0
+Local use: Cropped/resized reference face
+
+assets/coin-defaults/lincoln-steel/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Obverse_steel_cent.png
+Title: Obverse steel cent.png
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped/resized reference face
+
+assets/coin-defaults/lincoln-steel/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Reverse_steel_cent.png
+Title: Reverse steel cent.png
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped/resized reference face
+
+assets/coin-defaults/lincoln-vdb/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1909_US_Penny_obverse_(cropped).jpg
+Title: 1909 US Penny obverse (cropped).jpg
+Artist (source metadata): United States Mint
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped/resized reference face
+
+assets/coin-defaults/lincoln-vdb/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1909_US_Penny_reverse_(cropped).jpg
+Title: 1909 US Penny reverse (cropped).jpg
+Artist (source metadata): United States Mint
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped/resized reference face
+
+assets/coin-defaults/lincoln-wheat/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1909-1C-Lincoln_Cent_(wheat).jpg
+Title: NNC-US-1909-1C-Lincoln Cent (wheat).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of lincoln-cent-wheat.jpg, obverse
+
+assets/coin-defaults/lincoln-wheat/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1909-1C-Lincoln_Cent_(wheat).jpg
+Title: NNC-US-1909-1C-Lincoln Cent (wheat).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of lincoln-cent-wheat.jpg, reverse
+
+assets/coin-defaults/mercury-dime/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Screenshot_20211123-150404_1916DMercury.jpg
+Title: Screenshot 20211123-150404 1916DMercury.jpg
+Artist (source metadata): United States Mint
+Recorded license: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0
+Current Commons license: CC BY-SA 4.0
+Local use: Crop/resize of mercury-dime.jpg, obverse
+
+assets/coin-defaults/mercury-dime/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Screenshot_20211123-150404_1916DMercury.jpg
+Title: Screenshot 20211123-150404 1916DMercury.jpg
+Artist (source metadata): United States Mint
+Recorded license: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0
+Current Commons license: CC BY-SA 4.0
+Local use: Crop/resize of mercury-dime.jpg, reverse
+
+assets/coin-defaults/morgan-dollar/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1878-CC-1$-Morgan_dollar.jpg
+Title: NNC-US-1878-CC-1$-Morgan dollar.jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of morgan-dollar.jpg, obverse
+
+assets/coin-defaults/morgan-dollar/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1878-CC-1$-Morgan_dollar.jpg
+Title: NNC-US-1878-CC-1$-Morgan dollar.jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of morgan-dollar.jpg, reverse
+
+assets/coin-defaults/peace-dollar/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1921-1$-Peace_dollar.jpg
+Title: NNC-US-1921-1$-Peace dollar.jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of peace-dollar.jpg, obverse
+
+assets/coin-defaults/peace-dollar/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1921-1$-Peace_dollar.jpg
+Title: NNC-US-1921-1$-Peace dollar.jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of peace-dollar.jpg, reverse
+
+assets/coin-defaults/roosevelt-dime/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Dime_Head_%28Front%29_%283600981182%29.jpg
+Title: Dime Head (Front) (3600981182).jpg
+Artist (source metadata): Matthias from Seattle, WA, US
+Recorded license: CC BY 2.0 https://creativecommons.org/licenses/by/2.0
+Current Commons license: CC BY 2.0
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/roosevelt-dime/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:2005-Dime-unc-GS_%28reverse%29.png
+Title: 2005-Dime-unc-GS (reverse).png
+Artist (source metadata): not specified
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/roosevelt-silver/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Usa-1-dime-1964.jpg
+Title: Usa-1-dime-1964.jpg
+Artist (source metadata): United States Mint
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/roosevelt-silver/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Usa-1-dime-1964_%281%29.jpg
+Title: Usa-1-dime-1964 (1).jpg
+Artist (source metadata): United States Mint
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/shield-nickel/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1866-5C-Shield_Nickel_(rays).jpg
+Title: NNC-US-1866-5C-Shield Nickel (rays).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of shield-nickel.jpg, obverse
+
+assets/coin-defaults/shield-nickel/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1866-5C-Shield_Nickel_(rays).jpg
+Title: NNC-US-1866-5C-Shield Nickel (rays).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of shield-nickel.jpg, reverse
+
+assets/coin-defaults/st-gaudens-20/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1907-G$20-Saint_Gaudens_(Arabic).jpg
+Title: NNC-US-1907-G$20-Saint Gaudens (Arabic).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of st-gaudens-20.jpg, obverse
+
+assets/coin-defaults/st-gaudens-20/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1907-G$20-Saint_Gaudens_(Arabic).jpg
+Title: NNC-US-1907-G$20-Saint Gaudens (Arabic).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of st-gaudens-20.jpg, reverse
+
+assets/coin-defaults/standing-liberty-quarter/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1916_Standing_Liberty_quarter_obverse_1.png
+Title: 1916 Standing Liberty quarter obverse 1.png
+Artist (source metadata): Lost Dutchman Rare Coins for image, Hermon MacNeil for coin
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/standing-liberty-quarter/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1916_Standing_Liberty_quarter_reverse.jpg
+Title: 1916 Standing Liberty quarter reverse.jpg
+Artist (source metadata): Lost Dutchman Rare Coins for image, Hermon MacNeil for coin
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/standing-liberty-type2/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Standing_Liberty_Quarter_Type2_1924D_Obverse.png
+Title: Standing Liberty Quarter Type2 1924D Obverse.png
+Artist (source metadata): John Baumgart (Variety Slabbing Service) for the image; Hermon MacNeil for the coin design.
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/standing-liberty-type2/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Standing_Liberty_Quarter_Type2_1924D_Reverse.png
+Title: Standing Liberty Quarter Type2 1924D Reverse.png
+Artist (source metadata): John Baumgart (Variety Slabbing Service) for the image; Hermon MacNeil for the coin design.
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/standing-liberty-type3/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Standing_Liberty_Quarter_Type2m_1926_Obverse.png
+Title: Standing Liberty Quarter Type2m 1926 Obverse.png
+Artist (source metadata): John Baumgart (Variety Slabbing Service) for the image; Hermon MacNeil for the coin design.
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/standing-liberty-type3/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Standing_Liberty_Quarter_Type2m_1926_Reverse.png
+Title: Standing Liberty Quarter Type2m 1926 Reverse.png
+Artist (source metadata): John Baumgart (Variety Slabbing Service) for the image; Hermon MacNeil for the coin design.
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/susan-b-anthony-dollar/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Susan_B._Anthony_one_dollar_coin_%281979%29_%28obverse%29_%2854338242571%29.jpg
+Title: Susan B. Anthony one dollar coin (1979) (obverse) (54338242571).jpg
+Artist (source metadata): James St. John
+Recorded license: CC BY 2.0 https://creativecommons.org/licenses/by/2.0
+Current Commons license: CC BY 2.0
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/susan-b-anthony-dollar/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Susan_B._Anthony_one_dollar_coin_%281979%29_%28reverse%29_%2854338661195%29.jpg
+Title: Susan B. Anthony one dollar coin (1979) (reverse) (54338661195).jpg
+Artist (source metadata): James St. John
+Recorded license: CC BY 2.0 https://creativecommons.org/licenses/by/2.0
+Current Commons license: CC BY 2.0
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/three-cent-nickel/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1865-3C-Three-Cent,_Nickel_obverse_(cropped).jpg
+Title: NNC-US-1865-3C-Three-Cent, Nickel obverse (cropped).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of three-cent-nickel.jpg, obverse
+
+assets/coin-defaults/three-cent-nickel/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1865-3C-Three-Cent,_Nickel_reverse_(cropped).jpg
+Title: NNC-US-1865-3C-Three-Cent, Nickel reverse (cropped).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Resized and converted to JPEG
+
+assets/coin-defaults/three-cent-silver/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1851-3C-Three-Cent,_Silver_(TyI).jpg
+Title: NNC-US-1851-3C-Three-Cent, Silver (TyI).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of three-cent-silver.jpg, obverse
+
+assets/coin-defaults/three-cent-silver/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1851-3C-Three-Cent,_Silver_(TyI).jpg
+Title: NNC-US-1851-3C-Three-Cent, Silver (TyI).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of three-cent-silver.jpg, reverse
+
+assets/coin-defaults/three-dollar/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1854-G$3-Indian_Princess_Head_obverse_(cropped).jpg
+Title: NNC-US-1854-G$3-Indian Princess Head obverse (cropped).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of three-dollar.jpg, obverse
+
+assets/coin-defaults/three-dollar/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1854-G$3-Indian_Princess_Head_reverse_(cropped).jpg
+Title: NNC-US-1854-G$3-Indian Princess Head reverse (cropped).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Resized and converted to JPEG
+
+assets/coin-defaults/trade-dollar/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1873-1$-Seated_Liberty_(Trade_dollar).jpg
+Title: NNC-US-1873-1$-Seated Liberty (Trade dollar).jpg
+Artist (source metadata): Designed by Christian Gobrecht for the US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of trade-dollar.jpg, obverse
+
+assets/coin-defaults/trade-dollar/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1873-1$-Seated_Liberty_(Trade_dollar).jpg
+Title: NNC-US-1873-1$-Seated Liberty (Trade dollar).jpg
+Artist (source metadata): Designed by Christian Gobrecht for the US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of trade-dollar.jpg, reverse
+
+assets/coin-defaults/twenty-cent/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Obverse_of_1875_United_States_20c_coin.jpg
+Title: Obverse of 1875 United States 20c coin.jpg
+Artist (source metadata): Splarka
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/twenty-cent/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Reverse_of_1875_United_States_20c_coin.jpg
+Title: Reverse of 1875 United States 20c coin.jpg
+Artist (source metadata): Splarka
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/two-cent/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1864_2C_Large_Motto_Red_(obv).jpg
+Title: 1864 2C Large Motto Red (obv).jpg
+Artist (source metadata): Heritage Auctions (image); U.S. Mint (coin)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of two-cent.jpg, obverse
+
+assets/coin-defaults/two-cent/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1864_2C_Large_Motto_Red_(rev).jpg
+Title: 1864 2C Large Motto Red (rev).jpg
+Artist (source metadata): Heritage Auctions (image); U.S. Mint (coin)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Resized and converted to JPEG
+
+assets/coin-defaults/walking-liberty-half-dollar/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1916-S_50C_(obv).jpg
+Title: 1916-S 50C (obv).jpg
+Artist (source metadata): Heritage Auctions (image); U.S. Mint (coin)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of walking-liberty-half-dollar.jpg, obverse
+
+assets/coin-defaults/walking-liberty-half-dollar/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1916-S_50C_(rev).jpg
+Title: 1916-S 50C (rev).jpg
+Artist (source metadata): Heritage Auctions (image); U.S. Mint (coin)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Resized and converted to JPEG
+
+assets/coin-defaults/washington-bicentennial/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1976_United_States_Bicentennial_quarter_obverse.jpg
+Title: 1976 United States Bicentennial quarter obverse.jpg
+Artist (source metadata): United States Mint
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/washington-bicentennial/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1976_Bicentennial_Quarter_Rev.png
+Title: 1976 Bicentennial Quarter Rev.png
+Artist (source metadata): United States Mint
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/washington-quarter-clad/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Quarter-Dollar_Coin_%281990_P%29_%2829682084490%29.jpg
+Title: Quarter-Dollar Coin (1990 P) (29682084490).jpg
+Artist (source metadata): puuikibeach from Hatch, Utah, USA
+Recorded license: CC BY 2.0 https://creativecommons.org/licenses/by/2.0
+Current Commons license: CC BY 2.0
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/washington-quarter-clad/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:Quarter-Dollar_Coin_%281990_P%29_%2829892571521%29.jpg
+Title: Quarter-Dollar Coin (1990 P) (29892571521).jpg
+Artist (source metadata): puuikibeach from Hatch, Utah, USA
+Recorded license: CC BY 2.0 https://creativecommons.org/licenses/by/2.0
+Current Commons license: CC BY 2.0
+Local use: Cropped and converted to JPEG
+
+assets/coin-defaults/washington-quarter/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1932_Washington_quarter_obverse.jpg
+Title: 1932 Washington quarter obverse.jpg
+Artist (source metadata): Numismatic Guaranty Corporation
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Crop/resize of washington-quarter.jpg, obverse
+
+assets/coin-defaults/washington-quarter/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1932_Washington_quarter_reverse.jpg
+Title: 1932 Washington quarter reverse.jpg
+Artist (source metadata): Numismatic Guaranty Corporation
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Resized and converted to JPEG
+
+specimens/buffalo.png
+Source: https://commons.wikimedia.org/wiki/File:Indian_Head_Nickel.png
+Title: Indian Head Nickel.png
+Artist (source metadata): User:Crotalus horridus
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled sample reference photo
+
+specimens/indian-reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1877_1C_Proof_Red_and_Brown_(rev).jpg
+Title: 1877 1C Proof Red and Brown (rev).jpg
+Artist (source metadata): Heritage Auctions (image); U.S. Mint (coin)
+Recorded license: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Current Commons license: Public domain
+Local use: Bundled sample reference photo
+Prior CC attribution conditions deliberately retained even though current Commons metadata says public domain.
+
+specimens/indian.jpg
+Source: https://commons.wikimedia.org/wiki/File:1877_1C_Proof_Red_and_Brown_(obv).jpg
+Title: 1877 1C Proof Red and Brown (obv).jpg
+Artist (source metadata): Heritage Auctions (image); U.S. Mint (coin)
+Recorded license: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Current Commons license: Public domain
+Local use: Bundled sample reference photo
+Prior CC attribution conditions deliberately retained even though current Commons metadata says public domain.
+
+specimens/lincoln-reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1909-S_VDB_Lincoln_cent_reverse.jpg
+Title: 1909-S VDB Lincoln cent reverse.jpg
+Artist (source metadata): Coin: Victor David Brenner, Image by Lost Dutchman Rare Coins
+Recorded license: CC BY-SA 3.0 US https://creativecommons.org/licenses/by-sa/3.0/us/
+Current Commons license: Public domain
+Local use: Bundled sample reference photo
+Prior CC attribution conditions deliberately retained even though current Commons metadata says public domain.
+
+specimens/lincoln.jpg
+Source: https://commons.wikimedia.org/wiki/File:1909-S_VDB_Lincoln_cent_obverse.jpg
+Title: 1909-S VDB Lincoln cent obverse.jpg
+Artist (source metadata): Coin: Victor David Brenner, Image by Lost Dutchman Rare Coins
+Recorded license: CC BY-SA 3.0 US https://creativecommons.org/licenses/by-sa/3.0/us/
+Current Commons license: Public domain
+Local use: Bundled sample reference photo
+Prior CC attribution conditions deliberately retained even though current Commons metadata says public domain.
+
+specimens/morgan-reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:1893-S_Morgan_dollar_reverse.jpg
+Title: 1893-S Morgan dollar reverse.jpg
+Artist (source metadata): Bruxton
+Recorded license: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+Current Commons license: Public domain
+Local use: Bundled sample reference photo
+Prior CC attribution conditions deliberately retained even though current Commons metadata says public domain.
+
+specimens/morgan.jpg
+Source: https://commons.wikimedia.org/wiki/File:1893-S_Morgan_dollar_obverse.jpg
+Title: 1893-S Morgan dollar obverse.jpg
+Artist (source metadata): Bruxton
+Recorded license: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+Current Commons license: Public domain
+Local use: Bundled sample reference photo
+Prior CC attribution conditions deliberately retained even though current Commons metadata says public domain.
+
+specimens/series/2016-centennial-series.jpg
+Source: https://commons.wikimedia.org/wiki/File:2016-W_Mercury_dime_gold.jpg
+Title: 2016-W Mercury dime gold.jpg
+Artist (source metadata): Professional Coin Grading Service
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/4-stella.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1879-G$4-Stella_Pattern_(Flowing_Hair).jpg
+Title: NNC-US-1879-G$4-Stella Pattern (Flowing Hair).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/america-the-beautiful-quarters.jpg
+Source: https://commons.wikimedia.org/wiki/File:2010-AR-Proof.jpg
+Title: 2010-AR-Proof.jpg
+Artist (source metadata): United States Mint
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/barber-dime.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1892-10C-Barber_Dime.jpg
+Title: NNC-US-1892-10C-Barber Dime.jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/braided-hair-cent.jpg
+Source: https://commons.wikimedia.org/wiki/File:1839_Braided_Hair_cent_obverse.jpg
+Title: 1839 Braided Hair cent obverse.jpg
+Artist (source metadata): Numismatic Guaranty Corporation
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/braided-hair-half-cent.jpg
+Source: https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis,_1-2_cent,_Philadelphie,_1840_-_btv1b11336857z_(2_of_2).jpg
+Title: Monnaie - Etats-Unis, 1-2 cent, Philadelphie, 1840 - btv1b11336857z (2 of 2).jpg
+Artist (source metadata): Philadelphie (Etats-Unis ; atelier monétaire). Atelier monétaire
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/buffalo-nickel.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1913-5C-Buffalo_Nickel_(TyI-mound)_obverse_(cropped).jpg
+Title: NNC-US-1913-5C-Buffalo Nickel (TyI-mound) obverse (cropped).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/capped-bust-2-5.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1808-G$2%C2%BD-Capped_Bust_(left)_obverse_(cropped).jpg
+Title: NNC-US-1808-G$2½-Capped Bust (left) obverse (cropped).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/capped-bust-5.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1807-G$5-Capped_Bust.jpg
+Title: NNC-US-1807-G$5-Capped Bust.jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/capped-bust-half-dime.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1829-5C-Capped_Bust.jpg
+Title: NNC-US-1829-5C-Capped Bust.jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/classic-head-2-5.jpg
+Source: https://commons.wikimedia.org/wiki/File:1834-quarter-eagle.jpg
+Title: 1834-quarter-eagle.jpg
+Artist (source metadata): Victoreasley
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/classic-head-5.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1834-G$5-Classic_Head.jpg
+Title: NNC-US-1834-G$5-Classic Head.jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/classic-head-cent.jpg
+Source: https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis,_1_cent,_Philadelphie,_1808_-_btv1b113367619_(2_of_2).jpg
+Title: Monnaie - Etats-Unis, 1 cent, Philadelphie, 1808 - btv1b113367619 (2 of 2).jpg
+Artist (source metadata): Philadelphie (Etats-Unis ; atelier monétaire). Atelier monétaire
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/classic-head-half-cent.jpg
+Source: https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis,_1-2_cent,_Philadelphie,_1809_-_btv1b11336771q_(2_of_2).jpg
+Title: Monnaie - Etats-Unis, 1-2 cent, Philadelphie, 1809 - btv1b11336771q (2 of 2).jpg
+Artist (source metadata): Philadelphie (Etats-Unis ; atelier monétaire). Atelier monétaire
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/coronet-head-cent.jpg
+Source: https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis,_1_cent,_Philadelphie,_1816_-_btv1b113367831_(2_of_2).jpg
+Title: Monnaie - Etats-Unis, 1 cent, Philadelphie, 1816 - btv1b113367831 (2 of 2).jpg
+Artist (source metadata): Philadelphie (Etats-Unis ; atelier monétaire). Atelier monétaire
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/draped-bust-10.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1795-G$10-Turban_Head_(small_eagle).jpg
+Title: NNC-US-1795-G$10-Turban Head (small eagle).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/draped-bust-2-5.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1796-G$2%C2%BD-Turban_Head_(no_stars)_obverse_(cropped).jpg
+Title: NNC-US-1796-G$2½-Turban Head (no stars) obverse (cropped).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/draped-bust-5.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1795-G$5-Turban_Head_(small_eagle).jpg
+Title: NNC-US-1795-G$5-Turban Head (small eagle).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/draped-bust-cent.jpg
+Source: https://commons.wikimedia.org/wiki/File:1796_cent_obverse.jpg
+Title: 1796 cent obverse.jpg
+Artist (source metadata): Coin: Joseph Wright, Image by Lost Dutchman Rare Coins
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/draped-bust-dime.jpg
+Source: https://commons.wikimedia.org/wiki/File:1796_dime_obverse.jpg
+Title: 1796 dime obverse.jpg
+Artist (source metadata): Coin: Robert Scot, Image by Lost Dutchman Rare Coins
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/draped-bust-dollar.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1795-$1-Draped_bust_(small_eagle).jpg
+Title: NNC-US-1795-$1-Draped bust (small eagle).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/draped-bust-half-cent.jpg
+Source: https://commons.wikimedia.org/wiki/File:1800_half_cent_obv.jpg
+Title: 1800 half cent obv.jpg
+Artist (source metadata): Unknown authorUnknown author
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/draped-bust-half-dime.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1796-5C-Draped_Bust_(small_eagle).jpg
+Title: NNC-US-1796-5C-Draped Bust (small eagle).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/draped-bust-half-dollar.jpg
+Source: https://commons.wikimedia.org/wiki/File:1796_half_dollar_obverse_15_stars.jpg
+Title: 1796 half dollar obverse 15 stars.jpg
+Artist (source metadata): Coin: Robert Scot, Image by Lost Dutchman Rare Coins
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/draped-bust-quarter.jpg
+Source: https://commons.wikimedia.org/wiki/File:1796_quarter_dollar_obv.jpg
+Title: 1796 quarter dollar obv.jpg
+Artist (source metadata): Unknown authorUnknown author
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/eisenhower-dollar.png
+Source: https://commons.wikimedia.org/wiki/File:1_dollar_Dwight_D._Eisenhower_1971_silver.png
+Title: 1 dollar Dwight D. Eisenhower 1971 silver.png
+Artist (source metadata): Windrain
+Recorded license: CC0 http://creativecommons.org/publicdomain/zero/1.0/deed.en http://creativecommons.org/publicdomain/zero/1.0/deed.en
+Current Commons license: CC0
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/flowing-hair-dollar.jpeg
+Source: https://commons.wikimedia.org/wiki/File:Flowing_hair_dollar.jpeg
+Title: Flowing hair dollar.jpeg
+Artist (source metadata): United States Mint, Smithsonian Institution
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/flowing-hair-half-dime.jpg
+Source: https://commons.wikimedia.org/wiki/File:1794_half_dime_obv.jpg
+Title: 1794 half dime obv.jpg
+Artist (source metadata): Unknown authorUnknown author
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/flowing-hair-large-cent.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1793-1C-Flowing_Hair_Cent_(chain)_(obverse).jpg
+Title: NNC-US-1793-1C-Flowing Hair Cent (chain) (obverse).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/flying-eagle-cent.jpg
+Source: https://commons.wikimedia.org/wiki/File:1856_cent_obv.jpg
+Title: 1856 cent obv.jpg
+Artist (source metadata): Unknown authorUnknown author
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/fugio-cents.jpg
+Source: https://commons.wikimedia.org/wiki/File:Copper_Cent_of_The_United_States,_1787._1931.58.536_(Obverse).jpg
+Title: Copper Cent of The United States, 1787. 1931.58.536 (Obverse).jpg
+Artist (source metadata): American Numismatic Society
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/gobrecht-dollar.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1836-1$-Gobrecht_dollar_obverse_(plain_edge_%26_name)_(cropped).jpg
+Title: NNC-US-1836-1$-Gobrecht dollar obverse (plain edge & name) (cropped).jpg
+Artist (source metadata): Designed by Christian Gobrecht for the US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/gold-commemorative.jpg
+Source: https://commons.wikimedia.org/wiki/File:Louisiana_Purchase_Jefferson_dollar_obverse.jpg
+Title: Louisiana Purchase Jefferson dollar obverse.jpg
+Artist (source metadata): Coin: Charles E. Barber. Image by Lost Dutchman Rare Coins
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/gold-dollar.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1849-G$1-Liberty_head_(Ty1).jpg
+Title: NNC-US-1849-G$1-Liberty head (Ty1).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/half-dime-1792.jpg
+Source: https://commons.wikimedia.org/wiki/File:1792_Half_Disme_pattern_(Judd-7).jpg
+Title: 1792 Half Disme pattern (Judd-7).jpg
+Artist (source metadata): Professional Coin Grading Service
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/indian-10.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1907-G$10-Indian_Head_(no_motto)_obverse_(cropped).jpg
+Title: NNC-US-1907-G$10-Indian Head (no motto) obverse (cropped).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/indian-2-5.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1908-G$2%C2%BD-Indian_Head_(cropped).jpg
+Title: NNC-US-1908-G$2½-Indian Head (cropped).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/indian-5.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1908-G$5-Indian_Head-obverse(cropped).jpg
+Title: NNC-US-1908-G$5-Indian Head-obverse(cropped).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/indian-cent.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1859-1C-Indian_Head_Cent_(wreath).jpg
+Title: NNC-US-1859-1C-Indian Head Cent (wreath).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/jefferson-nickel.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1938-5C-Jefferson_Nickel.jpg
+Title: NNC-US-1938-5C-Jefferson Nickel.jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/kennedy-half-dollar.jpg
+Source: https://commons.wikimedia.org/wiki/File:1964-USA-half-dollar-Kennedy-d.jpg
+Title: 1964-USA-half-dollar-Kennedy-d.jpg
+Artist (source metadata): Albertomos
+Recorded license: CC BY 4.0 https://creativecommons.org/licenses/by/4.0
+Current Commons license: CC BY 4.0
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/liberty-cap-half-cent.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1793-%C2%BDC-Liberty_Cap_Half_Cent_(left).jpg
+Title: NNC-US-1793-½C-Liberty Cap Half Cent (left).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/liberty-head-10.jpg
+Source: https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis,_10_dollars,_1838_-_btv1b113364990_(1_of_2).jpg
+Title: Monnaie - Etats-Unis, 10 dollars, 1838 - btv1b113364990 (1 of 2).jpg
+Artist (source metadata): not specified
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/liberty-head-20.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1849-G$20-Liberty_Head_(Twenty_D.)_obverse_(cropped).jpg
+Title: NNC-US-1849-G$20-Liberty Head (Twenty D.) obverse (cropped).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/liberty-head-5.jpg
+Source: https://commons.wikimedia.org/wiki/File:1839-C_$5_Gold_Coin.jpg
+Title: 1839-C $5 Gold Coin.jpg
+Artist (source metadata): Eric P. Newman Collection, Part V
+Recorded license: CC0 http://creativecommons.org/publicdomain/zero/1.0/deed.en http://creativecommons.org/publicdomain/zero/1.0/deed.en
+Current Commons license: CC0
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/liberty-nickel.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1883-5C-Liberty_Nickel_(no_cents).jpg
+Title: NNC-US-1883-5C-Liberty Nickel (no cents).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/liberty-seated-dime.jpg
+Source: https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis,_1_dime,_1837_-_btv1b11336582t_(1_of_2).jpg
+Title: Monnaie - Etats-Unis, 1 dime, 1837 - btv1b11336582t (1 of 2).jpg
+Artist (source metadata): not specified
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/liberty-seated-half-dime.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1837-5C-Seated_Liberty_(no_stars)_obverse_(cropped).jpg
+Title: NNC-US-1837-5C-Seated Liberty (no stars) obverse (cropped).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/liberty-seated-half-dollar.jpg
+Source: https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis,_1-2_dollar,_1839_-_btv1b11336568p_(1_of_2).jpg
+Title: Monnaie - Etats-Unis, 1-2 dollar, 1839 - btv1b11336568p (1 of 2).jpg
+Artist (source metadata): not specified
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/liberty-seated-quarter.jpg
+Source: https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis,_1-4_dollar,_1838_-_btv1b11336575r_(1_of_2).jpg
+Title: Monnaie - Etats-Unis, 1-4 dollar, 1838 - btv1b11336575r (1 of 2).jpg
+Artist (source metadata): not specified
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/lincoln-cent-2026.jpg
+Source: https://commons.wikimedia.org/wiki/File:SemiQ-Penny-Obverse-Unc-D.jpg
+Title: SemiQ-Penny-Obverse-Unc-D.jpg
+Artist (source metadata): United States Mint
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/lincoln-cent-shield.jpg
+Source: https://commons.wikimedia.org/wiki/File:2010_cent_obverse.jpg
+Title: 2010 cent obverse.jpg
+Artist (source metadata): Designer: Victor David Brenner
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/lincoln-cent-wheat.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1909-1C-Lincoln_Cent_(wheat).jpg
+Title: NNC-US-1909-1C-Lincoln Cent (wheat).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/mercury-dime.jpg
+Source: https://commons.wikimedia.org/wiki/File:Screenshot_20211123-150404_1916DMercury.jpg
+Title: Screenshot 20211123-150404 1916DMercury.jpg
+Artist (source metadata): United States Mint
+Recorded license: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0
+Current Commons license: CC BY-SA 4.0
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/modern-commemorative-medals.jpg
+Source: https://commons.wikimedia.org/wiki/File:1980_Grant_Wood_One-Ounce_Gold_Medal.jpg
+Title: 1980 Grant Wood One-Ounce Gold Medal.jpg
+Artist (source metadata): Heritage Auctions (image); U.S. Mint (gold commemorative medal)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/modern-gold-commemorative.jpg
+Source: https://commons.wikimedia.org/wiki/File:1984_Olympics_Gold_$10_Obverse.jpg
+Title: 1984 Olympics Gold $10 Obverse.jpg
+Artist (source metadata): United States Mint
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/modern-silver-clad-commemoratives.jpg
+Source: https://commons.wikimedia.org/wiki/File:1982GeorgeWashingtonCommemorativeHalfDollar1obverse.jpg
+Title: 1982GeorgeWashingtonCommemorativeHalfDollar1obverse.jpg
+Artist (source metadata): United States Mint
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/morgan-dollar.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1878-CC-1$-Morgan_dollar.jpg
+Title: NNC-US-1878-CC-1$-Morgan dollar.jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/morgan-peace-dollar-reproductions.jpg
+Source: https://commons.wikimedia.org/wiki/File:2021_Morgan_Commemorative_Dollar_Obverse.jpg
+Title: 2021 Morgan Commemorative Dollar Obverse.jpg
+Artist (source metadata): www.usmint.gov
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/norse-medal.jpg
+Source: https://commons.wikimedia.org/wiki/File:1925_Medal_Norse_Gold_commemorative.jpg
+Title: 1925 Medal Norse Gold commemorative.jpg
+Artist (source metadata): U.S. Mint (medal), Heritage Auctions (image)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/peace-dollar.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1921-1$-Peace_dollar.jpg
+Title: NNC-US-1921-1$-Peace dollar.jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/presidential-dollar.png
+Source: https://commons.wikimedia.org/wiki/File:George_Washington_Presidential_$1_Coin_obverse.png
+Title: George Washington Presidential $1 Coin obverse.png
+Artist (source metadata): United States Mint
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+Release hold: Commons flags currency-design restrictions. The original source asset remains in Git; do not distribute it until release review.
+
+specimens/series/quarters-2026-semiquincentennial.jpg
+Source: https://commons.wikimedia.org/wiki/File:SemiQ-Revolutionary-War-Obverse-Unc-D.jpg
+Title: SemiQ-Revolutionary-War-Obverse-Unc-D.jpg
+Artist (source metadata): US Mint for image, Joseph Menna, an employee of the US Mint for design.
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/roosevelt-dime-2026.jpg
+Source: https://commons.wikimedia.org/wiki/File:SemiQ-Dime-Reverse-Unc.jpg
+Title: SemiQ-Dime-Reverse-Unc.jpg
+Artist (source metadata): United States Mint
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/roosevelt-dime.jpg
+Source: https://commons.wikimedia.org/wiki/File:Usa-1-dime-1946.jpg
+Title: Usa-1-dime-1946.jpg
+Artist (source metadata): United States Mint
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/shield-nickel.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1866-5C-Shield_Nickel_(rays).jpg
+Title: NNC-US-1866-5C-Shield Nickel (rays).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/silver-commemorative.jpg
+Source: https://commons.wikimedia.org/wiki/File:1892_Columbian_proof_half_dollar_(obverse).jpg
+Title: 1892 Columbian proof half dollar (obverse).jpg
+Artist (source metadata): Professional Coin Grading Service
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/st-gaudens-20.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1907-G$20-Saint_Gaudens_(Arabic).jpg
+Title: NNC-US-1907-G$20-Saint Gaudens (Arabic).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/standing-liberty-quarter.png
+Source: https://commons.wikimedia.org/wiki/File:1916_Standing_Liberty_quarter_obverse_1.png
+Title: 1916 Standing Liberty quarter obverse 1.png
+Artist (source metadata): Lost Dutchman Rare Coins for image, Hermon MacNeil for coin
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/susan-b-anthony-dollar.jpg
+Source: https://commons.wikimedia.org/wiki/File:Susan_B._Anthony_one_dollar_coin_(1979)_(obverse)_(54338242571).jpg
+Title: Susan B. Anthony one dollar coin (1979) (obverse) (54338242571).jpg
+Artist (source metadata): James St. John
+Recorded license: CC BY 2.0 https://creativecommons.org/licenses/by/2.0
+Current Commons license: CC BY 2.0
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/three-cent-nickel.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1865-3C-Three-Cent,_Nickel_obverse_(cropped).jpg
+Title: NNC-US-1865-3C-Three-Cent, Nickel obverse (cropped).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/three-cent-silver.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1851-3C-Three-Cent,_Silver_(TyI).jpg
+Title: NNC-US-1851-3C-Three-Cent, Silver (TyI).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/three-dollar.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1854-G$3-Indian_Princess_Head_obverse_(cropped).jpg
+Title: NNC-US-1854-G$3-Indian Princess Head obverse (cropped).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/trade-dollar.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1873-1$-Seated_Liberty_(Trade_dollar).jpg
+Title: NNC-US-1873-1$-Seated Liberty (Trade dollar).jpg
+Artist (source metadata): Designed by Christian Gobrecht for the US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/twenty-cent.jpg
+Source: https://commons.wikimedia.org/wiki/File:Obverse_of_1875_United_States_20c_coin.jpg
+Title: Obverse of 1875 United States 20c coin.jpg
+Artist (source metadata): Splarka
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/two-cent.jpg
+Source: https://commons.wikimedia.org/wiki/File:1864_2C_Large_Motto_Red_(obv).jpg
+Title: 1864 2C Large Motto Red (obv).jpg
+Artist (source metadata): Heritage Auctions (image); U.S. Mint (coin)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/walking-liberty-half-dollar.jpg
+Source: https://commons.wikimedia.org/wiki/File:1916-S_50C_(obv).jpg
+Title: 1916-S 50C (obv).jpg
+Artist (source metadata): Heritage Auctions (image); U.S. Mint (coin)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/washington-50-state-quarters.png
+Source: https://commons.wikimedia.org/wiki/File:1999_DE_Proof.png
+Title: 1999 DE Proof.png
+Artist (source metadata): United States Mint
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+Release hold: Commons flags currency-design restrictions. The original source asset remains in Git; do not distribute it until release review.
+
+specimens/series/washington-crossing-delaware-quarter.jpg
+Source: https://commons.wikimedia.org/wiki/File:United_States_Quarter_Reverse_2021.jpg
+Title: United States Quarter Reverse 2021.jpg
+Artist (source metadata): Michael Gaudioso, Benjamin Sowards
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/washington-dc-territories-quarters.png
+Source: https://commons.wikimedia.org/wiki/File:2009_DC_Proof.png
+Title: 2009 DC Proof.png
+Artist (source metadata): United States Mint
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/series/washington-quarter.jpg
+Source: https://commons.wikimedia.org/wiki/File:1932_Washington_quarter_obverse.jpg
+Title: 1932 Washington quarter obverse.jpg
+Artist (source metadata): Numismatic Guaranty Corporation
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Bundled series scan; displayed with CSS crop
+
+specimens/test-vdb/date.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1909-1C-Lincoln_Cent_(wheat).jpg
+Title: NNC-US-1909-1C-Lincoln Cent (wheat).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Test-only reference crop, not a certified specimen
+
+specimens/test-vdb/liberty.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1909-1C-Lincoln_Cent_(wheat).jpg
+Title: NNC-US-1909-1C-Lincoln Cent (wheat).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Test-only reference crop, not a certified specimen
+
+specimens/test-vdb/motto.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1909-1C-Lincoln_Cent_(wheat).jpg
+Title: NNC-US-1909-1C-Lincoln Cent (wheat).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Test-only reference crop, not a certified specimen
+
+specimens/test-vdb/obverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1909-1C-Lincoln_Cent_(wheat).jpg
+Title: NNC-US-1909-1C-Lincoln Cent (wheat).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Test-only reference crop, not a certified specimen
+
+specimens/test-vdb/portrait.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1909-1C-Lincoln_Cent_(wheat).jpg
+Title: NNC-US-1909-1C-Lincoln Cent (wheat).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Test-only reference crop, not a certified specimen
+
+specimens/test-vdb/reverse.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1909-1C-Lincoln_Cent_(wheat).jpg
+Title: NNC-US-1909-1C-Lincoln Cent (wheat).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Test-only reference crop, not a certified specimen
+
+specimens/test-vdb/vdb.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1909-1C-Lincoln_Cent_(wheat).jpg
+Title: NNC-US-1909-1C-Lincoln Cent (wheat).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Test-only reference crop, not a certified specimen
+
+specimens/test-vdb/wheat.jpg
+Source: https://commons.wikimedia.org/wiki/File:NNC-US-1909-1C-Lincoln_Cent_(wheat).jpg
+Title: NNC-US-1909-1C-Lincoln Cent (wheat).jpg
+Artist (source metadata): US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+Recorded license: Public domain
+Current Commons license: Public domain
+Local use: Test-only reference crop, not a certified specimen
+

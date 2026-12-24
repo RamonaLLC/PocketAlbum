@@ -1,11 +1,24 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import {defineConfig} from 'vite';
+import fs from 'node:fs';
+import {releaseReferenceHolds} from './src/referenceImageRelease';
+import {defineConfig,type Plugin} from 'vite';
+
+function omitHeldReferenceImages():Plugin {
+  let output:string;
+  return {name:'pocketalbum-release-image-holds',apply:'build',configResolved(config){output=path.resolve(config.root,config.build.outDir);},closeBundle(){
+    for(const held of releaseReferenceHolds){
+      const target=path.resolve(output,held.slice(1));
+      if(!target.startsWith(output+path.sep))throw new Error('Invalid reference hold path');
+      fs.rmSync(target,{force:true});
+    }
+  }};
+}
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(),omitHeldReferenceImages()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
