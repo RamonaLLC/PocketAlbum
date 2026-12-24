@@ -1,3 +1,5 @@
+export type AlbumLayout = 'all' | 'stack' | 'series';
+
 export interface User {
   id: string;
   username: string;
@@ -6,6 +8,12 @@ export interface User {
   account_info?: string;
   created_at: string;
   total_votes?: number;
+  coins_count?: number;
+  graded_count?: number;
+  bullion_count?: number;
+  bullion_oz?: number;
+  colonials_count?: number;
+  score?: number;
   weekly_votes?: number;
   is_friend?: boolean;
   has_voted?: boolean;
@@ -17,6 +25,7 @@ export interface User {
   chat_ban_reason?: string | null;
   chat_ban_expires_at?: string | null;
   is_collection_private?: number;
+  album_layout?: AlbumLayout;
   facebook_sharing_pref?: 'auto' | 'ask' | 'never';
 }
 
@@ -90,15 +99,6 @@ export interface MasterCoinError {
   famous_examples?: string;
 }
 
-export interface CoinVariety {
-  id: string;
-  issue_id: string;
-  name: string;
-  variety_type: string;
-  display_order: number;
-  active: number;
-}
-
 export interface CoinPhoto {
   id: string;
   collection_item_id: string;
@@ -108,12 +108,17 @@ export interface CoinPhoto {
   created_at: string;
 }
 
+export type EntryKind = 'date' | 'variety' | 'error';
+
 export interface CollectionItem {
   id: string;
   owner_id: string;
   issue_id: string;
-  variety_id?: string;
-  variety_name?: string;
+  slot_id?: string;
+  entry_kind?: EntryKind;
+  error_name?: string | null;
+  variety_id?: string | null;
+  variety_name?: string | null;
   condition_type: 'raw' | 'graded';
   tpg?: string;
   grade?: string;
@@ -135,6 +140,10 @@ export interface CollectionItem {
   denomination_name?: string;
   composition?: string;
   icon_label?: string;
+  weight_grams?: number;
+  diameter_mm?: number;
+  mintage?: string;
+  mint_facility_name?: string;
   facebook_status?: 'queued' | 'opt_out' | 'ask_needed' | 'admin_disabled' | 'batched';
   facebook_message?: string;
 }
@@ -286,6 +295,7 @@ export interface LeaderboardUser {
   coins_count: number;
   graded_count: number;
   bullion_count: number;
+  bullion_oz: number;
   colonials_count: number;
   score: number;
   has_voted?: boolean;
@@ -304,13 +314,14 @@ export interface LeaderboardResponse {
 
 export interface FacebookConnectionInfo {
   status: 'connected' | 'disconnected';
+  posting_mode: 'paused' | 'auto';
+  server_configured: boolean;
+  owner_id?: string;
   page_name: string;
   page_id: string;
   last_successful_post: string | null;
   last_failed_post: string | null;
   last_error_message: string | null;
-  access_token?: string;
-  has_access_token?: boolean;
   updated_at?: string;
 }
 
@@ -469,7 +480,9 @@ export interface ComparisonSpecimen {
   grade: string;
   normalized_grade: string;
   certification_number?: string;
-  variety_name?: string;
+  variety_id?: string | null;
+  error_name?: string | null;
+  variety_name?: string | null;
   composition?: string;
   weight_grams?: number;
   diameter_mm?: number;
@@ -486,4 +499,3 @@ export interface CoinComparisonResult {
   total_count: number;
   coins: ComparisonSpecimen[];
 }
-

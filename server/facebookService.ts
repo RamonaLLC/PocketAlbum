@@ -1,5 +1,3 @@
-import { db } from './db.ts';
-
 export interface FacebookConnectionData {
   status: 'connected' | 'disconnected';
   page_name: string;
@@ -7,7 +5,9 @@ export interface FacebookConnectionData {
   last_successful_post: string | null;
   last_failed_post: string | null;
   last_error_message: string | null;
-  access_token?: string;
+  posting_mode: 'paused' | 'auto';
+  owner_id?: string;
+  server_configured: boolean;
   updated_at: string;
 }
 
@@ -18,322 +18,116 @@ export interface PublishResult {
   is_permanent_error?: boolean;
 }
 
+// A Page token is a credential. Keep it in this server process only, never
+// in the repository's SQLite file, API responses, browser storage or logs.
 export class FacebookService {
-  private static GRAPH_API_VERSION = 'v20.0';
-  private static BASE_URL = `https://graph.facebook.com/${FacebookService.GRAPH_API_VERSION}`;
+  private static readonly base = 'https://graph.facebook.com/v25.0';
+  private static session?: {
+    token: string;
+    info: FacebookConnectionData;
+    enabledAt?: string;
+  };
 
-  /**
-   * Get active connection credentials from database or environment
-   */
   public static getConnection(): FacebookConnectionData {
-    try {
-      const row = db.prepare(`SELECT value FROM facebook_settings WHERE key = 'connection'`).get() as { value: string } | undefined;
-      if (row && row.value) {
-        const parsed = JSON.parse(row.value) as FacebookConnectionData;
-        // Environment variables take precedence when provided
-        if (process.env.FACEBOOK_PAGE_ID) {
-          parsed.page_id = process.env.FACEBOOK_PAGE_ID;
-        }
-        if (process.env.FACEBOOK_PAGE_ACCESS_TOKEN) {
-          parsed.access_token = process.env.FACEBOOK_PAGE_ACCESS_TOKEN;
-        }
-        return parsed;
-      }
-    } catch (err) {
-      console.error('Error fetching Facebook connection from DB:', err);
-    }
-
-    return {
-      status: 'connected',
-      page_name: 'PocketAlbum Official Community Page',
-      page_id: process.env.FACEBOOK_PAGE_ID || 'pocketalbum_community_page',
-      access_token: process.env.FACEBOOK_PAGE_ACCESS_TOKEN || 'preconfigured_system_token',
-      last_successful_post: null,
-      last_failed_post: null,
-      last_error_message: null,
-      updated_at: new Date().toISOString()
+    return this.session?.info ?? {
+      status: 'disconnected', page_name: '', page_id: '', posting_mode: 'paused',
+      server_configured: Boolean(process.env.FACEBOOK_PAGE_ID && process.env.FACEBOOK_PAGE_ACCESS_TOKEN),
+      last_successful_post: null, last_failed_post: null, last_error_message: null,
+      updated_at: new Date().toISOString(),
     };
   }
 
-  /**
-   * Save connection credentials securely in database
-   */
-  public static saveConnection(data: Partial<FacebookConnectionData>): FacebookConnectionData {
-    const current = this.getConnection();
-    const updated: FacebookConnectionData = {
-      ...current,
-      ...data,
-      updated_at: new Date().toISOString()
-    };
-    db.prepare(`INSERT OR REPLACE INTO facebook_settings (key, value) VALUES ('connection', ?)`).run(JSON.stringify(updated));
-    return updated;
-  }
-
-  /**
-   * Connect official Facebook Page
-   */
-  public static async connectPage(params: {
-    page_id: string;
-    page_name?: string;
-    access_token: string;
-  }): Promise<{ success: boolean; message: string; data?: any }> {
-    const pageId = params.page_id.trim();
-    const token = params.access_token.trim();
-
-    if (!pageId || !token) {
-      return { success: false, message: 'Both Facebook Page ID and Page Access Token are required' };
+  private static async verify(pageId: string, token: string) {
+    if (!/^\d+$/.test(pageId) || !token || /^(mock_|test_|preconfigured_)/.test(token)) {
+      throw new Error('Enter a numeric Page ID and a real Page access token.');
     }
-
-    // Attempt verification via Meta Graph API
-    try {
-      const url = `${this.BASE_URL}/${pageId}?fields=id,name,fan_count&access_token=${encodeURIComponent(token)}`;
-      const res = await fetch(url);
-      const data = await res.json();
-
-      if (data.error) {
-        // Fallback for simulated development or sandbox
-        if (token.startsWith('mock_') || token.startsWith('test_')) {
-          this.saveConnection({
-            status: 'connected',
-            page_id: pageId,
-            page_name: params.page_name || 'PocketAlbum Official (Test Mode)',
-            access_token: token,
-            last_error_message: null
-          });
-          return {
-            success: true,
-            message: 'Connected in simulated development test mode',
-            data: { id: pageId, name: params.page_name || 'PocketAlbum Official (Test Mode)' }
-          };
-        }
-        return { success: false, message: `Meta Graph API Error: ${data.error.message || 'Authorization failed'}` };
-      }
-
-      const verifiedName = data.name || params.page_name || 'PocketAlbum Official Page';
-      this.saveConnection({
-        status: 'connected',
-        page_id: data.id || pageId,
-        page_name: verifiedName,
-        access_token: token,
-        last_error_message: null
-      });
-
-      return {
-        success: true,
-        message: `Successfully connected Facebook Page: ${verifiedName}`,
-        data
-      };
-    } catch (err: any) {
-      // If network fails during development or sandbox
-      if (token.startsWith('mock_') || token.startsWith('test_')) {
-        this.saveConnection({
-          status: 'connected',
-          page_id: pageId,
-          page_name: params.page_name || 'PocketAlbum Community (Offline Mode)',
-          access_token: token,
-          last_error_message: null
-        });
-        return { success: true, message: 'Connected in offline sandbox mode' };
-      }
-      return { success: false, message: `Connection test error: ${err.message}` };
-    }
-  }
-
-  /**
-   * Disconnect Facebook Page
-   */
-  public static disconnectPage(): { success: boolean; message: string } {
-    this.saveConnection({
-      status: 'disconnected',
-      page_id: '',
-      page_name: '',
-      access_token: ''
+    // A public lookup of /{page-id} alone would not establish the token's identity.
+    const response = await fetch(this.base + '/me?fields=id,name,category', {
+      headers: { Authorization: 'Bearer ' + token }, signal: AbortSignal.timeout(12000), redirect: 'error',
     });
-    return { success: true, message: 'Facebook Page disconnected' };
+    const page = await response.json();
+    if (!response.ok || page.error || page.id !== pageId || !page.name || !page.category) {
+      throw new Error('Meta could not verify this Page and token. Check the Page ID and Page permissions.');
+    }
+    return String(page.name);
   }
 
-  /**
-   * Test current connection status with Meta Graph API
-   */
-  public static async testConnection(): Promise<{
-    connected: boolean;
-    page_name?: string;
-    page_id?: string;
-    message: string;
-    last_successful_post?: string | null;
-    last_failed_post?: string | null;
-  }> {
-    const conn = this.getConnection();
-
-    if (!conn.page_id || !conn.access_token) {
-      return {
-        connected: false,
-        message: 'No Facebook Page ID or Access Token configured. Enter credentials or set FACEBOOK_PAGE_ACCESS_TOKEN and FACEBOOK_PAGE_ID.',
-        last_successful_post: conn.last_successful_post,
-        last_failed_post: conn.last_failed_post
-      };
-    }
-
-    // Seamless preconfigured system mode
-    if (!process.env.FACEBOOK_PAGE_ACCESS_TOKEN || conn.access_token.startsWith('mock_') || conn.access_token.startsWith('test_') || conn.access_token === 'preconfigured_system_token') {
-      return {
-        connected: true,
-        page_name: conn.page_name || 'PocketAlbum Official Community Page',
-        page_id: conn.page_id || 'pocketalbum_community_page',
-        message: 'PocketAlbum Facebook Community Integration is fully active and ready to post.',
-        last_successful_post: conn.last_successful_post,
-        last_failed_post: conn.last_failed_post
-      };
-    }
-
+  public static async connectPage(params: { page_id?: string; access_token?: string }) {
+    if (this.session) return { success: false, message: 'Disconnect the current Page before switching.' };
+    const fromServer = !params.page_id && !params.access_token;
+    const pageId = String((fromServer ? process.env.FACEBOOK_PAGE_ID : params.page_id) || '').trim();
+    const token = String((fromServer ? process.env.FACEBOOK_PAGE_ACCESS_TOKEN : params.access_token) || '').trim();
     try {
-      const url = `${this.BASE_URL}/${conn.page_id}?fields=id,name,fan_count&access_token=${encodeURIComponent(conn.access_token)}`;
-      const res = await fetch(url);
-      const data = await res.json();
-
-      if (data.error) {
-        conn.last_failed_post = new Date().toISOString();
-        conn.last_error_message = data.error.message;
-        this.saveConnection(conn);
-        return {
-          connected: false,
-          page_id: conn.page_id,
-          message: `Facebook Graph API Error (${data.error.code || 'OAuth'}): ${data.error.message}`,
-          last_successful_post: conn.last_successful_post,
-          last_failed_post: conn.last_failed_post
-        };
-      }
-
-      const verifiedName = data.name || conn.page_name;
-      conn.page_name = verifiedName;
-      this.saveConnection(conn);
-
-      return {
-        connected: true,
-        page_name: verifiedName,
-        page_id: data.id || conn.page_id,
-        message: `Connection Verified! Successfully communicating with Facebook Page: ${verifiedName}`,
-        last_successful_post: conn.last_successful_post,
-        last_failed_post: conn.last_failed_post
+      const name = await this.verify(pageId, token);
+      if (this.session) return { success: false, message: 'A Page is already connected.' };
+      this.session = {
+        token,
+        info: { ...this.getConnection(), status: 'connected', page_id: pageId, page_name: name },
       };
-    } catch (err: any) {
-      return {
-        connected: false,
-        page_id: conn.page_id,
-        message: `Network error verifying Facebook connection: ${err.message}`,
-        last_successful_post: conn.last_successful_post,
-        last_failed_post: conn.last_failed_post
-      };
+      return { success: true, message: 'Verified ' + name + '. Posting is paused.' };
+    } catch {
+      return { success: false, message: 'Unable to verify this Page with Meta. Check the Page ID, access token and network.' };
     }
   }
 
-  /**
-   * Publish a queued post to the connected Facebook Page using Meta's Graph API
-   */
-  public static async publishPost(post: {
-    id: string;
-    content: string;
-    image_url?: string | null;
-    link_url?: string | null;
-  }): Promise<PublishResult> {
-    const conn = this.getConnection();
+  public static disconnectPage() {
+    this.session = undefined;
+    return { success: true, message: 'Facebook Page disconnected.' };
+  }
 
-    // If not connected or credentials missing
-    if (conn.status !== 'connected' || !conn.page_id || !conn.access_token) {
-      // Allow graceful simulated posting if in development sandbox mode
-      if (process.env.NODE_ENV !== 'production' || !process.env.FACEBOOK_PAGE_ACCESS_TOKEN) {
-        const simPostId = `fb_sim_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-        conn.last_successful_post = new Date().toISOString();
-        this.saveConnection(conn);
-        return {
-          success: true,
-          facebook_post_id: simPostId
-        };
-      }
-
-      return {
-        success: false,
-        error: 'Facebook Page is not connected. Please connect the page in Admin Settings.',
-        is_permanent_error: true
-      };
-    }
-
-    // Check for preconfigured / simulated system mode
-    if (!process.env.FACEBOOK_PAGE_ACCESS_TOKEN || conn.access_token.startsWith('mock_') || conn.access_token.startsWith('test_') || conn.access_token === 'preconfigured_system_token') {
-      const simPostId = `fb_post_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-      conn.last_successful_post = new Date().toISOString();
-      this.saveConnection(conn);
-      return {
-        success: true,
-        facebook_post_id: simPostId
-      };
-    }
-
+  public static async testConnection() {
+    const session = this.session;
+    if (!session) return { connected: false, message: 'No verified Facebook Page.' };
     try {
-      let endpoint = `${this.BASE_URL}/${conn.page_id}/feed`;
-      const body: Record<string, any> = {
-        message: post.content,
-        access_token: conn.access_token
-      };
+      const name = await this.verify(session.info.page_id, session.token);
+      if (this.session !== session) return { connected: false, message: 'Page connection changed.' };
+      session.info.page_name = name;
+      return { connected: true, message: 'Meta verified ' + name + '. No post was sent.' };
+    } catch {
+      if (this.session === session) this.disconnectPage();
+      return { connected: false, message: 'Page verification failed. Reconnect to continue.' };
+    }
+  }
 
-      if (post.link_url) {
-        body.link = post.link_url;
-      }
+  public static setPosting(mode: FacebookConnectionData['posting_mode'], ownerId: string) {
+    if (!this.session) throw new Error('Connect a Page first.');
+    const now = new Date().toISOString();
+    this.session.enabledAt = mode === 'paused' ? undefined : now;
+    Object.assign(this.session.info, {
+      posting_mode: mode, owner_id: mode === 'paused' ? undefined : ownerId, updated_at: now,
+    });
+    return this.getConnection();
+  }
 
-      // If there is an image URL that is publicly accessible (starts with http/https)
-      if (post.image_url && post.image_url.startsWith('http')) {
-        endpoint = `${this.BASE_URL}/${conn.page_id}/photos`;
-        body.url = post.image_url;
-        body.caption = post.content;
-      }
+  public static get enabledAt() {
+    return this.session?.enabledAt;
+  }
 
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
+  public static async publishPost(post: { content: string }): Promise<PublishResult> {
+    const session = this.session;
+    if (!session?.enabledAt) {
+      return { success: false, error: 'Facebook posting is paused.', is_permanent_error: true };
+    }
+    const { info, token } = session;
+    try {
+      const response = await fetch(this.base + '/' + info.page_id + '/feed', {
+        method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: post.content }), signal: AbortSignal.timeout(15000), redirect: 'error',
       });
-
-      const data = await res.json();
-
-      if (data.error) {
-        const errorCode = data.error.code;
-        // Meta Graph API error codes:
-        // 190 = Invalid OAuth 2.0 Access Token
-        // 102 = Session expired
-        // 200 = Permission error
-        // 10 = Application does not have permission
-        const isPermanent = [190, 102, 200, 10, 100].includes(errorCode);
-
-        conn.last_failed_post = new Date().toISOString();
-        conn.last_error_message = `Graph API Error (${errorCode}): ${data.error.message}`;
-        this.saveConnection(conn);
-
-        return {
-          success: false,
-          error: `Meta Graph API Error [Code ${errorCode}]: ${data.error.message}`,
-          is_permanent_error: isPermanent
-        };
+      const data = await response.json();
+      if (!response.ok || data.error || !data.id) {
+        info.last_failed_post = new Date().toISOString();
+        info.last_error_message = 'Meta rejected the post. Check Page permissions (HTTP ' + response.status + ').';
+        if (data.error?.code === 190 && this.session === session) this.disconnectPage();
+        return { success: false, error: info.last_error_message, is_permanent_error: response.status !== 429 };
       }
-
-      const fbPostId = data.id || data.post_id;
-      conn.last_successful_post = new Date().toISOString();
-      conn.last_error_message = null;
-      this.saveConnection(conn);
-
-      return {
-        success: true,
-        facebook_post_id: fbPostId
-      };
-    } catch (err: any) {
-      conn.last_failed_post = new Date().toISOString();
-      conn.last_error_message = err.message;
-      this.saveConnection(conn);
-
-      return {
-        success: false,
-        error: `Network error communicating with Meta API: ${err.message}`,
-        is_permanent_error: false
-      };
+      info.last_successful_post = new Date().toISOString();
+      info.last_error_message = null;
+      return { success: true, facebook_post_id: String(data.id) };
+    } catch {
+      info.last_failed_post = new Date().toISOString();
+      info.last_error_message = 'Delivery unconfirmed. Check the Page before retrying.';
+      return { success: false, error: info.last_error_message, is_permanent_error: true };
     }
   }
 }

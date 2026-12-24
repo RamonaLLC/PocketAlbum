@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Globe, Menu, MessageSquare,
+  Globe, Menu,
   Sparkles, Loader2, Shield, Settings, Info
 } from 'lucide-react';
 import { ChatMessage, ChatGroup, User } from '../types.ts';
@@ -44,7 +44,8 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
   // Prefilled mention
   const [prefilledMention, setPrefilledMention] = useState<string | null>(null);
 
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const feedRef = useRef<HTMLDivElement>(null);
+  const followLatest = useRef(true);
 
   // Load User Groups & Pending Invites
   const loadUserGroupsAndInvites = async () => {
@@ -92,6 +93,7 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
 
   // When active chat changes
   useEffect(() => {
+    followLatest.current = true;
     setLoadingMessages(true);
     if (activeChatId === 'universal') {
       setActiveGroup(null);
@@ -114,17 +116,21 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
     return () => clearInterval(interval);
   }, [activeChatId]);
 
-  // Auto-scroll to bottom on new messages
+  // Keep a reader's place through background refreshes.
+  const lastMessage = messages.at(-1);
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+    const feed = feedRef.current;
+    if (feed && (followLatest.current || lastMessage?.sender_id === currentUser.id)) {
+      feed.scrollTop = feed.scrollHeight;
+    }
+  }, [lastMessage?.id, loadingMessages, currentUser.id]);
 
   // Handlers
   const handleSelectChat = (chatId: string) => {
     setShowMobileSidebar(false);
     if (chatId === activeChatId) {
       loadMessages();
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      if (feedRef.current) feedRef.current.scrollTop = feedRef.current.scrollHeight;
       return;
     }
     setActiveChatId(chatId);
@@ -153,11 +159,11 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
   const allowPicturesInCurrent = isUniversal || activeGroup?.allow_pictures !== 0;
 
   return (
-    <div className="relative bg-gradient-to-b from-[#241a13] to-[#140e0a] border border-[#7a5c28]/45 rounded-3xl overflow-hidden shadow-2xl shadow-black/80 h-[750px] max-h-[85vh] flex flex-col md:flex-row">
+    <div className="relative bg-paper border border-rule/45 rounded-3xl overflow-hidden shadow-2xl shadow-ink/10 guide-chat flex flex-col md:flex-row">
       {/* SIDEBAR: Hidden on small screens unless toggled */}
       <div
-        className={`w-full md:w-80 lg:w-88 shrink-0 h-full ${
-          showMobileSidebar ? 'block absolute inset-0 z-40 bg-[#150f0b]' : 'hidden md:block'
+        className={`w-full md:w-64 lg:w-72 shrink-0 h-full ${
+          showMobileSidebar ? 'block absolute inset-0 z-40 bg-sheet' : 'hidden md:block'
         }`}
       >
         <ChatSidebar
@@ -174,29 +180,29 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
       </div>
 
       {/* MAIN CHAT AREA */}
-      <div className="flex-1 flex flex-col justify-between bg-[#150f0b]/80 min-w-0 h-full">
+      <div className="flex-1 flex flex-col justify-between bg-sheet/80 min-w-0 h-full">
         {/* Chat Header */}
-        <div className="px-4 sm:px-6 py-3.5 bg-[#19110b] border-b border-[#7a5c28]/40 flex items-center justify-between gap-3">
+        <div className="chat-heading px-3 sm:px-5 py-3 bg-paper border-b border-rule/40 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             {/* Mobile Back / Channels Button */}
             <button
               onClick={() => setShowMobileSidebar(!showMobileSidebar)}
-              className="md:hidden px-2.5 py-1.5 rounded-xl bg-[#221812] hover:bg-[#2e2018] text-[#dfd4bf] hover:text-[#fae19c] transition-colors shrink-0 border border-[#7a5c28]/50 flex items-center gap-1.5 cursor-pointer shadow-sm"
+              className="md:hidden px-2.5 py-1.5 rounded-xl bg-linen hover:bg-wash text-ink hover:text-fir transition-colors shrink-0 border border-rule/50 flex items-center gap-1.5 cursor-pointer shadow-sm"
               title="Toggle Channels & Groups"
             >
-              <Menu className="w-4 h-4 text-[#dfb86c]" />
-              <span className="text-xs font-serif font-bold">Channels</span>
+              <Menu className="w-4 h-4 text-pine" />
+              <span className="hidden sm:inline text-xs font-bold">Channels</span>
             </button>
 
             <div
-              className={`w-10 h-10 rounded-2xl flex items-center justify-center text-xl shrink-0 shadow-inner overflow-hidden ${
+              className={`w-10 h-10 rounded-2xl hidden sm:flex items-center justify-center text-xl shrink-0 shadow-inner overflow-hidden ${
                 isUniversal
-                  ? 'bg-[#dfb86c]/20 border border-[#dfb86c]/50 text-[#dfb86c]'
-                  : 'bg-[#221812] border border-[#7a5c28]/50'
+                  ? 'bg-pine/10 border border-pine/50 text-pine'
+                  : 'bg-linen border border-rule/50'
               }`}
             >
               {isUniversal ? (
-                <Globe className="w-5 h-5 text-[#dfb86c]" />
+                <Globe className="w-5 h-5 text-pine" />
               ) : activeGroup?.icon_url && (activeGroup.icon_url.startsWith('http') || activeGroup.icon_url.startsWith('data:image')) ? (
                 <img
                   src={activeGroup.icon_url}
@@ -211,25 +217,25 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
 
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-sm sm:text-base font-serif font-bold text-[#f7eedd] truncate">
+                <h3 className="text-xl sm:text-2xl font-serif font-medium text-ink truncate tracking-tight pt-1">
                   {currentChatName}
                 </h3>
                 {isUniversal ? (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    Continuous &bull; Universal
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-800 border border-emerald-500/30 flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                    Public
                   </span>
                 ) : activeGroup?.is_leader ? (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-serif font-bold bg-[#dfb86c]/20 text-[#fae19c] border border-[#dfb86c]/40">
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-serif font-bold bg-pine/10 text-fir border border-pine/40">
                     Host
                   </span>
                 ) : null}
               </div>
 
-              <p className="text-[11px] text-[#a89c8d] truncate mt-0.5">
+              <p className="text-xs text-secondary truncate">
                 {isUniversal
-                  ? 'Continuous chat for all collectors &bull; Mention any account with @username'
-                  : `${activeGroup?.members_count || 1} members &bull; Led by @${activeGroup?.leader_username || 'Leader'}`}
+                  ? 'Open to all collectors'
+                  : `${activeGroup?.members_count || 1} members · Led by @${activeGroup?.leader_username || 'Leader'}`}
               </p>
             </div>
           </div>
@@ -238,10 +244,10 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
             {/* Moderation Reports & Bans Trigger */}
             <button
               onClick={() => setShowModerationModal(true)}
-              className="px-2.5 py-1.5 rounded-xl bg-[#241a13] hover:bg-[#322319] text-[#dfd4bf] hover:text-[#fae19c] border border-[#7a5c28]/60 text-xs font-serif font-semibold flex items-center gap-1.5 transition-colors shrink-0 shadow-sm cursor-pointer"
-              title="View Chat Moderation, 5-Report Bans & Safety Logs"
+              className="px-2.5 py-1.5 rounded-xl bg-linen hover:bg-wash text-ink hover:text-fir border border-rule/60 text-xs font-serif font-semibold flex items-center gap-1.5 transition-colors shrink-0 shadow-sm cursor-pointer"
+              title="Chat moderation"
             >
-              <Shield className="w-3.5 h-3.5 text-[#dfb86c]" />
+              <Shield className="w-3.5 h-3.5 text-pine" />
               <span className="hidden sm:inline">Moderation</span>
             </button>
 
@@ -249,23 +255,23 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
             {!isUniversal && activeGroup && (
               <button
                 onClick={() => setShowDetailsModal(true)}
-                className="px-3 py-1.5 rounded-xl bg-[#241a13] hover:bg-[#322319] text-[#dfd4bf] border border-[#7a5c28]/60 text-xs font-serif font-semibold flex items-center gap-1.5 transition-colors shrink-0 shadow-sm cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-linen hover:bg-wash text-ink border border-rule/60 text-xs font-serif font-semibold flex items-center gap-1.5 transition-colors shrink-0 shadow-sm cursor-pointer"
                 title="View Group Details & Settings"
               >
                 {activeGroup.is_leader ? (
                   <>
-                    <Settings className="w-3.5 h-3.5 text-[#dfb86c]" />
-                    <span className="hidden sm:inline">Manage Guild</span>
+                    <Settings className="w-3.5 h-3.5 text-pine" />
+                    <span className="hidden sm:inline">Manage group</span>
                     {activeGroup.pending_requests_count ? (
-                      <span className="w-4 h-4 rounded-full bg-[#dfb86c] text-[#140e08] text-[9px] font-black flex items-center justify-center">
+                      <span className="w-4 h-4 rounded-full bg-pine text-sheet text-[9px] font-bold flex items-center justify-center">
                         {activeGroup.pending_requests_count}
                       </span>
                     ) : null}
                   </>
                 ) : (
                   <>
-                    <Info className="w-3.5 h-3.5 text-[#a89c8d]" />
-                    <span className="hidden sm:inline">Guild Info</span>
+                    <Info className="w-3.5 h-3.5 text-secondary" />
+                    <span className="hidden sm:inline">Group info</span>
                   </>
                 )}
               </button>
@@ -274,34 +280,43 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
         </div>
 
         {/* Messages Feed */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-[#140e0a]">
+        <div className="conversation" ref={feedRef} role="log" aria-label={currentChatName}
+          onScroll={e => {
+            const feed = e.currentTarget;
+            followLatest.current = feed.scrollHeight - feed.clientHeight - feed.scrollTop < 72;
+          }}>
           {loadingMessages ? (
-            <div className="py-24 text-center text-xs text-[#a89c8d] flex flex-col items-center gap-2">
-              <Loader2 className="w-6 h-6 animate-spin text-[#dfb86c]" />
+            <div className="py-24 text-center text-xs text-secondary flex flex-col items-center gap-2">
+              <Loader2 className="w-6 h-6 animate-spin text-pine" />
               Loading conversation...
             </div>
           ) : messages.length === 0 ? (
-            <div className="py-28 text-center text-[#a89c8d] text-xs space-y-2">
-              <Sparkles className="w-8 h-8 mx-auto text-[#dfb86c]/70" />
-              <p className="font-serif font-bold text-[#f7eedd]">Welcome to #{currentChatName}!</p>
-              <p className="text-[#a89c8d] max-w-sm mx-auto">
+            <div className="my-auto px-4 text-center text-secondary text-sm space-y-2">
+              <Sparkles className="w-8 h-8 mx-auto text-pine/70" />
+              <p className="font-serif text-2xl text-ink">Welcome to {currentChatName}</p>
+              <p className="text-secondary max-w-sm mx-auto">
                 {isUniversal
-                  ? 'Start the discussion! Share coin discoveries, ask for grading feedback, or tag a fellow collector with @Username.'
-                  : 'Be the first to say hello and share your latest numismatic acquisitions with your group members.'}
+                  ? 'Share a recent find or ask other collectors for grading advice.'
+                  : 'Say hello and share your latest find.'}
               </p>
             </div>
           ) : (
-            messages.map(msg => (
+            messages.map((msg, index) => (
+              <React.Fragment key={msg.id}>
+              {(index === 0 || new Date(msg.created_at).toDateString() !== new Date(messages[index - 1].created_at).toDateString()) && (
+                <time className="chat-date" dateTime={msg.created_at}>
+                  {new Date(msg.created_at).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })}
+                </time>
+              )}
               <ChatMessageItem
-                key={msg.id}
                 message={msg}
                 currentUser={currentUser}
                 onViewUserProfile={onViewUserCollection}
                 onTagUser={username => setPrefilledMention(username)}
               />
+              </React.Fragment>
             ))
           )}
-          <div ref={messagesEndRef} />
         </div>
 
         {/* Input Bar */}

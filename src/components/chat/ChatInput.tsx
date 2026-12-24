@@ -145,11 +145,11 @@ export const ChatInput: React.FC<ChatInputProps> = ({
   };
 
   return (
-    <div className="p-3 sm:p-4 bg-[#150f0b] border-t border-[#5a4420]/40 relative">
+    <div className="chat-composer p-3 sm:p-4 bg-paper border-t border-rule/40 relative">
       {/* Mention Autocomplete Popup */}
       {mentionQuery !== null && mentionSuggestions.length > 0 && (
-        <div className="absolute bottom-full left-4 mb-2 w-64 bg-[#241a13] border border-[#7a5c28]/80 rounded-2xl shadow-2xl overflow-hidden z-30 divide-y divide-[#5a4420]/40">
-          <div className="px-3 py-1.5 bg-[#19110b] text-[10px] font-serif font-bold text-[#dfb86c] uppercase tracking-wider flex items-center gap-1">
+        <div className="absolute bottom-full left-4 mb-2 w-64 bg-linen border border-rule/80 rounded-2xl shadow-2xl overflow-hidden z-30 divide-y divide-rule/40">
+          <div className="px-3 py-1.5 bg-paper text-[11px] font-serif font-bold text-pine uppercase tracking-wider flex items-center gap-1">
             <AtSign className="w-3 h-3" /> Mention Collector
           </div>
           {mentionSuggestions.map(user => (
@@ -157,15 +157,15 @@ export const ChatInput: React.FC<ChatInputProps> = ({
               key={user.id}
               type="button"
               onClick={() => handleSelectMention(user.username)}
-              className="w-full px-3 py-2 text-left flex items-center gap-2.5 hover:bg-[#322319] transition-colors group cursor-pointer"
+              className="w-full px-3 py-2 text-left flex items-center gap-2.5 hover:bg-wash transition-colors group cursor-pointer"
             >
               <img
                 src={user.profile_photo || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100'}
                 alt={user.username}
                 referrerPolicy="no-referrer"
-                className="w-6 h-6 rounded-full object-cover border border-[#7a5c28]/60"
+                className="w-6 h-6 rounded-full object-cover border border-rule/60"
               />
-              <span className="text-xs font-serif font-bold text-[#f7eedd] group-hover:text-[#fae19c]">
+              <span className="text-xs font-serif font-bold text-ink group-hover:text-fir">
                 @{user.username}
               </span>
             </button>
@@ -175,20 +175,20 @@ export const ChatInput: React.FC<ChatInputProps> = ({
 
       {/* Selected Image Attachment Preview */}
       {imageUrl && (
-        <div className="mb-2 flex items-center gap-2 p-1.5 pl-2 bg-[#1c140f] border border-[#dfb86c]/50 rounded-xl w-fit">
+        <div className="mb-2 flex items-center gap-2 p-1.5 pl-2 bg-paper border border-pine/50 rounded-xl w-fit">
           <img
             src={imageUrl}
             alt="Upload thumbnail"
             referrerPolicy="no-referrer"
-            className="w-10 h-10 object-cover rounded-lg border border-[#7a5c28]/60"
+            className="w-10 h-10 object-cover rounded-lg border border-rule/60"
           />
-          <div className="text-xs text-[#dfd4bf] pr-2">
-            <span className="font-semibold text-[#dfb86c]">Photo attached</span>
+          <div className="text-xs text-ink pr-2">
+            <span className="font-semibold text-pine">Photo attached</span>
           </div>
           <button
             type="button"
             onClick={() => setImageUrl(null)}
-            className="p-1 rounded-lg hover:bg-[#281c14] text-[#a89c8d] hover:text-[#f7eedd] transition-colors cursor-pointer"
+            className="p-1 rounded-lg hover:bg-wash text-secondary hover:text-ink transition-colors cursor-pointer"
             title="Remove photo"
           >
             <X className="w-4 h-4" />
@@ -198,9 +198,9 @@ export const ChatInput: React.FC<ChatInputProps> = ({
 
       {/* Error / Spam Banner */}
       {errorMsg && (
-        <div className="mb-2 p-2 px-3 bg-rose-950/40 border border-rose-500/40 rounded-xl text-xs text-rose-300 flex items-center justify-between">
+        <div className="mb-2 p-2 px-3 bg-rose-100/40 border border-rose-500/40 rounded-xl text-xs text-rose-800 flex items-center justify-between">
           <span>{errorMsg}</span>
-          <button onClick={() => setErrorMsg(null)} className="text-rose-400 hover:text-rose-200 cursor-pointer">
+          <button onClick={() => setErrorMsg(null)} className="text-rose-800 hover:text-rose-800 cursor-pointer">
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -208,16 +208,16 @@ export const ChatInput: React.FC<ChatInputProps> = ({
 
       {/* Chat Banned Block Banner */}
       {isBanActive ? (
-        <div className="p-3 bg-rose-950/40 border border-rose-800/60 rounded-2xl flex items-start gap-3">
-          <AlertTriangle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
-          <div className="text-xs text-rose-200 leading-relaxed flex-1">
-            <div className="font-bold text-rose-300">
+        <div className="p-3 bg-rose-100/40 border border-rose-400/60 rounded-2xl flex items-start gap-3">
+          <AlertTriangle className="w-5 h-5 text-rose-800 shrink-0 mt-0.5" />
+          <div className="text-xs text-rose-800 leading-relaxed flex-1">
+            <div className="font-bold text-rose-800">
               Temporarily Blocked from Messaging in All Chats
             </div>
-            <p className="text-[#a89c8d] mt-0.5">
+            <p className="text-secondary mt-0.5">
               Your account received 5 reports from separate accounts and is restricted from sending messages in all chat groups and Universal Chat.
             </p>
-            <div className="text-[11px] text-rose-300/80 mt-1">
+            <div className="text-[11px] text-rose-800/80 mt-1">
               {currentUser.chat_ban_expires_at ? (
                 <span>Restriction ends on: <strong>{new Date(currentUser.chat_ban_expires_at).toLocaleString()}</strong></span>
               ) : (
@@ -244,8 +244,8 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                 onClick={() => setShowImageModal(true)}
                 className={`p-2.5 rounded-2xl border transition-all cursor-pointer ${
                   imageUrl
-                    ? 'bg-[#dfb86c]/20 border-[#dfb86c] text-[#dfb86c]'
-                    : 'bg-[#221812] border-[#7a5c28]/50 text-[#a89c8d] hover:text-[#dfb86c] hover:bg-[#2d2018]'
+                    ? 'bg-pine/10 border-pine text-pine'
+                    : 'bg-linen border-rule/50 text-secondary hover:text-pine hover:bg-wash'
                 }`}
                 title="Attach Photo or Image URL"
               >
@@ -261,17 +261,17 @@ export const ChatInput: React.FC<ChatInputProps> = ({
               type="text"
               value={inputText}
               onChange={handleInputChange}
-              placeholder={`Message #${channelName} (type @ to tag)...`}
+              placeholder="Write a message…" aria-label={`Message ${channelName}`}
               maxLength={1000}
-              className="w-full px-4 py-2.5 bg-[#140e0a] border border-[#7a5c28]/50 rounded-2xl text-xs sm:text-sm text-[#f7eedd] placeholder-[#a89c8d]/60 focus:outline-none focus:border-[#dfb86c] shadow-inner"
+              className="w-full px-4 py-2.5 bg-sheet border border-rule/50 rounded-2xl text-xs sm:text-sm text-ink placeholder-secondary/60 focus:outline-none focus:border-pine shadow-inner"
             />
           </div>
 
           {/* Send Button */}
           <button
-            type="submit"
+            type="submit" aria-label="Send message"
             disabled={(!inputText.trim() && !imageUrl) || isSending}
-            className="p-2.5 sm:px-4 sm:py-2.5 bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] hover:from-[#fae19c] hover:to-[#dfb86c] text-[#140e08] font-serif font-bold text-xs rounded-2xl shadow-md border border-[#fae19c]/70 disabled:opacity-40 transition-all flex items-center gap-1.5 shrink-0 cursor-pointer"
+            className="p-2.5 sm:px-4 sm:py-2.5 bg-pine hover:bg-fir text-sheet font-bold text-xs rounded-2xl shadow-md border border-fir/70 disabled:opacity-40 transition-all flex items-center gap-1.5 shrink-0 cursor-pointer"
           >
             {isSending ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -287,15 +287,15 @@ export const ChatInput: React.FC<ChatInputProps> = ({
 
       {/* Image Modal (Paste URL or Upload) */}
       {showImageModal && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
-          <div className="w-full max-w-sm bg-gradient-to-b from-[#241a13] to-[#140e0a] border border-[#7a5c28]/70 rounded-3xl p-5 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-scrim/55 backdrop-blur-sm">
+          <div className="w-full max-w-sm bg-paper border border-rule/70 rounded-3xl p-5 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
-              <h4 className="text-sm font-serif font-bold text-[#f7eedd] flex items-center gap-2">
-                <Image className="w-4 h-4 text-[#dfb86c]" /> Attach Coin Image
+              <h4 className="text-sm font-serif font-bold text-ink flex items-center gap-2">
+                <Image className="w-4 h-4 text-pine" /> Attach Coin Image
               </h4>
               <button
                 onClick={() => setShowImageModal(false)}
-                className="text-[#a89c8d] hover:text-[#f7eedd] cursor-pointer"
+                className="text-secondary hover:text-ink cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -306,18 +306,18 @@ export const ChatInput: React.FC<ChatInputProps> = ({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full py-2.5 px-3 bg-[#241a13] hover:bg-[#322319] text-[#f7eedd] text-xs font-serif font-bold rounded-xl transition-colors border border-[#7a5c28]/60 flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-2.5 px-3 bg-linen hover:bg-wash text-ink text-xs font-serif font-bold rounded-xl transition-colors border border-rule/60 flex items-center justify-center gap-2 cursor-pointer"
               >
                 Choose from Camera / Files
               </button>
             </div>
 
             <div className="relative flex items-center justify-center">
-              <span className="bg-[#241a13] px-2 text-[10px] text-[#a89c8d] uppercase tracking-wider z-10 font-serif">
+              <span className="bg-linen px-2 text-[11px] text-secondary uppercase tracking-wider z-10 font-serif">
                 Or enter image URL
               </span>
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-[#5a4420]/40" />
+                <div className="w-full border-t border-rule/40" />
               </div>
             </div>
 
@@ -328,7 +328,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                 value={customImageUrl}
                 onChange={e => setCustomImageUrl(e.target.value)}
                 placeholder="https://images.unsplash.com/..."
-                className="w-full px-3 py-2 bg-[#140e0a] border border-[#7a5c28]/50 rounded-xl text-xs text-[#f7eedd] placeholder-[#a89c8d]/50 focus:outline-none focus:border-[#dfb86c]"
+                className="w-full px-3 py-2 bg-sheet border border-rule/50 rounded-xl text-xs text-ink placeholder-secondary/50 focus:outline-none focus:border-pine"
               />
               <button
                 type="button"
@@ -340,7 +340,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                   }
                 }}
                 disabled={!customImageUrl.trim()}
-                className="w-full py-2 bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] hover:from-[#fae19c] hover:to-[#dfb86c] text-[#140e08] font-serif font-bold text-xs rounded-xl disabled:opacity-50 transition-colors cursor-pointer border border-[#fae19c]/70"
+                className="w-full py-2 bg-pine hover:bg-fir text-sheet font-bold text-xs rounded-xl disabled:opacity-50 transition-colors cursor-pointer border border-fir/70"
               >
                 Use Image URL
               </button>

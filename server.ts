@@ -46,7 +46,7 @@ async function startServer() {
 
     // Facebook Automation publishing queue background runner (runs every 30 seconds)
     setInterval(() => {
-      FacebookAutomationManager.processFacebookQueue().catch((err) => {
+      FacebookAutomationManager.runScheduledPosts().catch((err) => {
         console.error('Facebook background queue runner error:', err);
       });
     }, 30000);

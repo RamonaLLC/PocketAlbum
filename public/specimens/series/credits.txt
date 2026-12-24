@@ -1,0 +1,555 @@
+PocketAlbum | First issues
+
+Photo view gives the nominal mint weight in grams and the composition of the featured first-year type. Weights are rounded. Circulation, proof and later versions may differ. Credits identify the designer of the displayed face or indicate the attribution where uncertain. The introductory quarter programs show a representative first-year design.
+
+Reference guides
+U.S. Mint coin programs and general specifications
+https://www.usmint.gov/learn/coins-and-medals/circulating-coins
+https://www.usmint.gov/learn/coin-and-medal-programs/coin-specifications
+https://www.usmint.gov/news/media-kit/semiq-resources
+https://www.usmint.gov/best-of-the-mint-1916-mercury-dime-gold-coin-and-silver-medal-set-26BM1.html
+
+PCGS CoinFacts and historical specifications
+https://www.pcgs.com/coinfacts
+https://www.pcgs.com/news/early-american-fugio-cent-reclassified-as-regular-issue
+https://www.pcgs.com/coinfacts/coin/1792-h10c/11020
+https://www.pcgs.com/books/silver-dollars/chapter08listings/4
+https://www.pcgs.com/coinfacts/category/4-stella-1879-1880/57
+https://www.pcgs.com/news/the-grant-wood-american-arts-medallion
+
+Smithsonian National Museum of American History, Fugio cent
+https://americanhistory.si.edu/collections/object/nmah_1096631
+
+Heritage Auctions, 1925 gold Norse medal
+https://coins.ha.com/itm/proof-commemorative-gold/1925-medal-norse-gold-pr65-pcgs-cac/a/1219-5518.s
+
+Image credits
+
+Photographs are displayed through a circular or polygonal CSS crop at reduced size. No changes to the files. Each photo retains its own license, including ShareAlike where indicated.
+
+fugio-cents.jpg | Copper Cent of The United States, 1787. 1931.58.536 (Obverse).jpg
+American Numismatic Society
+American Numismatic Society, 1931.58.536 (full-resolution image)
+https://commons.wikimedia.org/wiki/File:Copper_Cent_of_The_United_States,_1787._1931.58.536_(Obverse).jpg
+Public domain
+
+flowing-hair-large-cent.jpg | NNC-US-1793-1C-Flowing Hair Cent (chain) (obverse).jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1793-1C-Flowing_Hair_Cent_(chain)_(obverse).jpg
+Public domain
+
+draped-bust-cent.jpg | 1796 cent obverse.jpg
+Coin: Joseph Wright, Image by Lost Dutchman Rare Coins
+http://www.cointalk.com/threads/1796-us-type-set-au-progressing-nicely.127048/
+https://commons.wikimedia.org/wiki/File:1796_cent_obverse.jpg
+Public domain
+
+classic-head-cent.jpg | Monnaie - Etats-Unis, 1 cent, Philadelphie, 1808 - btv1b113367619 (2 of 2).jpg
+Philadelphie (Etats-Unis ; atelier monétaire). Atelier monétaire
+Bibliothèque nationale de France
+https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis,_1_cent,_Philadelphie,_1808_-_btv1b113367619_(2_of_2).jpg
+Public domain
+
+coronet-head-cent.jpg | Monnaie - Etats-Unis, 1 cent, Philadelphie, 1816 - btv1b113367831 (2 of 2).jpg
+Philadelphie (Etats-Unis ; atelier monétaire). Atelier monétaire
+Bibliothèque nationale de France
+https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis,_1_cent,_Philadelphie,_1816_-_btv1b113367831_(2_of_2).jpg
+Public domain
+
+braided-hair-cent.jpg | 1839 Braided Hair cent obverse.jpg
+Numismatic Guaranty Corporation
+https://www.ngccoin.com/coin-explorer/braided-hair-cents-1839-1857-pscid-120/1839-petite-head-n-8-1c-ms-coinid-814008
+https://commons.wikimedia.org/wiki/File:1839_Braided_Hair_cent_obverse.jpg
+Public domain
+
+flying-eagle-cent.jpg | 1856 cent obv.jpg
+Unknown authorUnknown author
+[1]
+https://commons.wikimedia.org/wiki/File:1856_cent_obv.jpg
+Public domain
+
+indian-cent.jpg | NNC-US-1859-1C-Indian Head Cent (wreath).jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1859-1C-Indian_Head_Cent_(wreath).jpg
+Public domain
+
+lincoln-cent-wheat.jpg | NNC-US-1909-1C-Lincoln Cent (wheat).jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1909-1C-Lincoln_Cent_(wheat).jpg
+Public domain
+
+lincoln-cent-shield.jpg | 2010 cent obverse.jpg
+Designer: Victor David Brenner
+United States Mint photo
+https://commons.wikimedia.org/wiki/File:2010_cent_obverse.jpg
+Public domain
+
+lincoln-cent-2026.jpg | SemiQ-Penny-Obverse-Unc-D.jpg
+United States Mint
+https://commons.wikimedia.org/wiki/File:SemiQ-Penny-Obverse-Unc-D.jpg
+Public domain
+
+silver-commemorative.jpg | 1892 Columbian proof half dollar (obverse).jpg
+Professional Coin Grading Service
+https://www.pcgs.com/coinfacts/coin/1892-50c-columbian-cam/89295
+https://commons.wikimedia.org/wiki/File:1892_Columbian_proof_half_dollar_(obverse).jpg
+Public domain
+
+gold-commemorative.jpg | Louisiana Purchase Jefferson dollar obverse.jpg
+Coin: Charles E. Barber. Image by Lost Dutchman Rare Coins
+http://www.cointalk.com/threads/complete-set-of-gold-commemoratives-minus-the-50s.192568/
+https://commons.wikimedia.org/wiki/File:Louisiana_Purchase_Jefferson_dollar_obverse.jpg
+Public domain
+
+norse-medal.jpg | 1925 Medal Norse Gold commemorative.jpg
+U.S. Mint (medal), Heritage Auctions (image)
+Heritage Auctions Lot 4465, January 2015
+https://commons.wikimedia.org/wiki/File:1925_Medal_Norse_Gold_commemorative.jpg
+Public domain
+
+modern-commemorative-medals.jpg | 1980 Grant Wood One-Ounce Gold Medal.jpg
+Heritage Auctions (image); U.S. Mint (gold commemorative medal)
+Heritage Auctions Lot 4964, 7 November 2014
+https://commons.wikimedia.org/wiki/File:1980_Grant_Wood_One-Ounce_Gold_Medal.jpg
+Public domain
+
+modern-silver-clad-commemoratives.jpg | 1982GeorgeWashingtonCommemorativeHalfDollar1obverse.jpg
+United States Mint
+https://commons.wikimedia.org/wiki/File:1982GeorgeWashingtonCommemorativeHalfDollar1obverse.jpg
+Public domain
+
+modern-gold-commemorative.jpg | 1984 Olympics Gold $10 Obverse.jpg
+United States Mint
+http://www.usmint.gov/historianscorner/index.cfm?action=coinDetail&amp;id=29508
+https://commons.wikimedia.org/wiki/File:1984_Olympics_Gold_$10_Obverse.jpg
+Public domain
+
+2016-centennial-series.jpg | 2016-W Mercury dime gold.jpg
+Professional Coin Grading Service
+https://www.pcgs.com/coinfacts/coin/2016-w-10c-100th-anniversary/597222
+https://commons.wikimedia.org/wiki/File:2016-W_Mercury_dime_gold.jpg
+Public domain
+
+draped-bust-dime.jpg | 1796 dime obverse.jpg
+Coin: Robert Scot, Image by Lost Dutchman Rare Coins
+https://www.cointalk.com/threads/1796-us-type-set-au-progressing-nicely.127048/
+https://commons.wikimedia.org/wiki/File:1796_dime_obverse.jpg
+Public domain
+
+liberty-seated-dime.jpg | Monnaie - Etats-Unis, 1 dime, 1837 - btv1b11336582t (1 of 2).jpg
+Bibliothèque nationale de France
+https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis,_1_dime,_1837_-_btv1b11336582t_(1_of_2).jpg
+Public domain
+
+barber-dime.jpg | NNC-US-1892-10C-Barber Dime.jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1892-10C-Barber_Dime.jpg
+Public domain
+
+mercury-dime.jpg | Screenshot 20211123-150404 1916DMercury.jpg
+United States Mint
+https://commons.wikimedia.org/wiki/File:Screenshot_20211123-150404_1916DMercury.jpg
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0
+
+roosevelt-dime.jpg | Usa-1-dime-1946.jpg
+United States Mint
+https://uk.ucoin.net/table/?country=usa&amp;period=276
+https://commons.wikimedia.org/wiki/File:Usa-1-dime-1946.jpg
+Public domain
+
+roosevelt-dime-2026.jpg | SemiQ-Dime-Reverse-Unc.jpg
+United States Mint
+https://commons.wikimedia.org/wiki/File:SemiQ-Dime-Reverse-Unc.jpg
+Public domain
+
+flowing-hair-dollar.jpeg | Flowing hair dollar.jpeg
+United States Mint, Smithsonian Institution
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:Flowing_hair_dollar.jpeg
+Public domain
+
+draped-bust-dollar.jpg | NNC-US-1795-$1-Draped bust (small eagle).jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1795-$1-Draped_bust_(small_eagle).jpg
+Public domain
+
+gobrecht-dollar.jpg | NNC-US-1836-1$-Gobrecht dollar obverse (plain edge & name) (cropped).jpg
+Designed by Christian Gobrecht for the US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1836-1$-Gobrecht_dollar_obverse_(plain_edge_%26_name)_(cropped).jpg
+Public domain
+
+trade-dollar.jpg | NNC-US-1873-1$-Seated Liberty (Trade dollar).jpg
+Designed by Christian Gobrecht for the US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1873-1$-Seated_Liberty_(Trade_dollar).jpg
+Public domain
+
+morgan-dollar.jpg | NNC-US-1878-CC-1$-Morgan dollar.jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1878-CC-1$-Morgan_dollar.jpg
+Public domain
+
+peace-dollar.jpg | NNC-US-1921-1$-Peace dollar.jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1921-1$-Peace_dollar.jpg
+Public domain
+
+eisenhower-dollar.png | 1 dollar Dwight D. Eisenhower 1971 silver.png
+Windrain
+Own work
+https://commons.wikimedia.org/wiki/File:1_dollar_Dwight_D._Eisenhower_1971_silver.png
+CC0 http://creativecommons.org/publicdomain/zero/1.0/deed.en
+
+susan-b-anthony-dollar.jpg | Susan B. Anthony one dollar coin (1979) (obverse) (54338242571).jpg
+James St. John
+Susan B. Anthony one dollar coin (1979) (obverse)
+https://commons.wikimedia.org/wiki/File:Susan_B._Anthony_one_dollar_coin_(1979)_(obverse)_(54338242571).jpg
+CC BY 2.0 https://creativecommons.org/licenses/by/2.0
+
+presidential-dollar.png | George Washington Presidential $1 Coin obverse.png
+United States Mint
+US Mint Pressroom Image Library.
+https://commons.wikimedia.org/wiki/File:George_Washington_Presidential_$1_Coin_obverse.png
+Public domain
+
+morgan-peace-dollar-reproductions.jpg | 2021 Morgan Commemorative Dollar Obverse.jpg
+www.usmint.gov
+https://commons.wikimedia.org/wiki/File:2021_Morgan_Commemorative_Dollar_Obverse.jpg
+Public domain
+
+draped-bust-5.jpg | NNC-US-1795-G$5-Turban Head (small eagle).jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1795-G$5-Turban_Head_(small_eagle).jpg
+Public domain
+
+draped-bust-10.jpg | NNC-US-1795-G$10-Turban Head (small eagle).jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1795-G$10-Turban_Head_(small_eagle).jpg
+Public domain
+
+draped-bust-2-5.jpg | NNC-US-1796-G$2½-Turban Head (no stars) obverse (cropped).jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1796-G$2%C2%BD-Turban_Head_(no_stars)_obverse_(cropped).jpg
+Public domain
+
+capped-bust-5.jpg | NNC-US-1807-G$5-Capped Bust.jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1807-G$5-Capped_Bust.jpg
+Public domain
+
+capped-bust-2-5.jpg | NNC-US-1808-G$2½-Capped Bust (left) obverse (cropped).jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1808-G$2%C2%BD-Capped_Bust_(left)_obverse_(cropped).jpg
+Public domain
+
+classic-head-2-5.jpg | 1834-quarter-eagle.jpg
+Victoreasley
+Own work
+https://commons.wikimedia.org/wiki/File:1834-quarter-eagle.jpg
+Public domain
+
+classic-head-5.jpg | NNC-US-1834-G$5-Classic Head.jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1834-G$5-Classic_Head.jpg
+Public domain
+
+liberty-head-10.jpg | Monnaie - Etats-Unis, 10 dollars, 1838 - btv1b113364990 (1 of 2).jpg
+Bibliothèque nationale de France
+https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis,_10_dollars,_1838_-_btv1b113364990_(1_of_2).jpg
+Public domain
+
+liberty-head-5.jpg | 1839-C $5 Gold Coin.jpg
+Eric P. Newman Collection, Part V
+Newman Numismatic Portal
+https://commons.wikimedia.org/wiki/File:1839-C_$5_Gold_Coin.jpg
+CC0 http://creativecommons.org/publicdomain/zero/1.0/deed.en
+
+gold-dollar.jpg | NNC-US-1849-G$1-Liberty head (Ty1).jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1849-G$1-Liberty_head_(Ty1).jpg
+Public domain
+
+liberty-head-20.jpg | NNC-US-1849-G$20-Liberty Head (Twenty D.) obverse (cropped).jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1849-G$20-Liberty_Head_(Twenty_D.)_obverse_(cropped).jpg
+Public domain
+
+three-dollar.jpg | NNC-US-1854-G$3-Indian Princess Head obverse (cropped).jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1854-G$3-Indian_Princess_Head_obverse_(cropped).jpg
+Public domain
+
+4-stella.jpg | NNC-US-1879-G$4-Stella Pattern (Flowing Hair).jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1879-G$4-Stella_Pattern_(Flowing_Hair).jpg
+Public domain
+
+indian-10.jpg | NNC-US-1907-G$10-Indian Head (no motto) obverse (cropped).jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1907-G$10-Indian_Head_(no_motto)_obverse_(cropped).jpg
+Public domain
+
+st-gaudens-20.jpg | NNC-US-1907-G$20-Saint Gaudens (Arabic).jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1907-G$20-Saint_Gaudens_(Arabic).jpg
+Public domain
+
+indian-2-5.jpg | NNC-US-1908-G$2½-Indian Head (cropped).jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1908-G$2%C2%BD-Indian_Head_(cropped).jpg
+Public domain
+
+indian-5.jpg | NNC-US-1908-G$5-Indian Head-obverse(cropped).jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1908-G$5-Indian_Head-obverse(cropped).jpg
+Public domain
+
+liberty-cap-half-cent.jpg | NNC-US-1793-½C-Liberty Cap Half Cent (left).jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1793-%C2%BDC-Liberty_Cap_Half_Cent_(left).jpg
+Public domain
+
+draped-bust-half-cent.jpg | 1800 half cent obv.jpg
+Unknown authorUnknown author
+[1]
+https://commons.wikimedia.org/wiki/File:1800_half_cent_obv.jpg
+Public domain
+
+classic-head-half-cent.jpg | Monnaie - Etats-Unis, 1-2 cent, Philadelphie, 1809 - btv1b11336771q (2 of 2).jpg
+Philadelphie (Etats-Unis ; atelier monétaire). Atelier monétaire
+Bibliothèque nationale de France
+https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis,_1-2_cent,_Philadelphie,_1809_-_btv1b11336771q_(2_of_2).jpg
+Public domain
+
+braided-hair-half-cent.jpg | Monnaie - Etats-Unis, 1-2 cent, Philadelphie, 1840 - btv1b11336857z (2 of 2).jpg
+Philadelphie (Etats-Unis ; atelier monétaire). Atelier monétaire
+Bibliothèque nationale de France
+https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis,_1-2_cent,_Philadelphie,_1840_-_btv1b11336857z_(2_of_2).jpg
+Public domain
+
+half-dime-1792.jpg | 1792 Half Disme pattern (Judd-7).jpg
+Professional Coin Grading Service
+https://www.pcgs.com/coinfacts/coin/1792-h10c/11020
+https://commons.wikimedia.org/wiki/File:1792_Half_Disme_pattern_(Judd-7).jpg
+Public domain
+
+flowing-hair-half-dime.jpg | 1794 half dime obv.jpg
+Unknown authorUnknown author
+[1]
+https://commons.wikimedia.org/wiki/File:1794_half_dime_obv.jpg
+Public domain
+
+draped-bust-half-dime.jpg | NNC-US-1796-5C-Draped Bust (small eagle).jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1796-5C-Draped_Bust_(small_eagle).jpg
+Public domain
+
+capped-bust-half-dime.jpg | NNC-US-1829-5C-Capped Bust.jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1829-5C-Capped_Bust.jpg
+Public domain
+
+liberty-seated-half-dime.jpg | NNC-US-1837-5C-Seated Liberty (no stars) obverse (cropped).jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1837-5C-Seated_Liberty_(no_stars)_obverse_(cropped).jpg
+Public domain
+
+draped-bust-half-dollar.jpg | 1796 half dollar obverse 15 stars.jpg
+Coin: Robert Scot, Image by Lost Dutchman Rare Coins
+http://www.cointalk.com/threads/1796-us-type-set-au-progressing-nicely.127048/
+https://commons.wikimedia.org/wiki/File:1796_half_dollar_obverse_15_stars.jpg
+Public domain
+
+liberty-seated-half-dollar.jpg | Monnaie - Etats-Unis, 1-2 dollar, 1839 - btv1b11336568p (1 of 2).jpg
+Bibliothèque nationale de France
+https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis,_1-2_dollar,_1839_-_btv1b11336568p_(1_of_2).jpg
+Public domain
+
+walking-liberty-half-dollar.jpg | 1916-S 50C (obv).jpg
+Heritage Auctions (image); U.S. Mint (coin)
+Heritage Auctions Lot 30580, 23 June 2014
+https://commons.wikimedia.org/wiki/File:1916-S_50C_(obv).jpg
+Public domain
+
+kennedy-half-dollar.jpg | 1964-USA-half-dollar-Kennedy-d.jpg
+Albertomos
+collezione monete Albertomos
+https://commons.wikimedia.org/wiki/File:1964-USA-half-dollar-Kennedy-d.jpg
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0
+
+shield-nickel.jpg | NNC-US-1866-5C-Shield Nickel (rays).jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1866-5C-Shield_Nickel_(rays).jpg
+Public domain
+
+liberty-nickel.jpg | NNC-US-1883-5C-Liberty Nickel (no cents).jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1883-5C-Liberty_Nickel_(no_cents).jpg
+Public domain
+
+buffalo-nickel.jpg | NNC-US-1913-5C-Buffalo Nickel (TyI-mound) obverse (cropped).jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1913-5C-Buffalo_Nickel_(TyI-mound)_obverse_(cropped).jpg
+Public domain
+
+jefferson-nickel.jpg | NNC-US-1938-5C-Jefferson Nickel.jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1938-5C-Jefferson_Nickel.jpg
+Public domain
+
+draped-bust-quarter.jpg | 1796 quarter dollar obv.jpg
+Unknown authorUnknown author
+[1]
+https://commons.wikimedia.org/wiki/File:1796_quarter_dollar_obv.jpg
+Public domain
+
+liberty-seated-quarter.jpg | Monnaie - Etats-Unis, 1-4 dollar, 1838 - btv1b11336575r (1 of 2).jpg
+Bibliothèque nationale de France
+https://commons.wikimedia.org/wiki/File:Monnaie_-_Etats-Unis,_1-4_dollar,_1838_-_btv1b11336575r_(1_of_2).jpg
+Public domain
+
+standing-liberty-quarter.png | 1916 Standing Liberty quarter obverse 1.png
+Lost Dutchman Rare Coins for image, Hermon MacNeil for coin
+http://www.cointalk.com/t79126/ File:1916 Standing Liberty quarter obverse 1.jpg
+https://commons.wikimedia.org/wiki/File:1916_Standing_Liberty_quarter_obverse_1.png
+Public domain
+
+washington-quarter.jpg | 1932 Washington quarter obverse.jpg
+Numismatic Guaranty Corporation
+https://www.ngccoin.com/coin-explorer/washington-quarters-pscid-38/1932-25c-ms-coinid-15790
+https://commons.wikimedia.org/wiki/File:1932_Washington_quarter_obverse.jpg
+Public domain
+
+washington-50-state-quarters.png | 1999 DE Proof.png
+United States Mint
+http://www.usmint.gov/pressroom/index.cfm?flash=yes&amp;action=photo United States Mint Removed background, cropped, and converted to PNG with Macromedia Fireworks.
+https://commons.wikimedia.org/wiki/File:1999_DE_Proof.png
+Public domain
+
+washington-dc-territories-quarters.png | 2009 DC Proof.png
+United States Mint
+http://www.usmint.gov/pressroom/index.cfm?flash=yes&amp;action=photo United States Mint
+https://commons.wikimedia.org/wiki/File:2009_DC_Proof.png
+Public domain
+
+america-the-beautiful-quarters.jpg | 2010-AR-Proof.jpg
+United States Mint
+http://www.usmint.gov/about_the_mint/coinLibrary/#AmericaTheBeautiful
+https://commons.wikimedia.org/wiki/File:2010-AR-Proof.jpg
+Public domain
+
+washington-crossing-delaware-quarter.jpg | United States Quarter Reverse 2021.jpg
+Michael Gaudioso, Benjamin Sowards
+https://www.usmint.gov/coins/coin-medal-programs/circulating-coins/general-george-washington-crossing-the-delaware-quarter
+https://commons.wikimedia.org/wiki/File:United_States_Quarter_Reverse_2021.jpg
+Public domain
+
+quarters-2026-semiquincentennial.jpg | SemiQ-Revolutionary-War-Obverse-Unc-D.jpg
+US Mint for image, Joseph Menna, an employee of the US Mint for design.
+United States Mint
+https://commons.wikimedia.org/wiki/File:SemiQ-Revolutionary-War-Obverse-Unc-D.jpg
+Public domain
+
+twenty-cent.jpg | Obverse of 1875 United States 20c coin.jpg
+Splarka
+Picture by English Wikipedia editor Splarka, originally uploaded there as File:20 cent piece obverse.jpg on 12 April 2005
+https://commons.wikimedia.org/wiki/File:Obverse_of_1875_United_States_20c_coin.jpg
+Public domain
+
+two-cent.jpg | 1864 2C Large Motto Red (obv).jpg
+Heritage Auctions (image); U.S. Mint (coin)
+Heritage Auctions Lot 3411, 7 January 2015
+https://commons.wikimedia.org/wiki/File:1864_2C_Large_Motto_Red_(obv).jpg
+Public domain
+
+three-cent-silver.jpg | NNC-US-1851-3C-Three-Cent, Silver (TyI).jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1851-3C-Three-Cent,_Silver_(TyI).jpg
+Public domain
+
+three-cent-nickel.jpg | NNC-US-1865-3C-Three-Cent, Nickel obverse (cropped).jpg
+US Mint (coin), National Numismatic Collection (photograph by Jaclyn Nash)
+National Numismatic Collection, National Museum of American History
+https://commons.wikimedia.org/wiki/File:NNC-US-1865-3C-Three-Cent,_Nickel_obverse_(cropped).jpg
+Public domain
+
+External references for preview only. These images are linked from their original hosts. Rights remain with their respective owners. Obtain publication permission or substitute licensed images before public distribution.
+
+lincoln-cent-memorial (1959)
+https://s3.amazonaws.com/ngccoin-production/us-coin-explorer-category/2718362-020o.jpg
+
+best-of-the-mint (2026)
+https://cdn.bullionexchanges.com/cdn-cgi/image/width%3D660%2Cheight%3D660%2Cquality%3D60%2Cformat%3Dauto/media/catalog/product/f/r/front_2026_best_of_the_us_mint_1916_mercury_dime_gold_coin_silver_medal_set_w-box_coa__-2.jpg
+
+capped-bust-dime (1809)
+https://s3.amazonaws.com/ngccoin-production/us-coin-explorer/09o.jpg
+
+liberty-seated-dollar (1840)
+https://s3.amazonaws.com/ngccoin-production/us-coin-explorer/5711116-001obvo.jpg
+
+sacagawea-dollar (2000)
+https://i0.wp.com/uscoinnews.com/wp-content/uploads/2021/08/2000-Sacagawea-Dollar-Obverse-Image-Courtesy-of-NGC.jpeg?resize=1024%2C1013&ssl=1
+
+american-innovation-dollar (2018)
+https://www.coinnews.net/wp-content/uploads/2018/12/2018-Uncirculated-American-Innovation-1-Coin-obverse-and-reverse.jpg
+
+liberty-head-2-5 (1840)
+https://s3.amazonaws.com/ngccoin-production/us-coin-explorer/5861336-002obvo.jpg
+
+flowing-hair-half-dollar (1794)
+https://s3.amazonaws.com/ngccoin-production/us-coin-explorer/2037647-002oo.jpg
+
+capped-bust-half-dollar (1807)
+https://s3.amazonaws.com/ngccoin-production/us-coin-explorer/2037647-034oo.jpg
+
+barber-half-dollar (1892)
+https://s3.amazonaws.com/ngccoin-production/us-coin-explorer/675308-004obvo.jpg
+
+franklin-half-dollar (1948)
+https://s3.amazonaws.com/ngccoin-production/us-coin-explorer/5863102-008o.jpg
+
+kennedy-half-dollar-2026 (2026)
+https://i.ebayimg.com/images/g/xboAAeSwp5hpWMzK/s-l500.jpg
+
+jefferson-nickel-2026 (2026)
+https://smyrnacoin.com/cdn/shop/files/2026_Nickel_Obverse_D_9bdc9c67-1ada-40cb-8b4b-f75cadd51822.jpg?v=1776372598&width=1946
+
+capped-bust-quarter (1815)
+https://s3.amazonaws.com/ngccoin-production/coin-grading-guide/Large-Size-Capped-Bust-Quarters-Obverse.jpg
+
+barber-quarter (1892)
+https://learn.apmex.com/wp-content/uploads/2023/09/barber-quarter-obverse.jpg
+
+american-women-quarters (2022)
+https://en.numista.com/catalogue/photos/etats-unis/61cbcd90d0a132.27048672-original.jpg

@@ -222,13 +222,13 @@ export const ColonialsSection: React.FC<ColonialsSectionProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-4 bg-gradient-to-b from-[#241a13] via-[#1c140f] to-[#140e0a] border border-[#7a5c28]/45 p-5 sm:p-6 rounded-3xl shadow-xl shadow-black/70">
+      <div className="flex flex-wrap items-center justify-between gap-4 bg-paper border border-rule/45 p-5 sm:p-6 rounded-3xl shadow-xl shadow-ink/10">
         <div>
-          <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#f7eedd] flex items-center gap-2">
-            <Compass className="w-5 h-5 text-[#dfb86c]" />
+          <h2 className="text-xl sm:text-2xl font-serif font-bold text-ink flex items-center gap-2">
+            <Compass className="w-5 h-5 text-pine" />
             Colonials, Patterns & Territorial Coinage
           </h2>
-          <p className="text-xs text-[#a89c8d] mt-1">
+          <p className="text-xs text-secondary mt-1">
             Early American colonial issues, Territorial gold strikes, and official U.S. Mint trial patterns
           </p>
         </div>
@@ -236,7 +236,7 @@ export const ColonialsSection: React.FC<ColonialsSectionProps> = ({
         {!isReadOnly && (
           <button
             onClick={openAddModal}
-            className="px-4 py-2.5 text-xs font-serif font-bold text-[#140e08] bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] hover:from-[#fae19c] hover:to-[#dfb86c] rounded-xl shadow-md border border-[#fae19c]/70 transition-all flex items-center gap-2 cursor-pointer"
+            className="px-4 py-2.5 text-xs font-serif font-bold text-sheet bg-pine hover:bg-fir rounded-xl shadow-md border border-fir/70 transition-all flex items-center gap-2 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Add {activeCategory} Piece
@@ -245,15 +245,15 @@ export const ColonialsSection: React.FC<ColonialsSectionProps> = ({
       </div>
 
       {/* Main Category Tabs */}
-      <div className="grid grid-cols-3 gap-2 sm:gap-3 bg-[#120d09] p-1.5 rounded-2xl border border-[#5a4420]/40">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3 bg-sheet p-1.5 rounded-2xl border border-rule/40">
         {CATEGORIES.map(cat => (
           <button
             key={cat}
             onClick={() => setActiveCategory(cat)}
             className={`py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-serif font-bold transition-all text-center cursor-pointer ${
               activeCategory === cat
-                ? 'bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] text-[#140e08] shadow-md border border-[#fae19c]/80'
-                : 'text-[#a89c8d] hover:text-[#f7eedd] hover:bg-[#1f150e]'
+                ? 'bg-pine text-sheet shadow-md border border-fir/80'
+                : 'text-secondary hover:text-ink hover:bg-wash'
             }`}
           >
             {cat}
@@ -269,8 +269,8 @@ export const ColonialsSection: React.FC<ColonialsSectionProps> = ({
             onClick={() => setActiveSubcategory(sub)}
             className={`px-3 py-1.5 rounded-xl text-xs font-serif font-semibold whitespace-nowrap border transition-all cursor-pointer shrink-0 ${
               activeSubcategory === sub
-                ? 'bg-[#dfb86c]/20 border-[#dfb86c] text-[#fae19c]'
-                : 'bg-[#18120d] border-[#5a4420]/40 text-[#a89c8d] hover:text-[#f7eedd] hover:bg-[#231a14]'
+                ? 'bg-pine/10 border-pine text-fir'
+                : 'bg-sheet border-rule/40 text-secondary hover:text-ink hover:bg-wash'
             }`}
           >
             {sub}
@@ -280,18 +280,18 @@ export const ColonialsSection: React.FC<ColonialsSectionProps> = ({
 
       {/* Items Gallery */}
       {loading ? (
-        <div className="py-20 text-center text-xs text-[#a89c8d]">Loading historical registry...</div>
+        <div className="py-20 text-center text-xs text-secondary">Loading historical registry...</div>
       ) : items.length === 0 ? (
-        <div className="py-20 text-center bg-[#150f0b]/70 border border-[#5a4420]/40 rounded-3xl p-8">
-          <Compass className="w-12 h-12 text-[#7a5c28] mx-auto mb-3" />
-          <h3 className="text-base font-serif font-bold text-[#f7eedd]">No {activeCategory} Found</h3>
-          <p className="text-xs text-[#a89c8d] max-w-sm mx-auto mt-1 mb-4">
+        <div className="py-20 text-center bg-sheet/70 border border-rule/40 rounded-3xl p-8">
+          <Compass className="w-12 h-12 text-secondary mx-auto mb-3" />
+          <h3 className="text-base font-serif font-bold text-ink">No {activeCategory} Found</h3>
+          <p className="text-xs text-secondary max-w-sm mx-auto mt-1 mb-4">
             No pieces cataloged under {activeSubcategory}. Add your first colonial or pattern specimen!
           </p>
           {!isReadOnly && (
             <button
               onClick={openAddModal}
-              className="px-4 py-2 text-xs font-semibold text-[#dfb86c] bg-[#221812] hover:bg-[#2d2018] border border-[#7a5c28]/60 rounded-xl cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold text-pine bg-linen hover:bg-wash border border-rule/60 rounded-xl cursor-pointer"
             >
               Add {activeCategory} Item
             </button>
@@ -303,7 +303,7 @@ export const ColonialsSection: React.FC<ColonialsSectionProps> = ({
             <div
               key={item.id}
               onClick={() => setInspectingItem(item)}
-              className="group bg-gradient-to-b from-[#221812] to-[#17100b] border border-[#7a5c28]/40 hover:border-[#dfb86c]/70 rounded-2xl overflow-hidden shadow-lg shadow-black/60 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+              className="group bg-sheet border border-rule/40 hover:border-pine/70 rounded-2xl overflow-hidden shadow-lg shadow-ink/10 transition-all duration-200 cursor-pointer flex flex-col justify-between"
             >
               <div>
                 <div className="relative aspect-square w-full overflow-hidden bg-black/60">
@@ -313,54 +313,54 @@ export const ColonialsSection: React.FC<ColonialsSectionProps> = ({
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                  <div className="absolute top-2 left-2 bg-[#120d09]/90 backdrop-blur-sm border border-[#7a5c28]/60 px-2 py-0.5 rounded text-[10px] font-serif font-bold text-[#dfb86c]">
+                  <div className="absolute top-2 left-2 bg-sheet/90 backdrop-blur-sm border border-rule/60 px-2 py-0.5 rounded text-[11px] font-serif font-bold text-pine">
                     {item.subcategory}
                   </div>
                 </div>
 
                 <div className="p-4 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-serif font-bold text-[#dfb86c]">{item.year || 'Undated'}</span>
+                    <span className="text-xs font-serif font-bold text-pine">{item.year || 'Undated'}</span>
                     {item.grade_type === 'graded' ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-serif font-bold px-2 py-0.5 rounded bg-[#dfb86c]/15 text-[#fae19c] border border-[#dfb86c]/30">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-serif font-bold px-2 py-0.5 rounded bg-pine/15 text-fir border border-pine/30">
                         <Award className="w-3 h-3" />
                         {item.tpg} {item.grade}
                       </span>
                     ) : (
-                      <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#18120d] text-[#a89c8d] border border-[#5a4420]/30">
+                      <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-sheet text-secondary border border-rule/30">
                         Raw
                       </span>
                     )}
                   </div>
 
-                  <h3 className="text-sm font-serif font-bold text-[#f7eedd] group-hover:text-[#fae19c] transition-colors line-clamp-2">
+                  <h3 className="text-sm font-serif font-bold text-ink group-hover:text-fir transition-colors line-clamp-2">
                     {item.name}
                   </h3>
 
                   {item.notes && (
-                    <p className="text-xs text-[#a89c8d] line-clamp-2 italic">
+                    <p className="text-xs text-secondary line-clamp-2 italic">
                       "{item.notes}"
                     </p>
                   )}
                 </div>
               </div>
 
-              <div className="p-3 bg-[#120d09]/80 border-t border-[#5a4420]/30 flex items-center justify-between text-xs">
-                <span className="text-[#dfb86c] font-serif font-medium group-hover:text-[#fae19c]">
+              <div className="p-3 bg-sheet/80 border-t border-rule/30 flex items-center justify-between text-xs">
+                <span className="text-pine font-serif font-medium group-hover:text-fir">
                   Inspect Specimen
                 </span>
                 {!isReadOnly && (
                   <div className="flex items-center gap-1.5" onClick={e => e.stopPropagation()}>
                     <button
                       onClick={() => openEditModal(item)}
-                      className="p-1.5 text-[#a89c8d] hover:text-[#dfb86c] rounded hover:bg-[#251a13]"
+                      className="p-1.5 text-secondary hover:text-pine rounded hover:bg-wash"
                       title="Edit"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => handleDelete(item.id)}
-                      className="p-1.5 text-[#a89c8d] hover:text-rose-400 rounded hover:bg-[#251a13]"
+                      className="p-1.5 text-secondary hover:text-rose-800 rounded hover:bg-wash"
                       title="Delete"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -375,23 +375,23 @@ export const ColonialsSection: React.FC<ColonialsSectionProps> = ({
 
       {/* Add / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="bg-gradient-to-b from-[#241a13] to-[#140e0a] border border-[#7a5c28]/60 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-6">
-            <div className="bg-gradient-to-r from-[#241a13] via-[#2d2119] to-[#241a13] border-b border-[#7a5c28]/40 px-6 py-4 flex items-center justify-between">
-              <h3 className="text-lg font-serif font-bold text-[#f7eedd] flex items-center gap-2">
-                <Compass className="w-5 h-5 text-[#dfb86c]" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/55 backdrop-blur-sm p-4 overflow-y-auto">
+          <div className="bg-paper border border-rule/60 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-6">
+            <div className="bg-paper border-b border-rule/40 px-6 py-4 flex items-center justify-between">
+              <h3 className="text-lg font-serif font-bold text-ink flex items-center gap-2">
+                <Compass className="w-5 h-5 text-pine" />
                 {editingItem ? `Edit ${activeCategory} Item` : `Add ${activeCategory} Item`}
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="text-[#a89c8d] hover:text-[#f7eedd] p-1.5 rounded-lg cursor-pointer"
+                className="text-secondary hover:text-ink p-1.5 rounded-lg cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {formError && (
-              <div className="mx-6 mt-4 p-3 bg-red-950/50 border border-red-800 rounded-xl text-xs text-red-300">
+              <div className="mx-6 mt-4 p-3 bg-red-100/50 border border-red-400 rounded-xl text-xs text-red-800">
                 {formError}
               </div>
             )}
@@ -399,13 +399,13 @@ export const ColonialsSection: React.FC<ColonialsSectionProps> = ({
             <form onSubmit={handleSave} className="p-6 space-y-4">
               {/* Subcategory */}
               <div>
-                <label className="block text-xs font-serif font-semibold text-[#dfd4bf] mb-1">
+                <label className="block text-xs font-serif font-semibold text-ink mb-1">
                   Subcategory
                 </label>
                 <select
                   value={formSubcategory}
                   onChange={e => setFormSubcategory(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#140e0a] border border-[#7a5c28]/50 rounded-xl text-sm text-[#f7eedd] focus:outline-none focus:border-[#dfb86c]"
+                  className="w-full px-3 py-2 bg-sheet border border-rule/50 rounded-xl text-sm text-ink focus:outline-none focus:border-pine"
                 >
                   {SUBCATEGORIES[activeCategory]
                     .filter(s => !s.startsWith('All'))
@@ -418,7 +418,7 @@ export const ColonialsSection: React.FC<ColonialsSectionProps> = ({
               {/* Name and Year */}
               <div className="grid grid-cols-3 gap-3">
                 <div className="col-span-2">
-                  <label className="block text-xs font-serif font-semibold text-[#dfd4bf] mb-1">
+                  <label className="block text-xs font-serif font-semibold text-ink mb-1">
                     Piece Name / Description
                   </label>
                   <input
@@ -427,11 +427,11 @@ export const ColonialsSection: React.FC<ColonialsSectionProps> = ({
                     onChange={e => setName(e.target.value)}
                     placeholder="e.g. Connecticut Cent Mailed Bust Left"
                     required
-                    className="w-full px-3 py-2 bg-[#140e0a] border border-[#7a5c28]/50 rounded-xl text-sm text-[#f7eedd] focus:outline-none focus:border-[#dfb86c]"
+                    className="w-full px-3 py-2 bg-sheet border border-rule/50 rounded-xl text-sm text-ink focus:outline-none focus:border-pine"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-serif font-semibold text-[#dfd4bf] mb-1">
+                  <label className="block text-xs font-serif font-semibold text-ink mb-1">
                     Year
                   </label>
                   <input
@@ -439,22 +439,22 @@ export const ColonialsSection: React.FC<ColonialsSectionProps> = ({
                     value={year}
                     onChange={e => setYear(e.target.value)}
                     placeholder="e.g. 1787"
-                    className="w-full px-3 py-2 bg-[#140e0a] border border-[#7a5c28]/50 rounded-xl text-sm text-[#f7eedd] focus:outline-none focus:border-[#dfb86c]"
+                    className="w-full px-3 py-2 bg-sheet border border-rule/50 rounded-xl text-sm text-ink focus:outline-none focus:border-pine"
                   />
                 </div>
               </div>
 
               {/* Condition: Raw vs Graded */}
               <div>
-                <label className="block text-xs font-serif font-semibold text-[#dfd4bf] mb-1">Condition</label>
+                <label className="block text-xs font-serif font-semibold text-ink mb-1">Condition</label>
                 <div className="grid grid-cols-2 gap-3">
                   <button
                     type="button"
                     onClick={() => setGradeType('raw')}
                     className={`py-2 px-3 rounded-xl border text-xs font-serif font-semibold transition-all cursor-pointer ${
                       gradeType === 'raw'
-                        ? 'bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] text-[#140e08] border-[#fae19c]'
-                        : 'bg-[#140e0a] border-[#5a4420]/40 text-[#a89c8d]'
+                        ? 'bg-pine text-sheet border-fir'
+                        : 'bg-sheet border-rule/40 text-secondary'
                     }`}
                   >
                     Raw
@@ -464,8 +464,8 @@ export const ColonialsSection: React.FC<ColonialsSectionProps> = ({
                     onClick={() => setGradeType('graded')}
                     className={`py-2 px-3 rounded-xl border text-xs font-serif font-semibold transition-all cursor-pointer ${
                       gradeType === 'graded'
-                        ? 'bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] text-[#140e08] border-[#fae19c]'
-                        : 'bg-[#140e0a] border-[#5a4420]/40 text-[#a89c8d]'
+                        ? 'bg-pine text-sheet border-fir'
+                        : 'bg-sheet border-rule/40 text-secondary'
                     }`}
                   >
                     Graded (Certified)
@@ -475,13 +475,13 @@ export const ColonialsSection: React.FC<ColonialsSectionProps> = ({
 
               {/* Graded Details */}
               {gradeType === 'graded' && (
-                <div className="grid grid-cols-2 gap-3 p-3 bg-[#120d09] rounded-xl border border-[#5a4420]/40">
+                <div className="grid grid-cols-2 gap-3 p-3 bg-sheet rounded-xl border border-rule/40">
                   <div>
-                    <label className="block text-xs text-[#a89c8d] mb-1">TPG Service</label>
+                    <label className="block text-xs text-secondary mb-1">TPG Service</label>
                     <select
                       value={tpg}
                       onChange={e => setTpg(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-[#1a120c] border border-[#7a5c28]/50 rounded-lg text-xs text-[#f7eedd]"
+                      className="w-full px-3 py-1.5 bg-paper border border-rule/50 rounded-lg text-xs text-ink"
                     >
                       <option value="PCGS">PCGS</option>
                       <option value="NGC">NGC</option>
@@ -490,13 +490,13 @@ export const ColonialsSection: React.FC<ColonialsSectionProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs text-[#a89c8d] mb-1">Grade</label>
+                    <label className="block text-xs text-secondary mb-1">Grade</label>
                     <input
                       type="text"
                       value={grade}
                       onChange={e => setGrade(e.target.value)}
                       placeholder="e.g. AU-55, MS-63"
-                      className="w-full px-3 py-1.5 bg-[#1a120c] border border-[#7a5c28]/50 rounded-lg text-xs text-[#f7eedd]"
+                      className="w-full px-3 py-1.5 bg-paper border border-rule/50 rounded-lg text-xs text-ink"
                     />
                   </div>
                 </div>
@@ -505,7 +505,7 @@ export const ColonialsSection: React.FC<ColonialsSectionProps> = ({
               {/* Photos */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-serif font-semibold text-[#f7eedd]">Photos ({photos.length})</label>
+                  <label className="text-xs font-serif font-semibold text-ink">Photos ({photos.length})</label>
                   <div className="flex items-center gap-2">
                     <input
                       ref={cameraInputRef}
@@ -518,7 +518,7 @@ export const ColonialsSection: React.FC<ColonialsSectionProps> = ({
                     <button
                       type="button"
                       onClick={() => cameraInputRef.current?.click()}
-                      className="text-xs text-[#dfb86c] hover:text-[#fae19c] font-semibold flex items-center gap-1 bg-[#281c14] border border-[#7a5c28]/60 px-2 py-1 rounded-lg cursor-pointer"
+                      className="text-xs text-pine hover:text-fir font-semibold flex items-center gap-1 bg-linen border border-rule/60 px-2 py-1 rounded-lg cursor-pointer"
                     >
                       <Camera className="w-3.5 h-3.5" /> Take Photo
                     </button>
@@ -534,16 +534,16 @@ export const ColonialsSection: React.FC<ColonialsSectionProps> = ({
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="text-xs text-[#f7eedd] hover:text-white font-semibold flex items-center gap-1 bg-[#281c14] border border-[#7a5c28]/60 px-2 py-1 rounded-lg cursor-pointer"
+                      className="text-xs text-ink hover:text-fir font-semibold flex items-center gap-1 bg-linen border border-rule/60 px-2 py-1 rounded-lg cursor-pointer"
                     >
-                      <Upload className="w-3.5 h-3.5 text-[#dfb86c]" /> Upload Photo
+                      <Upload className="w-3.5 h-3.5 text-pine" /> Upload Photo
                     </button>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-4 gap-2 p-2.5 bg-[#120d09] border border-[#7a5c28]/40 rounded-xl min-h-[50px]">
+                <div className="grid grid-cols-4 gap-2 p-2.5 bg-sheet border border-rule/40 rounded-xl min-h-[50px]">
                   {photos.length === 0 ? (
-                    <div className="col-span-4 py-2 text-center text-xs text-[#a89c8d] italic">
+                    <div className="col-span-4 py-2 text-center text-xs text-secondary italic">
                       No photos added yet
                     </div>
                   ) : (
@@ -552,12 +552,12 @@ export const ColonialsSection: React.FC<ColonialsSectionProps> = ({
                         key={idx}
                         onClick={() => setMainPhoto(p)}
                         className={`relative aspect-square rounded-lg overflow-hidden border-2 cursor-pointer ${
-                          p === mainPhoto ? 'border-[#dfb86c]' : 'border-[#5a4420]/60'
+                          p === mainPhoto ? 'border-pine' : 'border-rule/60'
                         }`}
                       >
                         <img src={p} alt="" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                         {p === mainPhoto && (
-                          <span className="absolute top-1 left-1 bg-[#dfb86c] text-[#140e08] text-[9px] font-bold px-1 rounded">
+                          <span className="absolute top-1 left-1 bg-pine text-sheet text-[9px] font-bold px-1 rounded">
                             Main
                           </span>
                         )}
@@ -569,7 +569,7 @@ export const ColonialsSection: React.FC<ColonialsSectionProps> = ({
 
               {/* Notes */}
               <div>
-                <label className="block text-xs font-serif font-semibold text-[#dfd4bf] mb-1">
+                <label className="block text-xs font-serif font-semibold text-ink mb-1">
                   Provenance / Notes
                 </label>
                 <textarea
@@ -577,22 +577,22 @@ export const ColonialsSection: React.FC<ColonialsSectionProps> = ({
                   onChange={e => setNotes(e.target.value)}
                   placeholder="e.g. Ex-Norweb collection, rich mahogany patina..."
                   rows={2}
-                  className="w-full px-3 py-2 bg-[#140e0a] border border-[#7a5c28]/50 rounded-xl text-sm text-[#f7eedd] focus:outline-none focus:border-[#dfb86c] resize-none"
+                  className="w-full px-3 py-2 bg-sheet border border-rule/50 rounded-xl text-sm text-ink focus:outline-none focus:border-pine resize-none"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#5a4420]/40">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-rule/40">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 text-xs font-medium text-[#a89c8d] hover:text-[#f7eedd] cursor-pointer"
+                  className="px-4 py-2 text-xs font-medium text-secondary hover:text-ink cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="px-5 py-2 text-xs font-serif font-bold text-[#140e08] bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] hover:from-[#fae19c] hover:to-[#dfb86c] rounded-xl shadow cursor-pointer border border-[#fae19c]/70"
+                  className="px-5 py-2 text-xs font-serif font-bold text-sheet bg-pine hover:bg-fir rounded-xl shadow cursor-pointer border border-fir/70"
                 >
                   {isSaving ? 'Saving...' : (editingItem ? 'Save Changes' : 'Save Piece')}
                 </button>
@@ -604,23 +604,23 @@ export const ColonialsSection: React.FC<ColonialsSectionProps> = ({
 
       {/* Inspect Specimen Modal */}
       {inspectingItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
-          <div className="bg-gradient-to-b from-[#241a13] to-[#140e0a] border border-[#7a5c28]/60 rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden">
-            <div className="bg-[#19110b] border-b border-[#7a5c28]/40 px-6 py-4 flex items-center justify-between">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/55 backdrop-blur-sm p-4">
+          <div className="bg-paper border border-rule/60 rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden">
+            <div className="bg-paper border-b border-rule/40 px-6 py-4 flex items-center justify-between">
               <div>
-                <span className="text-xs font-serif font-semibold text-[#dfb86c] uppercase">{inspectingItem.category} &bull; {inspectingItem.subcategory}</span>
-                <h3 className="text-lg font-serif font-bold text-[#f7eedd]">{inspectingItem.name}</h3>
+                <span className="text-xs font-serif font-semibold text-pine uppercase">{inspectingItem.category} &bull; {inspectingItem.subcategory}</span>
+                <h3 className="text-lg font-serif font-bold text-ink">{inspectingItem.name}</h3>
               </div>
               <button
                 onClick={() => setInspectingItem(null)}
-                className="text-[#a89c8d] hover:text-[#f7eedd] p-1.5 rounded-lg cursor-pointer"
+                className="text-secondary hover:text-ink p-1.5 rounded-lg cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <div className="p-6 space-y-4">
-              <div className="w-full aspect-square max-w-xs mx-auto rounded-full overflow-hidden bg-black border-2 border-[#7a5c28]/60 shadow-xl">
+              <div className="w-full aspect-square max-w-xs mx-auto rounded-full overflow-hidden bg-black border-2 border-rule/60 shadow-xl">
                 <img
                   src={inspectingItem.main_photo}
                   alt={inspectingItem.name}
@@ -629,31 +629,31 @@ export const ColonialsSection: React.FC<ColonialsSectionProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3 bg-[#150f0b]/80 p-4 rounded-xl border border-[#5a4420]/40 text-xs">
+              <div className="grid grid-cols-2 gap-3 bg-sheet/80 p-4 rounded-xl border border-rule/40 text-xs">
                 <div>
-                  <span className="text-[#a89c8d] block">Year:</span>
-                  <span className="text-sm font-serif font-bold text-[#f7eedd]">{inspectingItem.year || 'Undated'}</span>
+                  <span className="text-secondary block">Year:</span>
+                  <span className="text-sm font-serif font-bold text-ink">{inspectingItem.year || 'Undated'}</span>
                 </div>
                 <div>
-                  <span className="text-[#a89c8d] block">Condition:</span>
-                  <span className="text-sm font-serif font-bold text-[#dfb86c]">
+                  <span className="text-secondary block">Condition:</span>
+                  <span className="text-sm font-serif font-bold text-pine">
                     {inspectingItem.grade_type === 'graded' ? `${inspectingItem.tpg} ${inspectingItem.grade}` : 'Raw'}
                   </span>
                 </div>
               </div>
 
               {inspectingItem.notes && (
-                <div className="p-3 bg-[#150f0b]/80 rounded-xl border border-[#5a4420]/40 text-xs">
-                  <span className="text-[#dfb86c] font-semibold block mb-1">Notes & Provenance:</span>
-                  <p className="text-[#dfd4bf] italic">"{inspectingItem.notes}"</p>
+                <div className="p-3 bg-sheet/80 rounded-xl border border-rule/40 text-xs">
+                  <span className="text-pine font-semibold block mb-1">Notes & Provenance:</span>
+                  <p className="text-ink italic">"{inspectingItem.notes}"</p>
                 </div>
               )}
             </div>
 
-            <div className="bg-[#19110b] px-6 py-3 border-t border-[#7a5c28]/40 flex items-center justify-between">
+            <div className="bg-paper px-6 py-3 border-t border-rule/40 flex items-center justify-between">
               <button
                 onClick={() => setInspectingItem(null)}
-                className="text-xs text-[#a89c8d] hover:text-[#f7eedd] cursor-pointer"
+                className="text-xs text-secondary hover:text-ink cursor-pointer"
               >
                 Close
               </button>
@@ -664,7 +664,7 @@ export const ColonialsSection: React.FC<ColonialsSectionProps> = ({
                     setInspectingItem(null);
                     openEditModal(item);
                   }}
-                  className="px-3 py-1.5 text-xs font-semibold text-[#140e08] bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] hover:from-[#fae19c] hover:to-[#dfb86c] border border-[#fae19c]/70 rounded-lg cursor-pointer"
+                  className="px-3 py-1.5 text-xs font-semibold text-sheet bg-pine hover:bg-fir border border-fir/70 rounded-lg cursor-pointer"
                 >
                   Edit Item
                 </button>

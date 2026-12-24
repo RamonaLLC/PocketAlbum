@@ -1,129 +1,97 @@
-import React from 'react';
-import { CollectionItem, CoinIssue, CoinSeries } from '../types.ts';
-import { X, Plus, Sparkles, Award } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ChevronRight, Layers, Plus, X } from 'lucide-react';
+import type { CoinIssue, CollectionItem } from '../types';
+import { gradeLabel } from '../albumSlots';
+import { varietyLabel } from '../varietyTypes';
+import { CoinPhoto, coinPhotos, mintNames } from './CoinPhoto';
 
-interface MultipleCoinsPickerModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  issue: CoinIssue;
-  series: CoinSeries;
+interface Props {
+  title: string;
+  seriesName: string;
   coins: CollectionItem[];
+  dates?: CoinIssue[];
+  onClose: () => void;
   onSelectCoin: (coin: CollectionItem) => void;
-  onAddNewCoin: () => void;
-  isReadOnly?: boolean;
+  onSelectDate: (issue: CoinIssue) => void;
+  onAdd?: () => void;
 }
 
-export const MultipleCoinsPickerModal: React.FC<MultipleCoinsPickerModalProps> = ({
-  isOpen,
-  onClose,
-  issue,
-  series,
-  coins,
-  onSelectCoin,
-  onAddNewCoin,
-  isReadOnly = false,
+export const MultipleCoinsPickerModal: React.FC<Props> = ({
+  title, seriesName, coins, dates, onClose, onSelectCoin, onSelectDate, onAdd,
 }) => {
-  if (!isOpen) return null;
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [query, setQuery] = useState('');
+  useEffect(() => {
+    const el = dialog.current!;
+    el.showModal();
+    return () => el.close();
+  }, []);
+  const matches = dates?.filter(issue => {
+    const label = [issue.year + '-' + (issue.mint || 'P'), issue.issue_name, issue.mint_facility_name].join(' ');
+    return label.toLowerCase().includes(query.trim().toLowerCase());
+  });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-4">
-      <div className="bg-gradient-to-b from-[#241a13] to-[#140e0a] border border-[#7a5c28]/70 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-        {/* Header */}
-        <div className="bg-[#19110b] border-b border-[#7a5c28]/40 px-6 py-4 flex items-center justify-between">
-          <div>
-            <h3 className="text-lg font-serif font-bold text-[#f7eedd] flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#dfb86c]" />
-              Multiple Specimens for {issue.issue_name}
-            </h3>
-            <p className="text-xs text-[#a89c8d]">
-              {series.name} • {coins.length} individual examples in this slot
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            className="text-[#a89c8d] hover:text-[#f7eedd] p-1.5 rounded-lg hover:bg-[#251a13] transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* List of coins */}
-        <div className="p-6 space-y-3 max-h-[60vh] overflow-y-auto">
-          {coins.map((coin, index) => (
-            <div
-              key={coin.id}
-              onClick={() => onSelectCoin(coin)}
-              className="group flex items-center gap-4 p-3.5 bg-[#1a130e] hover:bg-[#281c14] border border-[#5a4420]/50 hover:border-[#dfb86c] rounded-xl cursor-pointer transition-all shadow-sm"
-            >
-              {/* Thumbnail */}
-              <div className="w-14 h-14 rounded-full overflow-hidden bg-[#120d09] border-2 border-[#7a5c28]/60 shrink-0 shadow-inner flex items-center justify-center">
-                <img
-                  src={coin.main_photo}
-                  alt={`${issue.issue_name} Example ${index + 1}`}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                />
-              </div>
-
-              {/* Info */}
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between">
-                  <h4 className="text-sm font-serif font-bold text-[#f7eedd] truncate">
-                    Specimen #{index + 1}: {issue.issue_name}
-                  </h4>
-                  {coin.condition_type === 'graded' ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-serif font-bold bg-[#dfb86c]/20 text-[#fae19c] border border-[#dfb86c]/40">
-                      <Award className="w-3 h-3 text-[#dfb86c]" />
-                      {coin.tpg} {coin.grade}
-                    </span>
-                  ) : (
-                    <span className="px-2 py-0.5 rounded text-xs font-serif font-medium bg-[#241a13] text-[#dfd4bf] border border-[#5a4420]/40">
-                      Raw
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-2 mt-1 text-xs text-[#a89c8d]">
-                  <span>Variety: {coin.variety_name || 'Normal Strike'}</span>
-                  {coin.photos && coin.photos.length > 1 && (
-                    <span>• {coin.photos.length} photos</span>
-                  )}
-                </div>
-                {coin.notes && (
-                  <p className="text-xs text-[#a89c8d] truncate mt-0.5 italic">
-                    "{coin.notes}"
-                  </p>
-                )}
-              </div>
+    <dialog ref={dialog} className="coin-stack-dialog" aria-labelledby="stack-title"
+      onCancel={onClose} onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="stack-panel">
+        <div className="p-4 border-b border-rule/40">
+          <div className="flex gap-3 justify-between items-start">
+            <div>
+              <p className="text-xs text-pine font-bold flex items-center gap-1.5"><Layers size={14} />{seriesName}</p>
+              <h2 id="stack-title" className="font-serif font-bold text-xl mt-1">{title}</h2>
             </div>
-          ))}
-        </div>
-
-        {/* Footer */}
-        <div className="bg-[#120d09] border-t border-[#5a4420]/30 px-6 py-3 flex items-center justify-between">
-          {!isReadOnly ? (
-            <button
-              onClick={() => {
-                onClose();
-                onAddNewCoin();
-              }}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-serif font-bold text-[#fae19c] bg-gradient-to-r from-[#dfb86c]/20 to-[#b88c3a]/20 hover:from-[#dfb86c]/30 hover:to-[#b88c3a]/30 border border-[#dfb86c]/50 rounded-xl transition-colors cursor-pointer"
-            >
-              <Plus className="w-4 h-4 text-[#dfb86c]" />
-              Add Another Specimen to this Slot
+            <button className="p-2 rounded-xl hover:bg-wash" aria-label={dates ? 'Close date picker' : 'Close stack'} onClick={onClose}>
+              <X size={19} />
             </button>
-          ) : (
-            <div />
-          )}
-
-          <button
-            onClick={onClose}
-            className="px-4 py-2 text-xs font-serif font-semibold text-[#dfd4bf] hover:text-[#f7eedd] hover:bg-[#241a13] rounded-xl transition-colors cursor-pointer border border-[#5a4420]/40"
-          >
-            Close
-          </button>
+          </div>
+          {dates && <input autoFocus type="search" aria-label="Find a date or mint" placeholder="Find a date or mint"
+            className="mt-3 w-full bg-sheet border border-rule rounded-xl px-3 py-2 text-sm"
+            value={query} onChange={e => setQuery(e.target.value)} />}
         </div>
+        <div className="p-3 space-y-2 overflow-y-auto overscroll-contain min-h-0">
+          {matches ? (
+            matches.length ? matches.map(issue => (
+              <button key={issue.id} className="stack-row" onClick={() => onSelectDate(issue)}>
+                <strong className="text-sm flex-1">{issue.issue_name}</strong>
+                <ChevronRight size={16} />
+              </button>
+            )) : <p className="p-4 text-sm text-secondary">No matching dates or mints.</p>
+          ) : coins.map((coin, index) => {
+            const photos = coinPhotos(coin).length;
+            const name = coin.error_name || (coin.entry_kind === 'variety' ? varietyLabel(coin) : '');
+            const date = coin.year + (coin.mint && coin.mint !== 'P' ? '-' + coin.mint : '');
+            const description = coin.issue_name?.replace(/^\d{4}(?:-[A-Z]{1,2}\b)?\s*(?:—\s*)?/, '')
+              .replace(/^\((.*)\)$/, '$1');
+            return (
+              <button key={coin.id} className="stack-row" onClick={() => onSelectCoin(coin)}>
+                <span aria-hidden="true" className="size-16 shrink-0 rounded-full overflow-hidden border border-rule/50">
+                  <CoinPhoto coin={coin} className="w-full h-full object-cover" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-2 flex-wrap">
+                    <strong className="font-serif text-lg">{date}</strong>
+                    <span className="text-xs font-bold text-pine bg-wash rounded-lg px-2 py-1">{gradeLabel(coin)}</span>
+                  </span>
+                  <span className="block text-sm font-semibold wrap-anywhere">{name || description || mintNames[coin.mint || 'P'] || seriesName}</span>
+                  <span className="block text-xs text-secondary mt-1">
+                    #{index + 1} · {photos ? photos + (photos === 1 ? ' photo' : ' photos') : 'No photo'}
+                    {coin.certification_number && ' · Cert. ' + coin.certification_number}
+                  </span>
+                  {coin.notes && <span className="block text-xs italic text-secondary mt-1 truncate">{coin.notes}</span>}
+                </span>
+                <ChevronRight size={16} className="shrink-0 text-pine" />
+              </button>
+            );
+          })}
+        </div>
+        {onAdd && !dates && (
+          <div className="border-t border-rule/40 p-3">
+            <button className="flex items-center justify-center gap-2 rounded-xl bg-pine text-sheet font-bold text-sm w-full py-3"
+              onClick={onAdd}><Plus size={16} />Add another coin</button>
+          </div>
+        )}
       </div>
-    </div>
+    </dialog>
   );
 };

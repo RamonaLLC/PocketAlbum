@@ -1,13 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { Denomination, CoinSeries } from '../types.ts';
+import { AlbumLayout, Denomination, CoinSeries } from '../types.ts';
 import { fetchDenominations, fetchSeriesByDenomination, fetchSeriesById } from '../utils/api.ts';
 import { CoinAlbum } from './CoinAlbum.tsx';
-import { Coins, ChevronRight, Sparkles, Layers } from 'lucide-react';
+import { SeriesButton } from './SeriesButton';
+import { Coins, Layers } from 'lucide-react';
 
 interface CoinsExplorerProps {
+  layout?: AlbumLayout;
+  refreshKey?: number;
+  photoMode?: boolean;
   ownerId?: string;
   userId?: string;
   isReadOnly?: boolean;
+  viewerId?: string;
   onCollectionUpdated?: () => void;
   forceDenominationId?: string;
   categoryTitle?: string;
@@ -17,9 +22,13 @@ interface CoinsExplorerProps {
 }
 
 export const CoinsExplorer: React.FC<CoinsExplorerProps> = ({
+  layout,
+  refreshKey,
+  photoMode = false,
   ownerId,
   userId,
   isReadOnly = false,
+  viewerId,
   onCollectionUpdated,
   forceDenominationId,
   categoryTitle,
@@ -32,6 +41,7 @@ export const CoinsExplorer: React.FC<CoinsExplorerProps> = ({
   const [selectedDenom, setSelectedDenom] = useState<Denomination | null>(null);
   const [seriesList, setSeriesList] = useState<CoinSeries[]>([]);
   const [selectedSeries, setSelectedSeries] = useState<CoinSeries | null>(null);
+  const seriesListRef = React.useRef<HTMLDivElement>(null);
   const [loadingDenoms, setLoadingDenoms] = useState(true);
   const [loadingSeries, setLoadingSeries] = useState(false);
 
@@ -105,13 +115,18 @@ export const CoinsExplorer: React.FC<CoinsExplorerProps> = ({
   if (selectedSeries && selectedDenom) {
     return (
       <CoinAlbum
+        layout={layout}
+        refreshKey={refreshKey}
+        viewerId={viewerId}
         series={selectedSeries}
         denomination={selectedDenom}
         ownerId={effectiveOwnerId}
+        onCollectionUpdated={onCollectionUpdated}
         isReadOnly={isReadOnly}
         onBackToSeriesList={() => {
           setSelectedSeries(null);
           onClearTargetSeries?.();
+          requestAnimationFrame(() => seriesListRef.current?.scrollIntoView({ block: 'start' }));
         }}
       />
     );
@@ -120,19 +135,19 @@ export const CoinsExplorer: React.FC<CoinsExplorerProps> = ({
   return (
     <div className="space-y-6">
       {/* Denominations: Bubble-style selection boxes (or Commemoratives header) */}
-      <div className="bg-gradient-to-b from-[#241a13] via-[#1c140f] to-[#140e0a] border border-[#7a5c28]/45 rounded-3xl p-5 sm:p-6 shadow-2xl shadow-black/80">
-        <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+      <div className="denomination-picker bg-linen/50 border border-rule/45 rounded-2xl p-4 sm:p-6">
+        <div className="series-heading flex items-center justify-between mb-4 flex-wrap gap-2">
           <div>
-            <h2 className="text-sm sm:text-base font-serif font-bold uppercase tracking-wider text-[#dfb86c] flex items-center gap-2">
-              <Coins className="w-4 h-4 text-[#dfb86c]" />
-              {categoryTitle || 'Select Denomination'}
+            <h2 className="text-xl sm:text-2xl font-serif font-semibold tracking-tight text-ink flex items-center gap-2">
+              <Coins className="w-4 h-4 text-pine" />
+              {categoryTitle || 'Denominations'}
             </h2>
-            <p className="text-xs text-[#a89c8d] mt-0.5">
-              {categorySubtitle || 'Choose a coin denomination to explore official Albums!'}
+            <p className="text-xs text-secondary mt-0.5">
+              {categorySubtitle || 'Choose a denomination to browse its series.'}
             </p>
           </div>
           {selectedDenom && !forceDenominationId && (
-            <span className="text-xs font-semibold px-3 py-1 bg-[#281c14] text-[#dfb86c] border border-[#7a5c28]/60 rounded-full shadow-sm">
+            <span className="text-xs font-semibold px-3 py-1 bg-linen text-pine border border-rule/60 rounded-full shadow-sm">
               Active: {selectedDenom.name}
             </span>
           )}
@@ -141,7 +156,7 @@ export const CoinsExplorer: React.FC<CoinsExplorerProps> = ({
         {/* If this is NOT a forced single category like Commemoratives, display denomination selector */}
         {!forceDenominationId && (
           loadingDenoms ? (
-            <div className="py-6 text-center text-xs text-[#a89c8d]">Loading denominations...</div>
+            <div className="series-loading py-6 text-center text-xs text-secondary">Loading denominations...</div>
           ) : (
             <div className="flex flex-wrap gap-2 sm:gap-2.5">
               {denominations.map((denom) => {
@@ -152,15 +167,15 @@ export const CoinsExplorer: React.FC<CoinsExplorerProps> = ({
                     onClick={() => setSelectedDenom(denom)}
                     className={`group relative px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center gap-2 shadow-sm ${
                       isSelected
-                        ? 'bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] border-[#fae19c] text-[#140e08] shadow-[#dfb86c]/20 shadow-md font-bold scale-102'
-                        : 'bg-[#18120d] border-[#5a4420]/50 text-[#dfd4bf] hover:text-[#fae19c] hover:border-[#7a5c28] hover:bg-[#231a14]'
+                        ? 'bg-pine border-fir text-sheet shadow-pine/20 shadow-md font-bold scale-102'
+                        : 'bg-sheet border-rule/50 text-ink hover:text-fir hover:border-rule hover:bg-wash'
                     }`}
                   >
                     <span
-                      className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black border transition-colors ${
+                      className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold border transition-colors ${
                         isSelected
-                          ? 'bg-[#140e08] text-[#dfb86c] border-[#8f6d33]'
-                          : 'bg-[#281c14] text-[#a89c8d] border-[#5a4420]/60 group-hover:border-[#dfb86c] group-hover:text-[#fae19c]'
+                          ? 'bg-sheet text-pine border-brass'
+                          : 'bg-linen text-secondary border-rule/60 group-hover:border-pine group-hover:text-fir'
                       }`}
                     >
                       {denom.icon_label || '$'}
@@ -176,68 +191,43 @@ export const CoinsExplorer: React.FC<CoinsExplorerProps> = ({
 
       {/* Series Grid belonging to the selected Denomination */}
       {selectedDenom && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
+        <div ref={seriesListRef} className="space-y-4 scroll-mt-3">
+          <div className="series-heading flex items-center justify-between gap-2">
             <div>
-              <h3 className="text-base sm:text-lg font-serif font-bold text-[#f7eedd] flex items-center gap-2 tracking-wide">
-                <Layers className="w-4 h-4 text-[#dfb86c]" />
+              <h3 className="text-base sm:text-lg font-serif font-bold text-ink flex items-center gap-2 tracking-wide">
+                <Layers className="w-4 h-4 text-pine" />
                 {selectedDenom.name} Series
               </h3>
-              <p className="text-xs text-[#a89c8d]">
-                Click any coin series to open its official interactive album
+              <p className="text-xs text-secondary">
+                {photoMode ? 'Select a coin to open its album.' : 'Select a series to open its album.'}
               </p>
             </div>
-            <span className="text-xs text-[#a89c8d] font-medium bg-[#1a130e] px-2.5 py-1 rounded-lg border border-[#5a4420]/50">
+            <span className="text-xs text-secondary font-medium bg-paper px-2.5 py-1 rounded-lg border border-rule/50">
               {seriesList.length} Series
             </span>
           </div>
 
           {loadingSeries ? (
-            <div className="py-12 text-center text-xs text-[#a89c8d]">
-              <div className="inline-block w-6 h-6 border-2 border-[#dfb86c] border-t-transparent rounded-full animate-spin mb-2" />
+            <div className="series-loading py-12 text-center text-xs text-secondary">
+              <div className="inline-block w-6 h-6 border-2 border-pine border-t-transparent rounded-full animate-spin mb-2" />
               <p>Loading coin series...</p>
             </div>
           ) : seriesList.length === 0 ? (
-            <div className="py-12 text-center text-[#a89c8d] text-xs bg-[#16110d] rounded-2xl border border-[#5a4420]/40">
+            <div className="py-12 text-center text-secondary text-xs bg-sheet rounded-2xl border border-rule/40">
               No series found for this category.
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4">
-              {seriesList.map((series) => {
-                const yearRange = `${series.start_year}–${series.end_year > 2024 ? 'Present' : series.end_year}`;
-                return (
-                  <button
-                    key={series.id}
-                    onClick={() => setSelectedSeries(series)}
-                    className="group text-left p-4 sm:p-5 rounded-2xl bg-gradient-to-b from-[#261c15] via-[#1f1610] to-[#17100b] hover:from-[#31241b] hover:to-[#221811] border border-[#7a5c28]/45 hover:border-[#dfb86c]/80 shadow-lg shadow-black/70 hover:shadow-[#dfb86c]/10 transition-all duration-200 flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-[11px] font-semibold text-[#dfb86c] tracking-wider">
-                          {yearRange}
-                        </span>
-                        <div className="w-6 h-6 rounded-full bg-[#18110b] border border-[#7a5c28]/40 group-hover:bg-[#dfb86c]/20 group-hover:text-[#fae19c] flex items-center justify-center text-[#a89c8d] transition-colors">
-                          <ChevronRight className="w-3.5 h-3.5" />
-                        </div>
-                      </div>
-
-                      <h4 className="text-sm sm:text-base font-serif font-bold text-[#f7eedd] group-hover:text-[#fae19c] transition-colors line-clamp-2">
-                        {series.name}
-                      </h4>
-
-                      <p className="text-xs text-[#a89c8d] mt-1 line-clamp-1">
-                        {series.pcgs_reference_name}
-                      </p>
-                    </div>
-
-                    <div className="mt-4 pt-3 border-t border-[#7a5c28]/30 flex items-center justify-between text-xs text-[#a89c8d] group-hover:text-[#dfb86c] font-medium">
-                      <span>Open Album</span>
-                      <Sparkles className="w-3.5 h-3.5 text-[#dfb86c] opacity-0 group-hover:opacity-100 transition-opacity" />
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+            <>
+              <div className={photoMode ? 'series-grid series-photos' : 'series-grid'}>
+                {seriesList.map(series => (
+                  <SeriesButton key={series.id} series={series} photoMode={photoMode}
+                    onOpen={() => setSelectedSeries(series)} />
+                ))}
+              </div>
+              <a className="series-credits" href="/specimens/series/credits.txt" target="_blank" rel="noreferrer">
+                Photo credits and references
+              </a>
+            </>
           )}
         </div>
       )}

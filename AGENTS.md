@@ -14,10 +14,10 @@ docker compose -f docker-compose.base44.yml up -d --build
 ## Quirks
 
 - `node:sqlite` prints an `ExperimentalWarning` on startup — expected, harmless.
-- Vite logs a postcss warning: `@import must precede all other statements` in `src/index.css`. Cosmetic; the Google Fonts import still loads.
+- The Field Guide fonts and licenses are included under `src/assets/fonts`.
 - There is no repo `.env` in the sandbox. Secrets come from `/run/base44/app.env` (wired via compose `env_file`). Do not create a repo-root `.env`.
 
 ## Optional integrations
 
-- Facebook publishing (`server/facebookService.ts`) works in mock mode when `FACEBOOK_PAGE_ID` / `FACEBOOK_PAGE_ACCESS_TOKEN` are unset. These are **optional** and not required to boot; without them the automation UI reports no credentials configured.
+- Facebook publishing (`server/facebookService.ts`) starts disconnected. The local admin can verify a real Page using the private form or optional `FACEBOOK_PAGE_ID` and `FACEBOOK_PAGE_ACCESS_TOKEN` environment variables. Activation is separate and lasts for the server session. The automated tests simulate Meta responses.
 - `GEMINI_API_KEY` is documented in `.env.example` but is not referenced by the server code.
