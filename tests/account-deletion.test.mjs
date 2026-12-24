@@ -1,0 +1,93 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import express from 'express';
+import {once} from 'node:events';
+
+test('verified deletion requests erase related account data durably and preserve other collectors',async t=>{
+  process.env.POCKETALBUM_DB_PATH=':memory:';
+  const {db,initDatabase}=await import('../server/db.ts');
+  const {initAccountTables,accountForIdentity,createAccountAuth}=await import('../server/auth.ts');
+  const {queueDeletion,deletionProcessor,pendingDeletion}=await import('../server/accountDeletion.ts');
+  db.exec('BEGIN');initDatabase({demo:false});initAccountTables();db.exec('COMMIT');
+  t.after(()=>db.close());
+  const a=accountForIdentity('delete-target'),b=accountForIdentity('keep-target');
+  const now=new Date().toISOString();
+  const issue=db.prepare('SELECT id FROM album_issues LIMIT 1').get().id;
+  db.prepare("INSERT INTO collection_items(id,owner_id,issue_id,condition_type,created_at,updated_at) VALUES(?,?,?,'raw',?,?)").run('coin-a',a,issue,now,now);
+  db.prepare("INSERT INTO collection_items(id,owner_id,issue_id,condition_type,created_at,updated_at) VALUES(?,?,?,'raw',?,?)").run('coin-b',b,issue,now,now);
+  db.prepare("INSERT INTO coin_photos(id,collection_item_id,photo_url,created_at) VALUES('photo-a','coin-a','data:image/png;base64,test',?)").run(now);
+  db.prepare("INSERT INTO friendships(id,user_id,friend_id,created_at) VALUES('friend',?,?,?)").run(a,b,now);
+  db.prepare("INSERT INTO collection_votes(id,voter_id,target_user_id,created_at) VALUES('vote',?,?,?)").run(b,a,now);
+  db.prepare("INSERT INTO chat_groups(id,name,leader_id,created_at,updated_at) VALUES('shared','Shared group',?,?,?)").run(a,now,now);
+  db.prepare("INSERT INTO chat_group_members(id,group_id,user_id,role,joined_at) VALUES('member-a','shared',?,'leader',?)").run(a,now);
+  db.prepare("INSERT INTO chat_group_members(id,group_id,user_id,joined_at) VALUES('member-b','shared',?,?)").run(b,now);
+  db.prepare("INSERT INTO chat_messages(id,sender_id,channel_id,content,created_at) VALUES('message-a',?,'group:shared','to delete',?)").run(a,now);
+  db.prepare("INSERT INTO chat_messages(id,sender_id,channel_id,content,created_at) VALUES('message-b',?,'group:shared','keep',?)").run(b,now);
+  db.prepare("INSERT INTO chat_message_reports(id,message_id,reporter_user_id,reason,created_at) VALUES('report','message-b',?,'report',?)").run(a,now);
+  db.prepare("INSERT INTO chat_message_reviews(message_id,state,updated_at,moderator_id) VALUES('message-b','approved',?,?)").run(now,a);
+  db.prepare("INSERT INTO notifications(id,user_id,type,title,message,data_json,created_at) VALUES('notif',?,'mention','Mention','copy',?,?)").run(b,JSON.stringify({message_id:'message-a'}),now);
+  db.prepare("INSERT INTO facebook_post_queue(id,event_id,post_type,user_id,coin_id,content,status,facebook_post_id,scheduled_at,created_at,updated_at) VALUES('post','event','top_coin',?,'coin-a','private copy','PUBLISHED','123_456',?,?,?)").run(a,now,now,now);
+  db.prepare("INSERT INTO facebook_post_subjects(queue_id,user_id) VALUES('post',?)").run(a);
+  db.prepare("INSERT INTO auth_sessions(session_hash,firebase_uid,expires_at) VALUES('testhash','delete-target',?)").run(Date.now()+100000);
+  // Queue is durable before any external identity removal. If Firebase is
+  // unavailable, no data is silently marked erased and sessions stay revoked.
+  queueDeletion(db,'delete-target');
+  assert.equal(pendingDeletion(db,'delete-target'),true);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM auth_sessions').get().n,0);
+  let failures=true,deleted=[];
+  const provider={deleteUser:async uid=>{if(failures)throw Error('temporary provider failure');deleted.push(uid)}};
+  const posts=[];
+  const runDeletion=deletionProcessor(db,provider,async post=>{posts.push(post);return false});
+  await runDeletion();
+  assert.equal(db.prepare("SELECT last_error FROM account_deletion_jobs WHERE firebase_uid='delete-target'").get().last_error,'retry-required');
+  failures=false;
+  db.prepare("UPDATE account_deletion_jobs SET last_attempt_at=0").run();
+  await runDeletion();
+  assert.deepEqual(deleted,['delete-target']);
+  assert.equal(db.prepare('SELECT 1 FROM users WHERE id=?').get(a),undefined);
+  assert.ok(db.prepare('SELECT 1 FROM users WHERE id=?').get(b));
+  assert.equal(db.prepare("SELECT 1 FROM collection_items WHERE id='coin-a'").get(),undefined);
+  assert.ok(db.prepare("SELECT 1 FROM collection_items WHERE id='coin-b'").get());
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM coin_photos').get().n,0);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM friendships').get().n,0);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM collection_votes').get().n,0);
+  assert.equal(db.prepare("SELECT leader_id FROM chat_groups WHERE id='shared'").get().leader_id,b);
+  assert.equal(db.prepare("SELECT 1 FROM chat_messages WHERE id='message-a'").get(),undefined);
+  assert.ok(db.prepare("SELECT 1 FROM chat_messages WHERE id='message-b'").get());
+  assert.equal(db.prepare("SELECT moderator_id FROM chat_message_reviews WHERE message_id='message-b'").get().moderator_id,null);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM notifications').get().n,0);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM facebook_post_queue').get().n,0);
+  assert.deepEqual(posts,['123_456']);
+  assert.equal(pendingDeletion(db,'delete-target'),true);
+  const retry=deletionProcessor(db,provider,async()=>true);
+  db.prepare("UPDATE account_deletion_jobs SET last_attempt_at=0").run();
+  await retry();
+  assert.equal(pendingDeletion(db,'delete-target'),false);
+  assert.deepEqual(deleted,['delete-target']);
+  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
+
+  // HTTP request uses provider identity, not a UID supplied by the client.
+  const origin='https://pocketalbum.example';
+  let checked=0;
+  const mock={verifyIdToken:async (value,revoked)=>{
+    checked++;assert.equal(revoked,true);
+    if(value!=='valid')throw Error('invalid');
+    return {uid:'keep-target',email_verified:true,auth_time:Math.floor(Date.now()/1000),firebase:{sign_in_provider:'google.com'}};
+  },deleteUser:async()=>{throw Error('simulated outage')}};
+  const config={origin,publicConfig:{apiKey:'test',authDomain:'test',projectId:'test',appId:'test'},localOnly:false};
+  const app=express();app.use(express.json());app.use('/auth',createAccountAuth(config,mock).router);
+  app.use('/test',createAccountAuth({...config,localOnly:true},mock).router);
+  const srv=app.listen(0,'127.0.0.1');await once(srv,'listening');
+  t.after(()=>new Promise(resolve=>srv.close(resolve)));
+  const base='http://127.0.0.1:'+srv.address().port;
+  const send=(body,route='/auth',requestOrigin=origin)=>fetch(base+route+'/account-deletion',{
+    method:'POST',headers:{Origin:requestOrigin,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  assert.equal((await send({idToken:'valid'})).status,400);
+  assert.equal((await send({idToken:'valid',confirmation:'DELETE'},'/test')).status,409);
+  assert.equal((await send({idToken:'valid',confirmation:'DELETE'},'/auth','https://evil.test')).status,403);
+  assert.equal(checked,0);
+  assert.equal((await send({idToken:'invalid',confirmation:'DELETE'})).status,400);
+  assert.equal((await send({idToken:'valid',confirmation:'DELETE',firebase_uid:'delete-target'})).status,202);
+  assert.equal(pendingDeletion(db,'keep-target'),true);
+  assert.ok(db.prepare('SELECT 1 FROM users WHERE id=?').get(b));
+});

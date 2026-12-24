@@ -163,6 +163,9 @@ export class FacebookAutomationManager {
         now
       );
 
+      for (const subjectId of new Set([...(params.subject_user_ids ?? []), ...(params.user_id ? [params.user_id] : [])])) {
+        db.prepare('INSERT OR IGNORE INTO facebook_post_subjects(queue_id,user_id) VALUES (?,?)').run(id, subjectId);
+      }
       // Trigger immediate background processing asynchronously so it publishes quickly
       setImmediate(() => {
         FacebookAutomationManager.processFacebookQueue().catch(err => console.error('Immediate queue processing error:', err));

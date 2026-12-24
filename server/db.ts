@@ -515,6 +515,12 @@ export function initDatabase(options: { demo?: boolean } = {}) {
     );
   `);
 
+  db.exec(`CREATE TABLE IF NOT EXISTS facebook_post_subjects (
+    queue_id TEXT NOT NULL REFERENCES facebook_post_queue(id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL,
+    PRIMARY KEY(queue_id, user_id)
+  )`);
+
   // Initialize default Facebook settings
   try {
     // Page credentials and verification state never belong in this tracked file.

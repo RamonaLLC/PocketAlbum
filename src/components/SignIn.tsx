@@ -132,6 +132,7 @@ export function SignIn({ config, onSignedIn }: {
           {mode === 'login' ? <>New to PocketAlbum? <button className="text-pine underline font-semibold" disabled={busy} onClick={() => switchMode('register')}>Create account</button></>
           : <button className="text-pine underline font-semibold" disabled={busy} onClick={() => switchMode('login')}>Back to sign in</button>}
         </p>
+        <a href="/account-deletion" className="block mt-4 text-center text-sm text-secondary underline">Delete account and data</a>
       </section>
     </main>
   );

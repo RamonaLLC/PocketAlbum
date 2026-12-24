@@ -4,6 +4,8 @@ import { applicationDefault, initializeApp } from 'firebase-admin/app';
 import { getAuth, type Auth, type DecodedIdToken } from 'firebase-admin/auth';
 import { db } from './db.ts';
 import { provisionOwnerAdmin } from './ownerAdmin.ts';
+import { initDeletionTables, pendingDeletion, queueDeletion, deletionProcessor } from './accountDeletion.ts';
+import { FacebookService } from './facebookService.ts';
 
 const COOKIE = '__Host-pocketalbum_session';
 const LIFETIME = 5 * 24 * 60 * 60 * 1000;
@@ -51,6 +53,7 @@ export function initAccountTables() {
     firebase_uid TEXT NOT NULL REFERENCES auth_identities(firebase_uid) ON DELETE CASCADE,
     expires_at INTEGER NOT NULL
   )`);
+  initDeletionTables(db);
 }
 
 export function accountForIdentity(uid: string): string {
@@ -91,6 +94,7 @@ export function createAccountAuth(config: NonNullable<ReturnType<typeof authConf
   const auth = firebaseAuth ?? getAuth(initializeApp(config.localOnly ? { projectId: config.publicConfig.projectId } : { credential: applicationDefault(), projectId: config.publicConfig.projectId }));
   const lifetime = config.localOnly ? 60 * 60 * 1000 : LIFETIME;
   const router = express.Router();
+  const processDeletion = deletionProcessor(db, auth, postId => FacebookService.removeOwnedPost(postId));
   const sameOrigin: RequestHandler = (req, res, next) => {
     if (!['GET', 'HEAD'].includes(req.method) && req.get('origin') !== config.origin) {
       return res.status(403).json({ error: 'Invalid request origin.' });
@@ -105,6 +109,7 @@ export function createAccountAuth(config: NonNullable<ReturnType<typeof authConf
       const issued = db.prepare('SELECT firebase_uid FROM auth_sessions WHERE session_hash=? AND expires_at>?').get(sessionHash(value), Date.now());
       if (!issued) return res.status(401).json({ error: 'Sign in required.' });
       const uid = String(issued.firebase_uid);
+      if (pendingDeletion(db, uid)) return res.status(401).json({ error: 'Account deletion is pending.' });
       // Local developer testing only: an opaque session is issued after signed
       // Firebase ID-token verification, with expiry capped at that token's
       // expiry. Production still verifies Firebase cookies and revocation.
@@ -122,13 +127,14 @@ export function createAccountAuth(config: NonNullable<ReturnType<typeof authConf
     }
   };
   router.use(noCache, sameOrigin);
-  router.get('/config', (_req, res) => res.json({ mode: 'firebase', firebase: config.publicConfig }));
+  router.get('/config', (_req, res) => res.json({ mode: 'firebase', firebase: config.publicConfig, deletionEnabled: !config.localOnly }));
   router.post('/session', async (req, res) => {
     try {
       const idToken = req.body?.idToken;
       if (typeof idToken !== 'string' || idToken.length > 10000) return res.status(400).json({ error: 'Invalid sign-in request.' });
       const token = await auth.verifyIdToken(idToken, !config.localOnly);
       if (!validIdentity(token, true)) return res.status(401).json({ error: 'Verify your email and sign in again.' });
+      if (pendingDeletion(db, token.uid)) return res.status(403).json({ error: 'Account deletion is pending.' });
       const sessionLifetime = config.localOnly
         ? Math.min(lifetime, token.exp * 1000 - Date.now()) : lifetime;
       if (!Number.isFinite(sessionLifetime) || sessionLifetime <= 0) {
@@ -139,6 +145,7 @@ export function createAccountAuth(config: NonNullable<ReturnType<typeof authConf
       // the ID token using the project's public keys before issuing this token.
       const session = config.localOnly ? randomBytes(32).toString('base64url')
         : await auth.createSessionCookie(idToken, { expiresIn: sessionLifetime });
+      if (pendingDeletion(db, token.uid)) return res.status(403).json({ error: 'Account deletion is pending.' });
       const id = accountForIdentity(token.uid);
       // The UID came from a freshly verified Firebase token, never from
       // browser profile fields. Only the operator-configured owner is elevated.
@@ -151,6 +158,23 @@ export function createAccountAuth(config: NonNullable<ReturnType<typeof authConf
       res.status(401).json({ error: 'Could not start a session. Sign in again.' });
     }
   });
+  // The external web page can authenticate directly with a fresh Firebase
+  // token; no installed app or prior PocketAlbum session is required.
+  router.post('/account-deletion', async (req, res) => {
+    if (config.localOnly) return res.status(409).json({ error: 'Real account deletion is disabled in the local preview.' });
+    if (req.body?.confirmation !== 'DELETE' || typeof req.body?.idToken !== 'string' || req.body.idToken.length > 10000)
+      return res.status(400).json({ error: 'Sign in and confirm deletion first.' });
+    try {
+      const token = await auth.verifyIdToken(req.body.idToken, true);
+      if (!validIdentity(token, true)) return res.status(401).json({ error: 'Verify your email and sign in again.' });
+      queueDeletion(db, token.uid);
+      res.clearCookie(COOKIE, cookieOptions);
+      res.status(202).json({ status: 'pending', message: 'Your account deletion request has been received.' });
+      void processDeletion().catch(() => console.error('Account deletion worker failed; requests remain pending.'));
+    } catch {
+      res.status(400).json({ error: 'Could not request deletion. Please sign in again or contact support.' });
+    }
+  });
   router.get('/me', requireAccount, (_req, res) => res.json({ userId: res.locals.accountId }));
   router.post('/logout', (req, res) => {
     const value = cookie(req);
@@ -158,5 +182,5 @@ export function createAccountAuth(config: NonNullable<ReturnType<typeof authConf
     res.clearCookie(COOKIE, cookieOptions);
     res.json({ success: true });
   });
-  return { router, guard: [noCache, sameOrigin, requireAccount] };
+  return { router, guard: [noCache, sameOrigin, requireAccount], processDeletion };
 }

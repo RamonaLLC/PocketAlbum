@@ -90,3 +90,15 @@ The local demo admin does not migrate into production. New real users remain ord
 4. The owner should protect their Google account with two-step verification, use dedicated administrative access, and not share credentials. Removing or changing the configured UID does not revoke existing roles automatically; an authorized operator must explicitly revoke the previous role and its sessions when changing ownership.
 
 The admin role is checked by the API; hiding a client-side menu is not the security boundary.
+
+## Account deletion and Google Play
+
+A production HTTPS deployment serves `/account-deletion` (from account settings and from outside the app). The user verifies their existing Firebase identity again and types DELETE. This is not a deletion-by-email endpoint.
+
+A durable job revokes PocketAlbum sessions, prevents new sessions, deletes the Firebase identity, erases the associated profile, collections, photos, social records and notifications, and transfers leadership of shared groups when a successor exists. Empty groups are removed. Provider outages leave a job pending for automatic retry; no account is reported as fully erased until the primary data and controlled external posts are removed. Local keyless preview deliberately refuses live deletion.
+
+Facebook posts attributable to an account are tracked by post subjects. Pending posts are cancelled; published post IDs are queued for removal from the PocketAlbum Page. If the verified Page connection allows Meta's DELETE API, the worker requests removal. Meta limits API deletion to eligible developers, so the owner must also review pending jobs and manually remove affected posts in Business Manager where needed. The application does not promise to delete third-party copies beyond its control. See [Meta Page Post](https://developers.facebook.com/docs/graph-api/reference/pagepost).
+
+Server operators can list durable jobs with `node --import tsx scripts/list-deletion-jobs.ts`, using an explicit existing `POCKETALBUM_DB_PATH`. After independently confirming the exact post was removed, set `CONFIRMED_REMOVED_FACEBOOK_POST_ID` and run `node --import tsx scripts/confirm-external-post-removal.ts`. The worker will finalize the request. Before launch, test an end-to-end deletion with a dedicated non-owner test account in production-like HTTPS staging, including Firebase outage/retry and controlled Facebook post removal; agree backup-retention and support procedures, then publish the functional external URL in Play Console.
+
+The old source-controlled SQLite sample database is no longer a distributable file. Demo data is seeded when explicitly running preview; always preserve and back up existing local user databases before merging the branch. No local or production database is deleted by this source change, and Git history is not rewritten.

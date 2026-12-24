@@ -49,6 +49,10 @@ async function startServer() {
     const accounts = createAccountAuth(authConfig);
     app.use('/api/auth', accounts.router);
     app.use('/api', ...accounts.guard, authorizeAccount(db), apiRouter);
+    if (!authConfig.localOnly) {
+      void accounts.processDeletion().catch(() => console.error('Account deletion worker failed.'));
+      setInterval(() => void accounts.processDeletion().catch(() => console.error('Account deletion worker failed.')), 60000);
+    }
   } else {
     app.get('/api/auth/config', (_req, res) => res.json({ mode: 'preview' }));
     app.use('/api', apiRouter);

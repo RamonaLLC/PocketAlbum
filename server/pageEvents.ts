@@ -39,6 +39,7 @@ export interface PageEvent {
   content: string;
   user_id?: string;
   coin_id?: string;
+  subject_user_ids?: string[];
 }
 
 function votes(count: number) {
@@ -82,7 +83,7 @@ export function weeklyRanking(end: Date): PageEvent | null {
   if (!rows.length) return null;
   const lines = rows.map((row, i) => (i + 1) + '. @' + row.username + ' · ' + votes(Number(row.n)));
   return {
-    event_id: 'weekly-' + start.slice(0,10), post_type: 'weekly_ranking',
+    event_id: 'weekly-' + start.slice(0,10), post_type: 'weekly_ranking', subject_user_ids: rows.map(row => String(row.id)),
     content: 'PocketAlbum weekly leaderboard · Week of ' + start.slice(0,10) + '\n\n' + lines.join('\n'),
   };
 }

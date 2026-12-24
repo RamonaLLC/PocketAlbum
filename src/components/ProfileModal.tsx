@@ -228,6 +228,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             onClick={() => onLogout?.().catch(err => setError(err.message))}>Sign out</button>}
         </div>
 
+        {!preview && <div className="px-6 py-3 border-b border-rule/30 text-sm">
+          <a href="/account-deletion" className="text-red-800 underline font-semibold">Delete account and data</a>
+        </div>}
         {error && (
           <div className="mx-6 mt-4 p-3 bg-red-100/60 border border-red-400 rounded-xl text-xs text-red-800">
             {error}
