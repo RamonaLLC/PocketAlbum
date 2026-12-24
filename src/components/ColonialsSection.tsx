@@ -1,3 +1,4 @@
+import { ReportContent } from './CommunitySafety';
 import React, { useState, useEffect, useRef } from 'react';
 import { ColonialPatternItem } from '../types.ts';
 import { fetchColonials, addColonial, updateColonial, deleteColonial } from '../utils/api.ts';
@@ -676,6 +677,7 @@ export const ColonialsSection: React.FC<ColonialsSectionProps> = ({
               <div>
                 <span className="text-xs font-serif font-semibold text-pine uppercase">{inspectingItem.category} &bull; {inspectingItem.subcategory}</span>
                 <h3 className="text-lg font-serif font-bold text-ink">{inspectingItem.name}</h3>
+                {isReadOnly && <ReportContent kind="colonial" id={inspectingItem.id} label="Report item or photo" />}
               </div>
               <button
                 onClick={closeInspection} aria-label="Close specimen details"

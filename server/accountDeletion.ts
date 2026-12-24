@@ -71,6 +71,8 @@ function removeLocalData(db: DatabaseSync, uid: string, userId: string) {
         ORDER BY m.joined_at,m.user_id LIMIT 1`).get(id,userId);
       if(successor){
         db.prepare('UPDATE chat_groups SET leader_id=? WHERE id=?').run(String(successor.user_id),id);
+        // Group moderation remains in force when leadership transfers.
+        db.prepare("UPDATE community_hidden SET subject_id=? WHERE kind='group' AND content_id=?").run(String(successor.user_id),id);
         db.prepare("UPDATE chat_group_members SET role='leader' WHERE group_id=? AND user_id=?").run(id,String(successor.user_id));
       }else{
         db.prepare("DELETE FROM notifications WHERE json_valid(data_json) AND json_extract(data_json,'$.group_id')=?").run(id);

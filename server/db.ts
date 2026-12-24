@@ -7,6 +7,8 @@ import { MASTER_DENOMINATIONS, MASTER_SERIES, MASTER_COIN_ERRORS } from './numis
 import { generateMasterCatalogIssues } from './numismaticIssues.ts';
 import { prepareAlbums } from './albums.ts';
 import { prepareProofAlbums } from './proofCatalog.ts';
+import {initAdminActions} from './adminActions.ts';
+import { initCommunitySafety } from './communitySafety.ts';
 import { awardBadges } from './badges.ts';
 
 // Ensure data directory exists
@@ -51,6 +53,9 @@ export function initDatabase(options: { demo?: boolean } = {}) {
       seen_at TEXT NOT NULL
     );
   `);
+
+  initCommunitySafety(db);
+  initAdminActions(db);
 
   // 2. Denominations
   db.exec(`

@@ -21,6 +21,7 @@ test('Firebase account sessions, actor authorization, and real-account isolation
   const valid = new Map([
     ['alice-token', claims('alice')],
     ['bob-token', claims('bob', 'google.com')],
+    ['owner-token',claims('test-owner','google.com')],
     ['unverified', claims('unverified', 'password', false)],
     ['stale', claims('stale', 'password', true, 600)],
     ['anonymous', claims('anonymous', 'anonymous')],
@@ -48,7 +49,7 @@ test('Firebase account sessions, actor authorization, and real-account isolation
     },
     revokeRefreshTokens: async uid => { revoked.add(uid); },
   };
-  const auth = createAccountAuth({ origin, publicConfig: { apiKey: 'test', authDomain: 'example.test', projectId: 'test', appId: 'test' } }, provider);
+  const auth = createAccountAuth({ origin, ownerFirebaseUid:'test-owner', publicConfig: { apiKey: 'test', authDomain: 'example.test', projectId: 'test', appId: 'test' } }, provider);
   const app = express();
   app.use(express.json());
   app.use('/api/auth', auth.router);
@@ -118,6 +119,97 @@ test('Firebase account sessions, actor authorization, and real-account isolation
   assert.equal((await request('/collection/item', { method: 'POST', cookie: bob.cookie, body: { owner_id: alice.id, issue_id: issue } })).status, 403);
   assert.equal((await request('/users/' + alice.id, { method: 'PUT', cookie: alice.cookie, body: { username: 'Devin Jenkins', is_admin: 1, is_collection_private: false } })).status, 200);
   assert.equal((await request('/collection/item/' + coin.id, { cookie: bob.cookie })).status, 200);
+  // Exercise the real community and admin endpoints, not a client-only filter.
+  const owner=await login('owner-token');
+  assert.equal((await request('/auth/community-rules',{method:'POST',cookie:owner.cookie,body:{accepted:true,version:COMMUNITY_RULES_VERSION}})).status,200);
+  const adminReq=(path,body,method='POST')=>request(path,{method,cookie:owner.cookie,body});
+  const get=(path,account)=>request(path,{cookie:account.cookie}).then(r=>r.json());
+  const post=(path,account,body)=>request(path,{method:'POST',cookie:account.cookie,body});
+  assert.equal((await request('/admin/hub/accounts',{cookie:alice.cookie})).status,403);
+  assert.equal((await request('/admin/hub/accounts',{cookie:owner.cookie})).status,200);
+  assert.equal((await post('/admin/hub/accounts/'+bob.id,alice,{action:'ban',reason:'forged'})).status,403);
+  assert.equal((await adminReq('/admin/hub/accounts/'+owner.id,{action:'ban',reason:'owner protected'})).status,403);
+  assert.equal((await post('/community/reports',bob,{kind:'coin',content_id:'wrong',reason:'invalid'})).status,404);
+  assert.equal((await post('/community/reports',alice,{kind:'coin',content_id:coin.id,reason:'own content'})).status,404);
+  const reportBody={kind:'coin',content_id:coin.id,reason:'Objectionable photo'};
+  assert.equal((await post('/community/reports',bob,reportBody)).status,201);
+  assert.equal((await post('/community/reports',bob,reportBody)).status,409);
+  assert.equal((await request('/admin/community-reports',{cookie:bob.cookie})).status,403);
+  const reports=await get('/admin/community-reports',owner);
+  assert.equal(reports.length,1);
+  assert.equal(reports[0].subject_id,alice.id);
+  assert.equal((await adminReq('/admin/community-reports/'+reports[0].id+'/resolve',{decision:'hide',reason:'Reviewed report'})).status,200);
+  assert.equal((await request('/collection/item/'+coin.id,{cookie:bob.cookie})).status,403);
+  assert.equal((await get('/collection?owner_id='+alice.id,bob)).length,0);
+  assert.equal((await request('/collection/item/'+coin.id,{cookie:alice.cookie})).status,200);
+  assert.equal((await adminReq('/admin/community-hidden/coin/'+coin.id,{reason:'Restored after review'},'DELETE')).status,200);
+  assert.equal((await request('/collection/item/'+coin.id,{cookie:bob.cookie})).status,200);
+  const now=new Date().toISOString();
+  db.prepare("INSERT INTO chat_messages(id,sender_id,channel_id,content,created_at) VALUES('safety-msg-a',?,'universal','Hello',?)").run(alice.id,now);
+  db.prepare("INSERT INTO chat_messages(id,sender_id,channel_id,content,created_at) VALUES('safety-msg-b',?,'universal','Hello from Bob',?)").run(bob.id,now);
+  db.prepare("INSERT INTO chat_groups(id,name,leader_id,created_at,updated_at,is_public) VALUES('safety-group','Safety Group',?,?,?,1)").run(alice.id,now,now);
+  db.prepare("INSERT INTO chat_group_members(id,group_id,user_id,role,joined_at) VALUES('ma','safety-group',?,'leader',?)").run(alice.id,now);
+  db.prepare("INSERT INTO chat_group_members(id,group_id,user_id,role,joined_at) VALUES('mb','safety-group',?,'member',?)").run(bob.id,now);
+  db.prepare("INSERT INTO bullion_items(id,owner_id,material,label,created_at,updated_at) VALUES('safety-bullion',?,'Silver','Test bullion',?,?)").run(alice.id,now,now);
+  db.prepare("INSERT INTO colonial_pattern_items(id,owner_id,category,subcategory,name,created_at,updated_at) VALUES('safety-colonial',?,'Colonials','Other','Test colonial',?,?)").run(alice.id,now,now);
+  for(const [kind,id,path] of [['bullion','safety-bullion','/bullion'],['colonial','safety-colonial','/colonials'],['group','safety-group','/chat/groups']]){
+    assert.equal((await post('/community/reports',bob,{kind,content_id:id,reason:'Test report'})).status,201);
+    const review=(await get('/admin/community-reports',owner)).find(row=>row.content_id===id);
+    assert.equal((await adminReq('/admin/community-reports/'+review.id+'/resolve',{decision:'hide',reason:'Test hide'})).status,200);
+    assert.ok(!(await get(path+(kind==='group'?'':'?owner_id='+alice.id),bob)).some(row=>row.id===id));
+    assert.equal((await adminReq('/admin/community-hidden/'+kind+'/'+id,{reason:'Test restore'},'DELETE')).status,200);
+    assert.ok((await get(path+(kind==='group'?'':'?owner_id='+alice.id),bob)).some(row=>row.id===id));
+  }
+  assert.equal((await post('/community/reports',bob,{kind:'profile',content_id:owner.id,reason:'Test report'})).status,201);
+  const ownerReport=(await get('/admin/community-reports',owner)).find(row=>row.content_id===owner.id);
+  assert.equal((await adminReq('/admin/community-reports/'+ownerReport.id+'/resolve',{decision:'hide',reason:'Protected owner'})).status,403);
+  assert.equal((await adminReq('/admin/community-reports/'+ownerReport.id+'/resolve',{decision:'dismiss',reason:'Test dismissal'})).status,200);
+  assert.equal((await post('/community/blocks/'+alice.id,bob,{})).status,200);
+  assert.equal((await get('/community/blocks',bob))[0].id,alice.id);
+  assert.equal((await request('/users/'+alice.id,{cookie:bob.cookie})).status,403);
+  assert.equal((await request('/users/'+bob.id,{cookie:alice.cookie})).status,403);
+  assert.equal((await request('/collection/item/'+coin.id,{cookie:bob.cookie})).status,403);
+  assert.ok(!(await get('/users',alice)).some(row=>row.id===bob.id));
+  assert.ok(!(await get('/leaderboards',bob)).users.some(row=>row.id===alice.id));
+  assert.ok(!(await get('/chat/messages',bob)).some(row=>row.id==='safety-msg-a'));
+  assert.ok(!(await get('/chat/messages',alice)).some(row=>row.id==='safety-msg-b'));
+  assert.ok(!(await get('/chat/groups',bob)).some(row=>row.id==='safety-group'));
+  assert.equal((await request('/chat/messages?channel_id=group:safety-group',{cookie:bob.cookie})).status,403);
+  assert.equal((await post('/friend-requests',alice,{receiver_id:bob.id})).status,403);
+  assert.equal((await post('/votes',alice,{target_user_id:bob.id})).status,403);
+  assert.equal((await request('/community/blocks/'+alice.id,{method:'DELETE',cookie:owner.cookie})).status,200);
+  assert.equal((await get('/community/blocks',bob)).length,1); // a different account cannot undo a block
+  assert.equal((await request('/community/blocks/'+alice.id,{method:'DELETE',cookie:bob.cookie})).status,200);
+  assert.equal((await request('/users/'+alice.id,{cookie:bob.cookie})).status,200);
+  // Group moderation must apply at the server, including direct API requests.
+  assert.equal((await adminReq('/admin/hub/groups/safety-group',{action:'lock',reason:'Test lock',until:new Date(Date.now()+3600000).toISOString()})).status,200);
+  assert.equal((await get('/chat/groups/safety-group',bob)).locked_until.length>5,true);
+  assert.equal((await post('/chat/messages',bob,{channel_id:'group:safety-group',content:'Blocked by lock'})).status,403);
+  assert.equal((await adminReq('/admin/hub/groups/safety-group',{action:'archive',reason:'Test removal'})).status,200);
+  assert.ok(!(await get('/chat/groups',bob)).some(row=>row.id==='safety-group'));
+  assert.equal((await request('/chat/groups/safety-group',{cookie:bob.cookie})).status,403);
+  assert.equal((await adminReq('/admin/hub/groups/safety-group',{action:'restore',reason:'Test restore'})).status,200);
+  assert.ok((await get('/chat/groups',bob)).some(row=>row.id==='safety-group'));
+  assert.equal((await adminReq('/admin/hub/messages/safety-msg-a',{action:'remove',reason:'Test removal'})).status,200);
+  assert.ok(!(await get('/chat/messages',bob)).some(row=>row.id==='safety-msg-a'));
+  assert.equal((await adminReq('/admin/hub/messages/safety-msg-a',{action:'restore',reason:'Test restore'})).status,200);
+  assert.ok((await get('/chat/messages',bob)).some(row=>row.id==='safety-msg-a'));
+  assert.equal((await adminReq('/admin/hub/accounts/'+alice.id,{action:'rename',username:'Renamed collector',reason:'Test name moderation'})).status,200);
+  assert.equal((await get('/users/'+alice.id,alice)).username,'Renamed collector');
+  assert.equal((await request('/users/'+alice.id,{method:'PUT',cookie:alice.cookie,body:{username:'Devin Jenkins'}})).status,400);
+  assert.equal((await adminReq('/admin/hub/accounts/'+bob.id,{action:'suspend',reason:'Test suspension',until:new Date(Date.now()+3600000).toISOString()})).status,200);
+  assert.equal((await request('/users',{cookie:bob.cookie})).status,401);
+  assert.equal((await request('/auth/session',{method:'POST',body:{idToken:'bob-token'}})).status,403);
+  assert.equal((await adminReq('/admin/hub/accounts/'+bob.id,{action:'restore',reason:'Test restore'})).status,200);
+  assert.equal((await login('bob-token')).id,bob.id);
+  assert.equal((await adminReq('/admin/hub/accounts/'+bob.id,{action:'ban',reason:'Test ban'})).status,200);
+  assert.equal((await request('/auth/session',{method:'POST',body:{idToken:'bob-token'}})).status,403);
+  assert.equal((await adminReq('/admin/hub/accounts/'+bob.id,{action:'restore',reason:'Test unblock'})).status,200);
+  assert.equal((await login('bob-token')).id,bob.id);
+  assert.ok((await get('/admin/hub/audit',owner)).length>=10);
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM chat_messages WHERE id LIKE 'safety-msg-%'").get().n,2);
+  assert.ok(db.prepare("SELECT 1 FROM chat_groups WHERE id='safety-group'").get());
+  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
   db.exec('BEGIN'); initDatabase({ demo: false }); db.exec('COMMIT');
   assert.equal(db.prepare('SELECT is_admin FROM users WHERE id=?').get(alice.id).is_admin, 0);
   assert.equal((await request('/auth/logout', { method: 'POST', cookie: alice.cookie })).status, 200);

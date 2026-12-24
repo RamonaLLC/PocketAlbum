@@ -11,6 +11,8 @@ import { varietyTypes } from '../src/varietyTypes.ts';
 import { albumSeriesId } from '../src/seriesAliases.ts';
 import { awardBadges, earnedBadges } from './badges.ts';
 import { registerChatReviewRoutes } from './chatReviews.ts';
+import {registerAdminActions,prohibitedName,groupRestriction} from './adminActions.ts';
+import {registerCommunitySafety,visibleUser,visibleItem,visibleGroup,canInteract} from './communitySafety.ts';
 import { claimWelcome } from './welcome.ts';
 
 const router = express.Router({ caseSensitive: true, strict: true });
@@ -95,7 +97,7 @@ router.get('/users', (req, res) => {
       }
     }
 
-    res.json(rows);
+    res.json(rows.filter(row => visibleUser(db,res.locals.accountId,row.id)));
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -165,6 +167,7 @@ router.put('/users/:id', (req, res) => {
 
     // Check unique username if changed
     if (username) {
+      if (typeof username!=='string' || username.trim().length<3 || username.trim().length>40 || /[\p{Cc}\p{Cf}]/u.test(username) || prohibitedName(db,userId,username)) return res.status(400).json({error:'Choose an available username (3–40 characters).'});
       const existing = db.prepare(`SELECT id FROM users WHERE LOWER(username) = LOWER(?) AND id != ?`).get(username.trim(), userId);
       if (existing) {
         return res.status(400).json({ error: 'Username already taken by another account' });
@@ -448,7 +451,7 @@ router.get('/collection', (req, res) => {
       item.photos = photos;
     }
 
-    res.json(rows);
+    res.json(rows.filter(row => visibleItem(db,res.locals.accountId,'coin',row.id,row.owner_id)));
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -495,7 +498,7 @@ router.get('/collection/recently-added', (req, res) => {
       }
     }
 
-    res.json(rows);
+    res.json(rows.filter(row => visibleItem(db,res.locals.accountId,'coin',row.id,row.owner_id)));
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -654,7 +657,7 @@ router.get('/coins/compare', (req, res) => {
       const gradeMatches = itemGrade === targetGrade && (!res.locals.accountId || !item.is_collection_private || item.owner_id === res.locals.accountId);
       const categoryMatches = !targetCategory || itemCategory.toLowerCase() === targetCategory.toLowerCase();
 
-      return gradeMatches && categoryMatches;
+      return gradeMatches && categoryMatches && visibleItem(db,res.locals.accountId,'coin',item.id,item.owner_id);
     });
 
     // Populate photos & category
@@ -911,7 +914,7 @@ router.get('/bullion', (req, res) => {
       rows = db.prepare(query).all(String(ownerId));
     }
 
-    const parsed = rows.map(r => ({
+    const parsed = rows.filter(row=>visibleItem(db,res.locals.accountId,'bullion',row.id,row.owner_id)).map(r => ({
       ...r,
       photos: JSON.parse(r.photos_json || '[]')
     }));
@@ -1036,7 +1039,7 @@ router.get('/colonials', (req, res) => {
     query += ` ORDER BY colonial_year(year) ASC NULLS LAST, created_at DESC, id ASC`;
 
     const rows = db.prepare(query).all(...params) as any[];
-    const parsed = rows.map(r => ({
+    const parsed = rows.filter(row=>visibleItem(db,res.locals.accountId,'colonial',row.id,row.owner_id)).map(r => ({
       ...r,
       photos: JSON.parse(r.photos_json || '[]')
     }));
@@ -1189,7 +1192,7 @@ router.get('/friends', (req, res) => {
       ORDER BY u.username ASC
     `).all(String(userId));
 
-    res.json(rows);
+    res.json(rows.filter(row => visibleUser(db,res.locals.accountId,row.id)));
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -1225,7 +1228,7 @@ router.get('/friend-requests', (req, res) => {
       ORDER BY fr.created_at DESC
     `).all(String(userId));
 
-    res.json({ received, sent });
+    res.json({ received:received.filter(r=>visibleUser(db,res.locals.accountId,r.sender_id)), sent:sent.filter(r=>visibleUser(db,res.locals.accountId,r.receiver_id)) });
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -1459,7 +1462,7 @@ router.get('/leaderboards', (req, res) => {
     }
 
     // Calculate dynamic collector score
-    const withScore = rows.map(r => ({
+    const withScore = rows.filter(row=>visibleUser(db,res.locals.accountId,row.id)).map(r => ({
       ...r,
       score: (r.coins_count * 10) + (r.graded_count * 15) + (r.bullion_count * 8) + (r.colonials_count * 12) + (r.total_votes * 25)
     }));
@@ -1556,14 +1559,26 @@ router.get('/chat/groups', (req, res) => {
       ORDER BY g.created_at ASC
     `).all(userId, userId);
 
-    res.json(groups.map(({ moderators_json, ...group }) => ({
+    res.json(groups.filter(group=>visibleGroup(db,res.locals.accountId,group.id)).map(({ moderators_json, ...group }) => ({
       ...group,
-      moderator_usernames: JSON.parse(String(moderators_json || '[]')),
+      moderator_usernames: res.locals.accountId ? db.prepare("SELECT u.id,u.username FROM chat_group_members m JOIN users u ON u.id=m.user_id WHERE group_id=? AND m.role='moderator' ORDER BY u.username").all(group.id).filter(u=>u.id!==group.leader_id&&visibleUser(db,res.locals.accountId,u.id)).map(u=>u.username) : JSON.parse(String(moderators_json || '[]')),
+      ...(res.locals.accountId?latestVisibleGroupMessage(group.id,res.locals.accountId):{}),
     })));
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
 });
+
+function latestVisibleGroupMessage(groupId:unknown,actor:string) {
+  if(typeof groupId!=='string') return {last_message_content:null,last_message_time:null};
+  const message=db.prepare(`SELECT cm.content,cm.created_at FROM chat_messages cm
+    WHERE cm.channel_id=? AND NOT EXISTS(SELECT 1 FROM chat_message_reviews r WHERE r.message_id=cm.id AND r.state IN ('hidden','removed'))
+    AND NOT EXISTS(SELECT 1 FROM admin_account_restrictions ar WHERE ar.user_id=cm.sender_id AND (ar.kind='ban' OR ar.until_at>?))
+    AND NOT EXISTS(SELECT 1 FROM community_hidden h WHERE h.kind='profile' AND h.content_id=cm.sender_id AND cm.sender_id<>?)
+    AND NOT EXISTS(SELECT 1 FROM community_blocks b WHERE (b.blocker_id=? AND b.blocked_id=cm.sender_id) OR (b.blocked_id=? AND b.blocker_id=cm.sender_id))
+    ORDER BY cm.created_at DESC LIMIT 1`).get('group:'+groupId,new Date().toISOString(),actor,actor,actor);
+  return {last_message_content:message?.content??null,last_message_time:message?.created_at??null};
+}
 
 // 2. Discover / Search groups to join
 router.get('/chat/groups/discover', (req, res) => {
@@ -1608,7 +1623,7 @@ router.get('/chat/groups/discover', (req, res) => {
       }
     }
 
-    res.json(rows);
+    res.json(rows.filter(row => visibleGroup(db,res.locals.accountId,row.id)));
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -1647,6 +1662,8 @@ router.get('/chat/groups/:id', (req, res) => {
         SELECT id FROM chat_group_requests WHERE group_id = ? AND user_id = ? AND status = 'pending'
       `).get(groupId, userId) as any;
       group.has_pending_request = !!pendingReq;
+      const lock=groupRestriction(db,groupId);
+      if(lock?.kind==='lock') group.locked_until=lock.until_at;
     }
 
     res.json(group);
@@ -1830,7 +1847,7 @@ router.get('/chat/groups/:id/members', (req, res) => {
       ORDER BY CASE WHEN cgm.role = 'leader' THEN 0 ELSE 1 END, u.username ASC
     `).all(groupId);
 
-    res.json(members);
+    res.json(members.filter(m=>visibleUser(db,res.locals.accountId,m.user_id)));
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -2055,7 +2072,7 @@ router.get('/chat/groups/:id/requests', (req, res) => {
       ORDER BY r.created_at ASC
     `).all(groupId);
 
-    res.json(requests);
+    res.json(requests.filter(r=>visibleUser(db,res.locals.accountId,r.user_id)));
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -2162,7 +2179,7 @@ router.get('/chat/invitations', (req, res) => {
       ORDER BY inv.created_at DESC
     `).all(userId);
 
-    res.json({ received, sent });
+    res.json({received: received.filter(r=>visibleUser(db,res.locals.accountId,r.inviter_id)&&visibleGroup(db,res.locals.accountId,r.group_id)),sent:sent.filter(r=>visibleUser(db,res.locals.accountId,r.invited_id)&&visibleGroup(db,res.locals.accountId,r.group_id))});
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -2206,6 +2223,7 @@ router.post('/chat/groups/:id/invite', (req, res) => {
       return res.status(404).json({ error: 'Collector account not found. Please check the username.' });
     }
 
+    if (!canInteract(db,res.locals.accountId,targetUser.id) || !visibleGroup(db,targetUser.id,groupId)) return res.status(403).json({error:'Collector or group unavailable.'});
     if (targetUser.id === inviter_id) {
       return res.status(400).json({ error: 'You cannot invite yourself.' });
     }
@@ -2332,7 +2350,22 @@ router.get('/notifications', (req, res) => {
       WHERE user_id = ? AND is_read = 0
     `).get(userId) as { count: number };
 
-    res.json({ notifications: notifs, unread_count: unreadCount.count });
+    const visibleNotification = (n:any) => {
+      if(!res.locals.accountId) return true;
+      try {
+        const data=JSON.parse(n.data_json||'{}');
+        if(data.group_id && !visibleGroup(db,res.locals.accountId,data.group_id)) return false;
+        if(data.inviter_id && !visibleUser(db,res.locals.accountId,data.inviter_id)) return false;
+        if(data.user_id && !visibleUser(db,res.locals.accountId,data.user_id)) return false;
+        if(data.message_id){
+          const message=db.prepare('SELECT sender_id FROM chat_messages WHERE id=?').get(data.message_id);
+          if(!message || !visibleUser(db,res.locals.accountId,message.sender_id)) return false;
+          if(db.prepare("SELECT 1 FROM chat_message_reviews WHERE message_id=? AND state IN ('hidden','removed')").get(data.message_id)) return false;
+        }
+        return true;
+      } catch { return false; }
+    };
+    res.json({notifications:notifs.filter(visibleNotification),unread_count:res.locals.accountId?db.prepare('SELECT * FROM notifications WHERE user_id=? AND is_read=0').all(userId).filter(visibleNotification).length:unreadCount.count});
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -2388,7 +2421,7 @@ router.get('/chat/messages', (req, res) => {
       LIMIT ?
     `).all(channelId, channelId, limit);
 
-    res.json(rows);
+    res.json(rows.filter(row => visibleUser(db,res.locals.accountId,row.sender_id)));
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -2508,7 +2541,7 @@ router.post('/chat/messages', (req, res) => {
         for (const taggedName of uniqueMentions) {
           const nameStr = String(taggedName);
           const taggedUser = db.prepare(`SELECT id, username FROM users WHERE LOWER(username) = LOWER(?)`).get(nameStr) as any;
-          if (taggedUser && taggedUser.id !== sender_id) {
+          if (taggedUser && taggedUser.id !== sender_id && canInteract(db,res.locals.accountId,taggedUser.id) && (!group || visibleGroup(db,taggedUser.id,group.id))) {
             // Verify if group chat that tagged user is in group
             if (group) {
               const isMember = db.prepare(`SELECT id FROM chat_group_members WHERE group_id = ? AND user_id = ?`).get(group.id, taggedUser.id);
@@ -2538,6 +2571,8 @@ router.post('/chat/messages', (req, res) => {
 });
 
 registerChatReviewRoutes(router, db);
+registerCommunitySafety(router,db);
+registerAdminActions(router,db);
 
 
 // Admin / Moderator: Get all reports and banned accounts

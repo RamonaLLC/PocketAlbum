@@ -17,12 +17,14 @@ import { ColonialsSection } from './components/ColonialsSection.tsx';
 import { Leaderboards } from './components/Leaderboards.tsx';
 import { ChatSection } from './components/ChatSection.tsx';
 import { SignIn, type AccountConfig } from './components/SignIn';
+import { ReportContent, BlockCollector } from './components/CommunitySafety';
 import { CommunityRules } from './components/CommunityRules';
 import { COMMUNITY_RULES_VERSION } from '../shared/communityRules';
 import { ProfileModal } from './components/ProfileModal.tsx';
 import { FriendsModal } from './components/FriendsModal.tsx';
 import { QuickAddCoinModal } from './components/QuickAddCoinModal.tsx';
 import { RecentlyAddedSection } from './components/RecentlyAddedSection.tsx';
+import { AdminHub } from './components/admin/AdminHub';
 import { FacebookAutomationCenter } from './components/admin/FacebookAutomationCenter.tsx';
 import { FacebookSharingModal } from './components/FacebookSharingModal.tsx';
 import { NewsCenter } from './components/news/NewsCenter.tsx';
@@ -84,6 +86,7 @@ export default function App() {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isFriendsOpen, setIsFriendsOpen] = useState(false);
   const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
+  const [isAdminHubOpen,setIsAdminHubOpen]=useState(false);
   const [isFacebookAdminOpen, setIsFacebookAdminOpen] = useState(false);
   const [facebookPromptCoin, setFacebookPromptCoin] = useState<CollectionItem | null>(null);
   const [friendsCount, setFriendsCount] = useState(0);
@@ -386,7 +389,7 @@ export default function App() {
           fetchUserProfile(currentUser.id).then(setCurrentUser).catch(err => console.error('Profile refresh failed:', err));
         }}
         onFriends={() => setIsFriendsOpen(true)}
-        onAdmin={() => setIsFacebookAdminOpen(true)}
+        onAdmin={() => accountConfig?.mode==='firebase' ? setIsAdminHubOpen(true) : setIsFacebookAdminOpen(true)}
       />
       <main className={activeTab === 'collection' ? 'guide-content' : 'guide-content secondary-page'}>
         {/* A profile opened from another screen always has a return action. */}
@@ -465,6 +468,8 @@ export default function App() {
                   </>
                 )}
               </button>
+              <ReportContent kind="profile" id={displayUser.id} label="Report profile" />
+              <BlockCollector id={displayUser.id} username={displayUser.username} />
               </>}
 
               {/* Return to last screen: spans 2 columns on mobile, auto width on desktop, wrapped text */}
@@ -678,6 +683,7 @@ export default function App() {
       )}
 
       {/* Admin Facebook Automation Center */}
+      {isAdminHubOpen && currentUser && (currentUser.is_admin||currentUser.is_mod) && <AdminHub currentUser={currentUser} onClose={()=>setIsAdminHubOpen(false)} onFacebook={()=>setIsFacebookAdminOpen(true)} />}
       {isFacebookAdminOpen && currentUser && (
         <FacebookAutomationCenter
           isOpen={isFacebookAdminOpen}
@@ -704,6 +710,7 @@ export default function App() {
         preview={accountConfig?.mode === 'preview'}
         onLogout={logout}
         onOpenFacebookAdmin={() => setIsFacebookAdminOpen(true)}
+        onOpenAdminHub={()=>setIsAdminHubOpen(true)}
       />
 
       {/* Friends & Network Modal */}

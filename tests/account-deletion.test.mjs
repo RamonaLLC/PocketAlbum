@@ -32,6 +32,10 @@ test('verified deletion requests erase related account data durably and preserve
   db.prepare("INSERT INTO facebook_post_queue(id,event_id,post_type,user_id,coin_id,content,status,facebook_post_id,scheduled_at,created_at,updated_at) VALUES('post','event','top_coin',?,'coin-a','private copy','PUBLISHED','123_456',?,?,?)").run(a,now,now,now);
   db.prepare("INSERT INTO facebook_post_subjects(queue_id,user_id) VALUES('post',?)").run(a);
   db.prepare("INSERT INTO auth_sessions(session_hash,firebase_uid,expires_at) VALUES('testhash','delete-target',?)").run(Date.now()+100000);
+  db.prepare("INSERT INTO community_blocks VALUES(?,?,?)").run(a,b,now);
+  db.prepare("INSERT INTO community_reports(id,reporter_id,subject_id,kind,content_id,reason,created_at) VALUES('community-report',?,?,'profile',?,'reason',?)").run(a,b,b,now);
+  db.prepare("INSERT INTO community_hidden(kind,content_id,subject_id,reviewer_id,hidden_at) VALUES('group','shared',?,?,?)").run(a,b,now);
+  db.prepare("INSERT INTO admin_account_restrictions VALUES(?,'ban',NULL,'test',?,?)").run(a,b,now);
   // Queue is durable before any external identity removal. If Firebase is
   // unavailable, no data is silently marked erased and sessions stay revoked.
   queueDeletion(db,'delete-target');
@@ -68,6 +72,10 @@ test('verified deletion requests erase related account data durably and preserve
   assert.equal(pendingDeletion(db,'delete-target'),false);
   assert.deepEqual(deleted,['delete-target']);
   assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM community_blocks').get().n,0);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM community_reports').get().n,0);
+  assert.equal(db.prepare("SELECT subject_id FROM community_hidden WHERE kind='group' AND content_id='shared'").get().subject_id,b);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM admin_account_restrictions').get().n,0);
   assert.equal(db.prepare('SELECT COUNT(*) n FROM community_rules_acceptances WHERE user_id=?').get(a).n,0);
   assert.equal(db.prepare('SELECT COUNT(*) n FROM community_rules_acceptances WHERE user_id=?').get(b).n,1);
 

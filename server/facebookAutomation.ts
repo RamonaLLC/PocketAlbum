@@ -1,3 +1,5 @@
+import {accountRestriction} from './adminActions.ts';
+import {hiddenContent} from './communitySafety.ts';
 import { dailyCutoff, dailyWinner, firstCoin, weekStart, weeklyRanking, type PageEvent } from './pageEvents.ts';
 import { db, generateId } from './db.ts';
 import { FacebookService } from './facebookService.ts';
@@ -245,6 +247,14 @@ export class FacebookAutomationManager {
     let failedCount = 0;
     for (const item of items) {
       if (FacebookService.enabledAt !== since) break;
+      const subjects=db.prepare('SELECT user_id FROM facebook_post_subjects WHERE queue_id=?').all(item.id);
+      const moderated=subjects.some(row=>accountRestriction(db,String(row.user_id))||hiddenContent(db,'profile',row.user_id));
+      if(moderated || (item.coin_id && hiddenContent(db,'coin',item.coin_id)) || (item.user_id && (accountRestriction(db,item.user_id)||hiddenContent(db,'profile',item.user_id)))){
+        this.cancelPost(item.id);continue;
+      }
+      if (item.post_type==='weekly_ranking'&&subjects.some(row=>!db.prepare("SELECT 1 FROM users WHERE id=? AND is_collection_private=0 AND facebook_sharing_pref='auto'").get(row.user_id))){
+        this.cancelPost(item.id);continue;
+      }
       if (item.user_id) {
         const owner = db.prepare(`
           SELECT u.facebook_sharing_pref AS pref FROM users u JOIN collection_items c ON u.id=c.owner_id

@@ -1,3 +1,4 @@
+import { BlockCollector } from '../CommunitySafety';
 import React, { useState } from 'react';
 import { ChatMessage, User } from '../../types.ts';
 import { X, ZoomIn, Flag, Shield, Loader2 } from 'lucide-react';
@@ -115,6 +116,7 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
               <Flag size={13} />
             </button>}
           </div>
+          {!isMine&&<BlockCollector id={message.sender_id} username={message.sender_username} />}
           <div className="chat-bubble">
             {message.content && (
               <div className="leading-relaxed">{renderFormattedContent(message.content)}</div>

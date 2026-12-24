@@ -1,3 +1,4 @@
+import { BlockedCollectors } from './CommunitySafety';
 import React, { useState } from 'react';
 import { AlbumLayout, User } from '../types.ts';
 import { updateUserProfile, registerUser, fetchUsers, submitAppSuggestion } from '../utils/api.ts';
@@ -11,6 +12,7 @@ interface ProfileModalProps {
   onLayoutChanged: (layout: AlbumLayout) => void;
   onUserChanged: (user: User) => void;
   onOpenFacebookAdmin?: () => void;
+  onOpenAdminHub?: () => void;
   preview?: boolean;
   onLogout?: () => Promise<void>;
 }
@@ -22,6 +24,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   onLayoutChanged,
   onUserChanged,
   onOpenFacebookAdmin,
+  onOpenAdminHub,
   preview = false,
   onLogout,
 }) => {
@@ -231,6 +234,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         {!preview && <div className="px-6 py-3 border-b border-rule/30 text-sm">
           <a href="/community-rules" className="text-brass underline font-semibold mr-5">Community rules</a>
           <a href="/account-deletion" className="text-red-800 underline font-semibold">Delete account and data</a>
+          <BlockedCollectors />
         </div>}
         {error && (
           <div className="mx-6 mt-4 p-3 bg-red-100/60 border border-red-400 rounded-xl text-xs text-red-800">
@@ -457,6 +461,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 </label>
               </div>
 
+              {!preview && Boolean(currentUser.is_admin || currentUser.is_mod) && onOpenAdminHub && <div className="pt-2 border-t border-rule/30">
+                <button type="button" className="w-full py-3 px-3 rounded-xl bg-pine text-sheet font-semibold flex items-center justify-center gap-2" onClick={()=>{onClose();onOpenAdminHub();}}><Shield size={18}/>Open Admin Hub</button>
+              </div>}
               {Boolean(currentUser.is_admin) && onOpenFacebookAdmin && (
                 <div className="pt-2 border-t border-rule/30">
                   <button

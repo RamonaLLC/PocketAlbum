@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { CollectionItem, CoinIssue, CoinSeries, Denomination } from '../types.ts';
 import { coinVote, deleteCoinItem } from '../utils/api.ts';
 import { X, ArrowLeft, Edit3, Trash2, Scale, Rotate3D, Heart } from 'lucide-react';
+import { ReportContent } from './CommunitySafety';
 import { CoinComparisonModal } from './CoinComparisonModal.tsx';
 import { CoinPhoto, coinPhotoEntries, mintNames, seriesTitle } from './CoinPhoto';
 
@@ -155,6 +156,7 @@ export const CoinDetailModal: React.FC<CoinDetailModalProps> = ({
             )}
             <h1 id="specimen-name">{seriesTitle({ ...coin, series_name: effectiveSeriesName })}</h1>
             <p className="text-sm text-secondary">{effectiveIssueName}</p>
+            {isReadOnly && <ReportContent kind="coin" id={coin.id} label="Report coin or photo" />}
             {vote && <div className="mt-4">
               <button type="button" className="flip-control aria-pressed:bg-pine aria-pressed:text-sheet"
                 onClick={toggleVote} aria-pressed={vote.voted} disabled={!vote.canVote || voting}>

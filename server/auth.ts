@@ -5,6 +5,7 @@ import { getAuth, type Auth, type DecodedIdToken } from 'firebase-admin/auth';
 import { db } from './db.ts';
 import { provisionOwnerAdmin } from './ownerAdmin.ts';
 import { initDeletionTables, pendingDeletion, queueDeletion, deletionProcessor } from './accountDeletion.ts';
+import { accountRestriction } from './adminActions.ts';
 import { initCommunityRules, acceptedCommunityRules, acceptCommunityRules, requireCommunityRules } from './communityRules.ts';
 import { COMMUNITY_RULES_VERSION } from '../shared/communityRules.ts';
 import { FacebookService } from './facebookService.ts';
@@ -122,6 +123,7 @@ export function createAccountAuth(config: NonNullable<ReturnType<typeof authConf
       }
       const row = db.prepare('SELECT user_id FROM auth_identities WHERE firebase_uid = ?').get(uid);
       if (!row) return res.status(401).json({ error: 'Sign in required.' });
+      if(accountRestriction(db,String(row.user_id))) return res.status(403).json({error:'This PocketAlbum account is restricted. Contact the administrator.'});
       res.locals.accountId = String(row.user_id);
       res.locals.firebaseUid = uid;
       next();
@@ -150,6 +152,7 @@ export function createAccountAuth(config: NonNullable<ReturnType<typeof authConf
         : await auth.createSessionCookie(idToken, { expiresIn: sessionLifetime });
       if (pendingDeletion(db, token.uid)) return res.status(403).json({ error: 'Account deletion is pending.' });
       const id = accountForIdentity(token.uid);
+      if(accountRestriction(db,id)) return res.status(403).json({error:'This PocketAlbum account is restricted. Contact the administrator.'});
       // The UID came from a freshly verified Firebase token, never from
       // browser profile fields. Only the operator-configured owner is elevated.
       provisionOwnerAdmin(db, token.uid, config.ownerFirebaseUid);

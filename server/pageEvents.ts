@@ -1,4 +1,8 @@
-import { db } from './db.ts';
+import {db} from './db.ts';
+
+const publicAccount = `NOT EXISTS(SELECT 1 FROM community_hidden h WHERE h.kind='profile' AND h.content_id=u.id)
+  AND NOT EXISTS(SELECT 1 FROM admin_account_restrictions a WHERE a.user_id=u.id AND (a.kind='ban' OR a.until_at>strftime('%Y-%m-%dT%H:%M:%fZ','now')))`;
+const publicCoin = `NOT EXISTS(SELECT 1 FROM community_hidden h WHERE h.kind='coin' AND h.content_id=c.id)`;
 
 export const DAY = 86400000;
 export function dailyCutoff(now: Date) {
@@ -54,7 +58,7 @@ export function dailyWinner(end: Date): PageEvent | null {
     FROM coin_votes v JOIN collection_items c ON c.id=v.coin_id
     JOIN users u ON c.owner_id=u.id JOIN coin_issues i ON c.issue_id=i.id
     JOIN coin_series s ON i.series_id=s.id
-    WHERE v.period=? AND u.is_collection_private=0 AND u.facebook_sharing_pref='auto'
+    WHERE v.period=? AND u.is_collection_private=0 AND u.facebook_sharing_pref='auto' AND ${publicAccount} AND ${publicCoin}
     GROUP BY c.id ORDER BY n DESC, MAX(v.created_at) ASC, c.id LIMIT 1
   `).get(new Date(end.getTime() - DAY).toISOString());
   if (!row) return null;
@@ -77,7 +81,7 @@ export function weeklyRanking(end: Date): PageEvent | null {
       (SELECT COUNT(*) FROM bullion_items WHERE owner_id=u.id) * 8 +
       (SELECT COUNT(*) FROM colonial_pattern_items WHERE owner_id=u.id) * 12 AS other_points
     FROM collection_votes v JOIN users u ON u.id=v.target_user_id
-    WHERE v.created_at>=? AND v.created_at<? AND u.is_collection_private=0 AND u.facebook_sharing_pref='auto'
+    WHERE v.created_at>=? AND v.created_at<? AND u.is_collection_private=0 AND u.facebook_sharing_pref='auto' AND ${publicAccount}
     GROUP BY u.id ORDER BY n DESC, all_votes DESC, (COALESCE(points, 0) + other_points) DESC, u.id LIMIT 3
   `).all(end.toISOString(), start, end.toISOString());
   if (!rows.length) return null;
@@ -93,7 +97,7 @@ export function firstCoin(ownerId: string, coinId: string, since: string, approv
     SELECT u.username FROM users u JOIN first_coins f ON u.id=f.owner_id
     JOIN collection_items c ON c.id=f.coin_id AND c.owner_id=u.id
     WHERE u.id=? AND f.coin_id=? AND c.created_at>=? AND u.is_collection_private=0
-      AND u.facebook_sharing_pref=?
+      AND u.facebook_sharing_pref=? AND ${publicAccount} AND ${publicCoin}
   `).get(ownerId, coinId, since, approved ? 'ask' : 'auto');
   if (!user) return null;
   return {

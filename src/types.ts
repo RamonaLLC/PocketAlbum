@@ -224,6 +224,7 @@ export interface ChatGroup {
   leader_photo?: string;
   is_member?: boolean;
   has_pending_request?: boolean;
+  locked_until?: string;
 }
 
 export interface GroupMember {

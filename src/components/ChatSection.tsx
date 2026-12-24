@@ -325,14 +325,14 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
         </div>
 
         {/* Input Bar */}
-        <ChatInput
+        {activeGroup?.locked_until && new Date(activeGroup.locked_until)>new Date() ? <p className="p-4 text-sm text-secondary">This group is locked until {new Date(activeGroup.locked_until).toLocaleString()}.</p> : <ChatInput
           currentUser={currentUser}
           channelName={currentChatName}
           allowPictures={allowPicturesInCurrent}
           onSendMessage={handleSendMessage}
           prefilledMention={prefilledMention || undefined}
           onClearPrefilledMention={() => setPrefilledMention(null)}
-        />
+        />}
       </div>}
 
       {/* MODALS */}

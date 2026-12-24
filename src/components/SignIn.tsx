@@ -11,6 +11,7 @@ async function startSession(user: FirebaseUser) {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ idToken: await user.getIdToken(true) }),
   });
+  if (response.status===403) throw Object.assign(new Error('Account access restricted.'),{code:'pocketalbum/restricted'});
   if (!response.ok) throw new Error('Cannot start your session. Verify your email and try again.');
   const { userId } = await response.json();
   return userId as string;
@@ -73,7 +74,9 @@ export function SignIn({ config, onSignedIn }: {
     } catch (err: any) {
       await signOut(auth).catch(() => {});
       const code = err?.code;
-      if (mode === 'reset' && code === 'auth/user-not-found') {
+      if (code==='pocketalbum/restricted') {
+        setProblem('This PocketAlbum account is restricted. Contact the administrator or request account deletion below.');
+      } else if (mode === 'reset' && code === 'auth/user-not-found') {
         setMessage('If an account exists, check your inbox for a password reset link.');
       } else if (code === 'auth/account-exists-with-different-credential') {
         setProblem('An account already uses that email. Sign in using your original method.');
