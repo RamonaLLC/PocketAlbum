@@ -3,6 +3,7 @@ import { randomUUID, createHash, randomBytes } from 'node:crypto';
 import { applicationDefault, initializeApp } from 'firebase-admin/app';
 import { getAuth, type Auth, type DecodedIdToken } from 'firebase-admin/auth';
 import { db } from './db.ts';
+import { provisionOwnerAdmin } from './ownerAdmin.ts';
 
 const COOKIE = '__Host-pocketalbum_session';
 const LIFETIME = 5 * 24 * 60 * 60 * 1000;
@@ -33,7 +34,11 @@ export function authConfiguration() {
   if (localOnly && !process.env.POCKETALBUM_DB_PATH) {
     throw new Error('Local authentication requires a separate POCKETALBUM_DB_PATH.');
   }
-  return { publicConfig: { apiKey, authDomain, projectId, appId }, origin, localOnly };
+  const ownerFirebaseUid = process.env.POCKETALBUM_OWNER_FIREBASE_UID;
+  if (ownerFirebaseUid && (ownerFirebaseUid.length > 128 || /\s/.test(ownerFirebaseUid))) {
+    throw new Error('Invalid POCKETALBUM_OWNER_FIREBASE_UID.');
+  }
+  return { publicConfig: { apiKey, authDomain, projectId, appId }, origin, localOnly, ownerFirebaseUid };
 }
 
 export function initAccountTables() {
@@ -135,6 +140,9 @@ export function createAccountAuth(config: NonNullable<ReturnType<typeof authConf
       const session = config.localOnly ? randomBytes(32).toString('base64url')
         : await auth.createSessionCookie(idToken, { expiresIn: sessionLifetime });
       const id = accountForIdentity(token.uid);
+      // The UID came from a freshly verified Firebase token, never from
+      // browser profile fields. Only the operator-configured owner is elevated.
+      provisionOwnerAdmin(db, token.uid, config.ownerFirebaseUid);
       db.prepare('DELETE FROM auth_sessions WHERE expires_at <= ?').run(Date.now());
       db.prepare('INSERT OR REPLACE INTO auth_sessions (session_hash, firebase_uid, expires_at) VALUES (?, ?, ?)').run(sessionHash(session), token.uid, Date.now() + sessionLifetime);
       res.cookie(COOKIE, session, { ...cookieOptions, maxAge: sessionLifetime });

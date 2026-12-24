@@ -75,3 +75,18 @@ Use this only for development/testing with a dedicated test account, never for a
 5. Use dedicated test accounts, and sign out when done. Do not point the preview at a live collection database. Do not try to expose the preview via another host or a port forwarding service; use the HTTPS production/staging setup instead.
 
 There is no need to configure a public website to test on localhost. The actual Firebase login requires manual testing with dedicated test accounts. The local-only session is not the production Admin session exchange; production still requires managed credentials and separate verification.
+
+## Dedicated owner/admin account
+
+The local demo admin does not migrate into production. New real users remain ordinary collectors. To provision the owner:
+
+1. Confirm the exact Firebase account in Authentication → Users (the project owner should verify the account's identity and copy its User UID). The UID, not an editable email or username, is authoritative.
+2. In the deployment's server-only configuration set `POCKETALBUM_OWNER_FIREBASE_UID` to that exact Firebase UID. Never make this a client-side setting or accept it from an API request. Keep the real value outside Git. The next successful verified sign-in for that UID grants administrator and moderator rights. Every other new account remains a non-admin.
+3. To grant the role immediately to an already-created verified local identity, use the same server environment and run:
+   ```sh
+   node --import tsx scripts/provision-owner-admin.ts
+   ```
+   In the isolated local preview, use `node --env-file=.env.local-auth --import tsx scripts/provision-owner-admin.ts`. This command requires the existing database and mapped verified UID and refuses to initialize a new database. Reopen or refresh the app.
+4. The owner should protect their Google account with two-step verification, use dedicated administrative access, and not share credentials. Removing or changing the configured UID does not revoke existing roles automatically; an authorized operator must explicitly revoke the previous role and its sessions when changing ownership.
+
+The admin role is checked by the API; hiding a client-side menu is not the security boundary.

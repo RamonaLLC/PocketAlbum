@@ -20,7 +20,7 @@ test('loopback-only auth preview issues opaque sessions without an admin credent
     createSessionCookie: () => { throw Error('Admin API must not be called in keyless preview'); },
     verifySessionCookie: () => { throw Error('Admin API must not be called in keyless preview'); },
   };
-  const config = { localOnly: true, origin, publicConfig: { apiKey: 'test', authDomain: 'example.test', projectId: 'test', appId: 'test' } };
+  const config = { localOnly: true, ownerFirebaseUid: 'local-test', origin, publicConfig: { apiKey: 'test', authDomain: 'example.test', projectId: 'test', appId: 'test' } };
   const app = express();
   app.use(express.json());
   app.use('/auth', createAccountAuth(config, provider).router);
@@ -34,6 +34,13 @@ test('loopback-only auth preview issues opaque sessions without an admin credent
   assert.equal((await post('/auth/session', {idToken:'forged'})).status, 401);
   const result = await post('/auth/session', {idToken:'verified'});
   assert.equal(result.status, 200);
+  const localId = (await result.json()).userId;
+  const roles = db.prepare('SELECT is_admin, is_mod FROM users WHERE id=?').get(localId);
+  assert.equal(roles.is_admin, 1);
+  assert.equal(roles.is_mod, 1);
+  const { provisionOwnerAdmin } = await import('../server/ownerAdmin.ts');
+  assert.equal(provisionOwnerAdmin(db, 'not-the-owner', 'local-test'), false);
+  assert.equal(provisionOwnerAdmin(db, 'unknown', 'unknown'), false);
   const setCookie = result.headers.get('set-cookie');
   assert.match(setCookie, /__Host-pocketalbum_session=[A-Za-z0-9_-]{43};/);
   assert.match(setCookie, /HttpOnly/); assert.match(setCookie, /Secure/);
