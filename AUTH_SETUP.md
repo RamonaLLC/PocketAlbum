@@ -67,11 +67,11 @@ Use this only for development/testing with a dedicated test account, never for a
    POCKETALBUM_PUBLIC_ORIGIN=http://localhost:3000
    POCKETALBUM_DB_PATH=data/pocketalbum-auth-local.db
    PORT=3000
-   GOOGLE_APPLICATION_CREDENTIALS=C:/your-private-folder/firebase-auth-test.json
+   # No private credential is needed for loopback-only testing.
    ```
-   Firebase Web SDK values are available in Project settings → Your apps → PocketAlbum Web. This is public client config, not the server credential. Configure Application Default Credentials for a dedicated, least-privilege test service identity with the necessary Firebase Authentication permissions. Keep its private key, if one is required, **outside the repository**, on the local machine. Do not share the key through chat or use an existing production credential. Prefer managed identity or another keyless credential where available.
+   Firebase Web SDK values are available in Project settings → Your apps → PocketAlbum Web. This is public client config, not the server credential. The local-only mode uses Firebase signature verification with public signing keys, then issues a random server-side session capped at the ID token expiry (at most one hour). It does not use Admin session-cookie creation or live revocation checks, which remain mandatory in production. Do not use real customer collection data in this mode.
 3. In Firebase Authentication → Settings → Authorized domains, verify that `localhost` is present for testing. Remove it from the eventual production project when it is no longer needed.
 4. In the new worktree run `npm ci`, `npm run build`, then `npm run start:local-auth`. Open **http://localhost:3000** in Chrome/Edge (not 127.0.0.1). Email/password and Google sign-in should reach the configured Firebase project. Google may need a pop-up permission.
 5. Use dedicated test accounts, and sign out when done. Do not point the preview at a live collection database. Do not try to expose the preview via another host or a port forwarding service; use the HTTPS production/staging setup instead.
 
-There is no need to configure a public website to test on localhost. The actual Firebase login and session exchange are pending manual testing with the configured, non-demo credentials.
+There is no need to configure a public website to test on localhost. The actual Firebase login requires manual testing with dedicated test accounts. The local-only session is not the production Admin session exchange; production still requires managed credentials and separate verification.

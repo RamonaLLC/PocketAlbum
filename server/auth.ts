@@ -1,5 +1,5 @@
 import express, { type Request, type Response, type RequestHandler } from 'express';
-import { randomUUID, createHash } from 'node:crypto';
+import { randomUUID, createHash, randomBytes } from 'node:crypto';
 import { applicationDefault, initializeApp } from 'firebase-admin/app';
 import { getAuth, type Auth, type DecodedIdToken } from 'firebase-admin/auth';
 import { db } from './db.ts';
@@ -83,7 +83,7 @@ export function validIdentity(token: DecodedIdToken, recent = false) {
 }
 
 export function createAccountAuth(config: NonNullable<ReturnType<typeof authConfiguration>>, firebaseAuth?: Auth) {
-  const auth = firebaseAuth ?? getAuth(initializeApp({ credential: applicationDefault(), projectId: config.publicConfig.projectId }));
+  const auth = firebaseAuth ?? getAuth(initializeApp(config.localOnly ? { projectId: config.publicConfig.projectId } : { credential: applicationDefault(), projectId: config.publicConfig.projectId }));
   const lifetime = config.localOnly ? 60 * 60 * 1000 : LIFETIME;
   const router = express.Router();
   const sameOrigin: RequestHandler = (req, res, next) => {
@@ -99,12 +99,18 @@ export function createAccountAuth(config: NonNullable<ReturnType<typeof authConf
       if (!value) return res.status(401).json({ error: 'Sign in required.' });
       const issued = db.prepare('SELECT firebase_uid FROM auth_sessions WHERE session_hash=? AND expires_at>?').get(sessionHash(value), Date.now());
       if (!issued) return res.status(401).json({ error: 'Sign in required.' });
-      const claims = await auth.verifySessionCookie(value, true);
-      if (issued.firebase_uid !== claims.uid || !validIdentity(claims)) return res.status(401).json({ error: 'Sign in required.' });
-      const row = db.prepare('SELECT user_id FROM auth_identities WHERE firebase_uid = ?').get(claims.uid);
+      const uid = String(issued.firebase_uid);
+      // Local developer testing only: an opaque session is issued after signed
+      // Firebase ID-token verification, with expiry capped at that token's
+      // expiry. Production still verifies Firebase cookies and revocation.
+      if (!config.localOnly) {
+        const claims = await auth.verifySessionCookie(value, true);
+        if (uid !== claims.uid || !validIdentity(claims)) return res.status(401).json({ error: 'Sign in required.' });
+      }
+      const row = db.prepare('SELECT user_id FROM auth_identities WHERE firebase_uid = ?').get(uid);
       if (!row) return res.status(401).json({ error: 'Sign in required.' });
       res.locals.accountId = String(row.user_id);
-      res.locals.firebaseUid = claims.uid;
+      res.locals.firebaseUid = uid;
       next();
     } catch {
       res.status(401).json({ error: 'Session expired. Sign in again.' });
@@ -116,13 +122,22 @@ export function createAccountAuth(config: NonNullable<ReturnType<typeof authConf
     try {
       const idToken = req.body?.idToken;
       if (typeof idToken !== 'string' || idToken.length > 10000) return res.status(400).json({ error: 'Invalid sign-in request.' });
-      const token = await auth.verifyIdToken(idToken, true);
+      const token = await auth.verifyIdToken(idToken, !config.localOnly);
       if (!validIdentity(token, true)) return res.status(401).json({ error: 'Verify your email and sign in again.' });
-      const session = await auth.createSessionCookie(idToken, { expiresIn: lifetime });
+      const sessionLifetime = config.localOnly
+        ? Math.min(lifetime, token.exp * 1000 - Date.now()) : lifetime;
+      if (!Number.isFinite(sessionLifetime) || sessionLifetime <= 0) {
+        return res.status(401).json({ error: 'Sign in again.' });
+      }
+      // Never create a project-level credential merely to preview locally.
+      // Firebase verifies the signature, audience, issuer and expiration of
+      // the ID token using the project's public keys before issuing this token.
+      const session = config.localOnly ? randomBytes(32).toString('base64url')
+        : await auth.createSessionCookie(idToken, { expiresIn: sessionLifetime });
       const id = accountForIdentity(token.uid);
       db.prepare('DELETE FROM auth_sessions WHERE expires_at <= ?').run(Date.now());
-      db.prepare('INSERT OR REPLACE INTO auth_sessions (session_hash, firebase_uid, expires_at) VALUES (?, ?, ?)').run(sessionHash(session), token.uid, Date.now() + lifetime);
-      res.cookie(COOKIE, session, { ...cookieOptions, maxAge: lifetime });
+      db.prepare('INSERT OR REPLACE INTO auth_sessions (session_hash, firebase_uid, expires_at) VALUES (?, ?, ?)').run(sessionHash(session), token.uid, Date.now() + sessionLifetime);
+      res.cookie(COOKIE, session, { ...cookieOptions, maxAge: sessionLifetime });
       res.json({ userId: id });
     } catch {
       res.status(401).json({ error: 'Could not start a session. Sign in again.' });
