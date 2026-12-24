@@ -1,5 +1,5 @@
 import {
-  User, Denomination, CoinSeries, CoinIssue, CoinVariety,
+  User, Denomination, CoinSeries, CoinIssue,
   CollectionItem, BullionItem, ColonialPatternItem, ChatMessage,
   LeaderboardUser, FriendRequest, LeaderboardResponse,
   ChatGroup, GroupMember, GroupJoinRequest, GroupInvitation, AppNotification,
@@ -9,6 +9,15 @@ import {
 } from '../types.ts';
 
 const BASE_URL = '/api';
+
+export async function coinVote(id: string, voterId: string, toggle = false): Promise<{count: number; voted: boolean; canVote: boolean}> {
+  const url = BASE_URL + '/coin-votes/' + encodeURIComponent(id);
+  const result = toggle
+    ? await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({voter_id: voterId})})
+    : await fetch(url + '?voter_id=' + encodeURIComponent(voterId));
+  if (!result.ok) throw new Error('Coin voting unavailable.');
+  return result.json();
+}
 
 export async function fetchDenominations(): Promise<Denomination[]> {
   const res = await fetch(`${BASE_URL}/denominations`);
@@ -40,12 +49,6 @@ export async function searchCoinIssues(query: string = ''): Promise<(CoinIssue &
   return res.json();
 }
 
-export async function fetchVarietiesForIssue(issueId: string): Promise<CoinVariety[]> {
-  const res = await fetch(`${BASE_URL}/varieties?issue_id=${issueId}`);
-  if (!res.ok) throw new Error('Failed to fetch varieties');
-  return res.json();
-}
-
 export async function fetchCollectionForSeries(ownerId: string, seriesId: string): Promise<CollectionItem[]> {
   const res = await fetch(`${BASE_URL}/collection?owner_id=${ownerId}&series_id=${seriesId}`);
   if (!res.ok) throw new Error('Failed to fetch collection');
@@ -65,7 +68,7 @@ export async function fetchCoinItem(id: string): Promise<CollectionItem> {
   return res.json();
 }
 
-export async function addCoinItem(item: Partial<CollectionItem> & { photos?: string[] }): Promise<CollectionItem> {
+export async function addCoinItem(item: Omit<Partial<CollectionItem>, 'photos'> & { photos?: string[] }): Promise<CollectionItem> {
   const res = await fetch(`${BASE_URL}/collection/item`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -78,7 +81,7 @@ export async function addCoinItem(item: Partial<CollectionItem> & { photos?: str
   return res.json();
 }
 
-export async function updateCoinItem(id: string, item: Partial<CollectionItem> & { photos?: string[] }): Promise<CollectionItem> {
+export async function updateCoinItem(id: string, item: Omit<Partial<CollectionItem>, 'photos'> & { photos?: string[] }): Promise<CollectionItem> {
   const res = await fetch(`${BASE_URL}/collection/item/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
@@ -680,7 +683,7 @@ export async function fetchFacebookConnection(): Promise<FacebookConnectionInfo>
   return res.json();
 }
 
-export async function connectFacebookPage(data?: { page_id?: string; page_name?: string; access_token?: string }): Promise<{ success: boolean; message: string }> {
+export async function connectFacebookPage(data: { admin_id: string; page_id?: string; access_token?: string }): Promise<{ success: boolean; message: string }> {
   const res = await fetch(`${BASE_URL}/facebook/connect`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -913,5 +916,3 @@ export async function createManualNewsArticle(data: any): Promise<NewsArticle> {
   if (!res.ok) throw new Error('Failed to import article');
   return res.json();
 }
-
-

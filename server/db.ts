@@ -5,6 +5,7 @@ import { SEED_DENOMINATIONS, SEED_SERIES, generateIssuesForSeries } from './seed
 import { MASTER_MINTS } from './numismaticMints.ts';
 import { MASTER_DENOMINATIONS, MASTER_SERIES, MASTER_COIN_ERRORS } from './numismaticMasterData.ts';
 import { generateMasterCatalogIssues } from './numismaticIssues.ts';
+import { prepareAlbums } from './albums.ts';
 
 // Ensure data directory exists
 const DATA_DIR = path.join(process.cwd(), 'data');
@@ -150,6 +151,13 @@ export function initDatabase() {
     );
   `);
 
+  // Old entries may have descriptive variety notes. Preserve their original album.
+  const itemColumns = db.prepare('PRAGMA table_info(collection_items)').all().map(row => row.name);
+  if (!itemColumns.includes('entry_kind')) {
+    db.exec("ALTER TABLE collection_items ADD COLUMN entry_kind TEXT NOT NULL DEFAULT 'date' CHECK(entry_kind IN ('date','variety','error'))");
+  }
+  if (!itemColumns.includes('error_name')) db.exec('ALTER TABLE collection_items ADD COLUMN error_name TEXT');
+
   // 7. Coin Photos
   db.exec(`
     CREATE TABLE IF NOT EXISTS coin_photos (
@@ -241,6 +249,28 @@ export function initDatabase() {
       FOREIGN KEY (voter_id) REFERENCES users(id),
       FOREIGN KEY (target_user_id) REFERENCES users(id)
     );
+
+    CREATE TABLE IF NOT EXISTS coin_votes (
+      coin_id TEXT NOT NULL REFERENCES collection_items(id) ON DELETE CASCADE,
+      voter_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      period TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      PRIMARY KEY(coin_id, voter_id, period)
+    );
+    CREATE INDEX IF NOT EXISTS coin_vote_period ON coin_votes(period, coin_id);
+
+    -- Retain the first addition even if the owner later removes the coin.
+    CREATE TABLE IF NOT EXISTS first_coins (
+      owner_id TEXT PRIMARY KEY,
+      coin_id TEXT NOT NULL
+    );
+    INSERT OR IGNORE INTO first_coins (owner_id, coin_id)
+      SELECT owner_id, id FROM collection_items ORDER BY created_at, id;
+    CREATE TRIGGER IF NOT EXISTS record_first_coin AFTER INSERT ON collection_items
+      BEGIN
+        INSERT INTO first_coins(owner_id, coin_id) VALUES (NEW.owner_id, NEW.id)
+          ON CONFLICT(owner_id) DO NOTHING;
+      END;
   `);
 
   // 12. Chat Messages
@@ -408,6 +438,10 @@ export function initDatabase() {
     db.exec(`ALTER TABLE users ADD COLUMN facebook_sharing_pref TEXT NOT NULL DEFAULT 'auto';`);
   } catch (_e) {}
 
+  if (!db.prepare("SELECT 1 FROM pragma_table_info('users') WHERE name='album_layout'").get()) {
+    db.exec("ALTER TABLE users ADD COLUMN album_layout TEXT NOT NULL DEFAULT 'all' CHECK(album_layout IN ('all','stack','series'))");
+  }
+
   // Facebook Automation Tables
   db.exec(`
     CREATE TABLE IF NOT EXISTS facebook_settings (
@@ -440,18 +474,7 @@ export function initDatabase() {
 
   // Initialize default Facebook settings
   try {
-    const defaultConn = {
-      status: 'connected',
-      page_name: 'PocketAlbum Official Community Page',
-      page_id: process.env.FACEBOOK_PAGE_ID || 'pocketalbum_community_page',
-      last_successful_post: null,
-      last_failed_post: null,
-      last_error_message: null,
-      access_token: process.env.FACEBOOK_PAGE_ACCESS_TOKEN || 'preconfigured_system_token',
-      updated_at: new Date().toISOString()
-    };
-    db.prepare(`INSERT OR REPLACE INTO facebook_settings (key, value) VALUES ('connection', ?)`).run(JSON.stringify(defaultConn));
-
+    // Page credentials and verification state never belong in this tracked file.
     const existingAuto = db.prepare(`SELECT value FROM facebook_settings WHERE key = 'automation'`).get();
     if (!existingAuto) {
       const defaultAuto = {
@@ -489,11 +512,6 @@ export function initDatabase() {
     console.error('Error seeding facebook settings:', err);
   }
 
-  // Ensure devin has admin/mod rights for review
-  try {
-    db.prepare(`UPDATE users SET is_admin = 1, is_mod = 1 WHERE id = 'user_devin' OR username = 'Devin Jenkins'`).run();
-  } catch (_e) {}
-
   // Indexes for performance
   db.exec(`
     CREATE INDEX IF NOT EXISTS idx_coin_issues_series ON coin_issues(series_id);
@@ -506,21 +524,6 @@ export function initDatabase() {
     CREATE INDEX IF NOT EXISTS idx_friend_requests_sender ON friend_requests(sender_id, status);
     CREATE INDEX IF NOT EXISTS idx_chat_reports_reported ON chat_reports(reported_user_id);
   `);
-
-  // Seed sample friend requests if none exist
-  try {
-    const reqCount = db.prepare('SELECT COUNT(*) as count FROM friend_requests').get() as { count: number };
-    if (reqCount.count === 0) {
-      const now = new Date().toISOString();
-      const insertReq = db.prepare('INSERT OR IGNORE INTO friend_requests (id, sender_id, receiver_id, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)');
-      // Colonial Dan sent a request to Devin
-      insertReq.run('req_demo_1', 'user_colonial_dan', 'user_devin', 'pending', now, now);
-      // Devin sent a request to Gold Rush
-      insertReq.run('req_demo_2', 'user_devin', 'user_gold_rush', 'pending', now, now);
-    }
-  } catch (err) {
-    console.error('Error seeding friend requests:', err);
-  }
 
   // Ensure master catalog columns on coin_issues
   const issueCols = [
@@ -567,11 +570,32 @@ export function initDatabase() {
   // Ensure default demo users exist
   seedInitialUsersAndDemoData();
 
+  // Ensure devin has admin/mod rights for review
+  try {
+    db.prepare(`UPDATE users SET is_admin = 1, is_mod = 1 WHERE id = 'user_devin' OR username = 'Devin Jenkins'`).run();
+  } catch (_e) {}
+
+  // Seed sample friend requests if none exist
+  try {
+    const reqCount = db.prepare('SELECT COUNT(*) as count FROM friend_requests').get() as { count: number };
+    if (reqCount.count === 0) {
+      const now = new Date().toISOString();
+      const insertReq = db.prepare('INSERT OR IGNORE INTO friend_requests (id, sender_id, receiver_id, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)');
+      // Colonial Dan sent a request to Devin
+      insertReq.run('req_demo_1', 'user_colonial_dan', 'user_devin', 'pending', now, now);
+      // Devin sent a request to SilverStacker
+      insertReq.run('req_demo_2', 'user_devin', 'user_silver_stacker', 'pending', now, now);
+    }
+  } catch (err) {
+    console.error('Error seeding friend requests:', err);
+  }
+
   // Ensure chat groups, memberships, and invitations are seeded
   seedChatGroupsAndDemoData();
 
   // Ensure rich community comparison specimens are seeded
   seedComparisonCoins();
+  prepareAlbums(db);
 }
 
 function seedReferenceData() {
@@ -1138,7 +1162,7 @@ function seedChatGroupsAndDemoData() {
     );
     insertMember.run('cgm_1', 'group_coin_collectors', 'user_devin', 'leader', now);
     insertMember.run('cgm_2', 'group_coin_collectors', 'user_morgan_master', 'member', now);
-    insertMember.run('cgm_3', 'group_coin_collectors', 'user_copper_stacker', 'member', now);
+    insertMember.run('cgm_3', 'group_coin_collectors', 'user_copper_king', 'member', now);
     insertMember.run('cgm_4', 'group_coin_collectors', 'user_colonial_dan', 'member', now);
 
     // Group 2: 💰 Morgan Club (Leader: MorganMaster)
@@ -1155,17 +1179,17 @@ function seedChatGroupsAndDemoData() {
     insertMember.run('cgm_6', 'group_morgan_club', 'user_devin', 'member', now);
     insertMember.run('cgm_7', 'group_morgan_club', 'user_silver_stacker', 'member', now);
 
-    // Group 3: 📸 Error Coins (Leader: CopperStacker)
+    // Group 3: 📸 Error Coins (Leader: CopperKing)
     insertGroup.run(
       'group_error_coins',
       'Error Coins',
       'Cherrypickers and error specialists sharing double dies, clipped planchets, off-centers, and repunched mintmarks.',
       '📸',
       'Post microscope/macro photos with clear lighting. Specify coin year and mintmark. No post-mint damage (PMD).',
-      'user_copper_stacker',
+      'user_copper_king',
       1, 1, 1, 1, 'rose', now, now
     );
-    insertMember.run('cgm_8', 'group_error_coins', 'user_copper_stacker', 'leader', now);
+    insertMember.run('cgm_8', 'group_error_coins', 'user_copper_king', 'leader', now);
     insertMember.run('cgm_9', 'group_error_coins', 'user_devin', 'member', now);
     insertMember.run('cgm_10', 'group_error_coins', 'user_colonial_dan', 'member', now);
 
@@ -1194,8 +1218,8 @@ function seedChatGroupsAndDemoData() {
     );
     insertMember.run('cgm_13', 'group_silver_stackers', 'user_morgan_master', 'leader', now);
 
-    // Pending Join Request for Devin's group "Coin Collectors" from Gold Rush
-    insertReq.run('req_grp_1', 'group_coin_collectors', 'user_gold_rush', 'pending', now, now);
+    // Pending Join Request for Devin's group "Coin Collectors" from SilverStacker
+    insertReq.run('req_grp_1', 'group_coin_collectors', 'user_silver_stacker', 'pending', now, now);
 
     // Pending Invitation for Devin to join "Silver Stackers" from MorganMaster
     insertInvite.run('inv_grp_1', 'group_silver_stackers', 'user_devin', 'user_morgan_master', 'pending', now, now);
@@ -1217,7 +1241,7 @@ function seedChatGroupsAndDemoData() {
     // Here is the prompt's exact sample tag: @devin check out this 1921 Morgan!
     insertMsg.run(
       'univ_2',
-      'user_copper_stacker',
+      'user_copper_king',
       'universal',
       null,
       '@Devin check out this 1921 Morgan! The luster and strike on the eagle reverse is razor sharp.',
@@ -1230,7 +1254,7 @@ function seedChatGroupsAndDemoData() {
       'user_devin',
       'universal',
       null,
-      '@CopperStacker that Morgan has extraordinary eye appeal! Thanks for tagging me.',
+      '@CopperKing that Morgan has extraordinary eye appeal! Thanks for tagging me.',
       null,
       new Date(Date.now() - 3600000 * 2).toISOString()
     );
@@ -1278,7 +1302,7 @@ function seedChatGroupsAndDemoData() {
 
     insertMsg.run(
       'gmsg_4',
-      'user_copper_stacker',
+      'user_copper_king',
       'group:group_error_coins',
       null,
       'Check out this 1955 Lincoln Wheat cent doubled die obverse. The doubling on LIBERTY and IN GOD WE TRUST is undeniable.',
@@ -1292,7 +1316,7 @@ function seedChatGroupsAndDemoData() {
       'user_devin',
       'mention',
       'New Mention in Universal Chat',
-      '@CopperStacker tagged you in Universal Chat: "@Devin check out this 1921 Morgan!"',
+      '@CopperKing tagged you in Universal Chat: "@Devin check out this 1921 Morgan!"',
       JSON.stringify({ channel_id: 'universal', message_id: 'univ_2' }),
       new Date(Date.now() - 3600000 * 3).toISOString()
     );
@@ -1312,7 +1336,7 @@ function seedChatGroupsAndDemoData() {
       'user_devin',
       'join_request',
       'Group Join Request',
-      'Gold Rush requested to join "Coin Collectors"',
+      'SilverStacker requested to join "Coin Collectors"',
       JSON.stringify({ group_id: 'group_coin_collectors', request_id: 'req_grp_1' }),
       now
     );
@@ -1579,4 +1603,3 @@ function seedComparisonCoins() {
     console.error('Error seeding comparison coins:', err);
   }
 }
-

@@ -1,3 +1,4 @@
+import { dailyCutoff, dailyWinner, firstCoin, weekStart, weeklyRanking, type PageEvent } from './pageEvents.ts';
 import { db, generateId } from './db.ts';
 import { FacebookService } from './facebookService.ts';
 
@@ -127,39 +128,18 @@ export class FacebookAutomationManager {
     return result;
   }
 
-  /**
-   * Check duplicate event
-   */
-  public static isEventQueuedOrPublished(eventId: string): boolean {
-    const row = db.prepare(`SELECT id, status FROM facebook_post_queue WHERE event_id = ?`).get(eventId) as { id: string; status: string } | undefined;
-    if (!row) return false;
-    // If it was cancelled or failed, allow retry/re-queue, but if pending, processing, retrying or published, return true
-    return ['PENDING', 'PROCESSING', 'PUBLISHED', 'RETRYING'].includes(row.status);
-  }
-
-  /**
-   * Enqueue a Facebook post job safely
-   */
-  public static enqueuePost(params: {
-    event_id: string;
-    post_type: string;
-    user_id?: string | null;
-    username?: string | null;
-    coin_id?: string | null;
-    album_id?: string | null;
-    content: string;
-    image_url?: string | null;
-    link_url?: string | null;
-    scheduled_at?: string;
-  }): { queued: boolean; message: string; queue_id?: string } {
+  private static enqueuePost(params: PageEvent) {
+    const conn = FacebookService.getConnection();
+    if (conn.posting_mode !== 'auto') return { queued: false, message: 'Page publishing is paused.' };
+    const eventId = 'page:' + conn.page_id + ':' + params.event_id;
     try {
-      if (this.isEventQueuedOrPublished(params.event_id)) {
-        return { queued: false, message: `Duplicate prevention: Event ${params.event_id} is already queued or published.` };
+      if (db.prepare('SELECT 1 FROM facebook_post_queue WHERE event_id=?').get(eventId)) {
+        return { queued: false, message: 'This event has already been handled.' };
       }
 
       const id = generateId('fbpost');
       const now = new Date().toISOString();
-      const scheduledAt = params.scheduled_at || now;
+      const scheduledAt = now;
 
       db.prepare(`
         INSERT INTO facebook_post_queue (
@@ -169,15 +149,15 @@ export class FacebookAutomationManager {
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', 0, 5, ?, ?, ?)
       `).run(
         id,
-        params.event_id,
+        eventId,
         params.post_type,
         params.user_id || null,
-        params.username || null,
+        null,
         params.coin_id || null,
-        params.album_id || null,
+        null,
         params.content,
-        params.image_url || null,
-        params.link_url || null,
+        null,
+        null,
         scheduledAt,
         now,
         now
@@ -195,512 +175,51 @@ export class FacebookAutomationManager {
     }
   }
 
-  /**
-   * Handle coin addition event
-   */
-  public static async onCoinAdded(coinId: string, ownerId: string): Promise<{
-    status: 'queued' | 'opt_out' | 'ask_needed' | 'admin_disabled' | 'batched';
-    message: string;
-  }> {
-    try {
-      // 1. Fetch user sharing preference
-      const user = db.prepare(`SELECT id, username, facebook_sharing_pref FROM users WHERE id = ?`).get(ownerId) as any;
-      if (!user) {
-        return { status: 'opt_out', message: 'User not found' };
-      }
-
-      const pref = user.facebook_sharing_pref || 'auto';
-      if (pref === 'never') {
-        return { status: 'opt_out', message: 'User has Facebook sharing disabled (Never Post)' };
-      }
-
-      if (pref === 'ask') {
-        return { status: 'ask_needed', message: 'User preference is Ask Me Each Time' };
-      }
-
-      // 2. Check admin settings
-      const settings = this.getSettings();
-      if (!settings.coin_posts_enabled) {
-        return { status: 'admin_disabled', message: 'Coin posting is currently disabled in Admin settings' };
-      }
-
-      // 3. Frequency check
-      if (settings.coin_post_frequency === 'daily_digest' || settings.coin_post_frequency === 'weekly_showcase') {
-        return { status: 'batched', message: `Coin will be included in the next ${settings.coin_post_frequency === 'daily_digest' ? 'Daily Digest' : 'Weekly Showcase'}` };
-      }
-
-      // 4. Immediate post generation
-      const coin = db.prepare(`
-        SELECT ci.*, 
-          iss.issue_name, iss.year, iss.mint, iss.series_id,
-          s.name as series_name, s.denomination_id,
-          d.name as denomination_name
-        FROM collection_items ci
-        JOIN coin_issues iss ON ci.issue_id = iss.id
-        JOIN coin_series s ON iss.series_id = s.id
-        JOIN denominations d ON s.denomination_id = d.id
-        WHERE ci.id = ?
-      `).get(coinId) as any;
-
-      if (!coin) {
-        return { status: 'opt_out', message: 'Coin record not found' };
-      }
-
-      const gradeStr = coin.condition_type === 'graded'
-        ? `${coin.tpg ? coin.tpg + ' ' : ''}${coin.grade || 'Graded'}`
-        : 'Raw / Ungraded Specimen';
-
-      const coinName = `${coin.year || ''} ${coin.mint ? coin.mint + ' ' : ''}${coin.series_name || coin.issue_name || 'Specimen'}`.trim();
-      const varietyStr = coin.variety_name || 'Normal Strike';
-      const albumStr = coin.series_name || 'PocketAlbum Collection';
-      const linkUrl = this.getPocketAlbumLink(`/user/${user.id}`);
-
-      const template = settings.templates.coin_add || "🪙 NEW COIN ADDED TO POCKETALBUM! 🪙\n\nCollector: @{username}\n\nCoin:\n{coin}\n\nGrade:\n{grade}\n\nVariety:\n{variety}\n\nAlbum:\n{album}\n\nAnother coin has been added to the PocketAlbum community!\n\nView the collector's PocketAlbum collection:\n{link}";
-
-      const content = this.formatTemplate(template, {
-        username: user.username,
-        coin: coinName,
-        grade: gradeStr,
-        variety: varietyStr,
-        album: albumStr,
-        link: linkUrl
-      });
-
-      const photoUrl = coin.main_photo && coin.main_photo.startsWith('http') ? coin.main_photo : null;
-      const eventId = `coin_add_${coinId}`;
-
-      const res = this.enqueuePost({
-        event_id: eventId,
-        post_type: 'coin_add',
-        user_id: user.id,
-        username: user.username,
-        coin_id: coinId,
-        album_id: coin.series_id,
-        content,
-        image_url: photoUrl,
-        link_url: linkUrl
-      });
-
-      // Also check if this addition triggered collection milestones (25%, 50%, 75%, 100%)
-      this.checkAndQueueMilestones(ownerId, coin.series_id, coin.series_name).catch(e => console.error('Error checking milestones:', e));
-
-      return { status: res.queued ? 'queued' : 'opt_out', message: res.message };
-    } catch (err: any) {
-      console.error('Error in onCoinAdded:', err);
-      return { status: 'opt_out', message: err.message };
+  public static onCoinAdded(coinId: string, ownerId: string) {
+    const since = FacebookService.enabledAt;
+    if (!since) return { status: 'admin_disabled', message: 'Page publishing is paused.' };
+    const event = firstCoin(ownerId, coinId, since, false);
+    if (event) {
+      const result = this.enqueuePost(event);
+      return { status: result.queued ? 'queued' : 'opt_out', message: result.message };
     }
+    if (firstCoin(ownerId, coinId, since, true)) {
+      return { status: 'ask_needed', message: 'Share a first-coin welcome?' };
+    }
+    return { status: 'opt_out', message: 'No welcome to publish.' };
   }
 
-  /**
-   * Handle user manual approval when preference is "Ask Me Each Time"
-   */
-  public static async confirmCoinPost(coinId: string, ownerId: string): Promise<{ success: boolean; message: string }> {
-    try {
-      const user = db.prepare(`SELECT id, username FROM users WHERE id = ?`).get(ownerId) as any;
-      const coin = db.prepare(`
-        SELECT ci.*, 
-          iss.issue_name, iss.year, iss.mint, iss.series_id,
-          s.name as series_name,
-          d.name as denomination_name
-        FROM collection_items ci
-        JOIN coin_issues iss ON ci.issue_id = iss.id
-        JOIN coin_series s ON iss.series_id = s.id
-        JOIN denominations d ON s.denomination_id = d.id
-        WHERE ci.id = ? AND ci.owner_id = ?
-      `).get(coinId, ownerId) as any;
-
-      if (!user || !coin) {
-        return { success: false, message: 'Coin or user record not found' };
-      }
-
-      const settings = this.getSettings();
-      const gradeStr = coin.condition_type === 'graded'
-        ? `${coin.tpg ? coin.tpg + ' ' : ''}${coin.grade || 'Graded'}`
-        : 'Raw / Ungraded Specimen';
-
-      const coinName = `${coin.year || ''} ${coin.mint ? coin.mint + ' ' : ''}${coin.series_name || coin.issue_name || 'Specimen'}`.trim();
-      const varietyStr = coin.variety_name || 'Normal Strike';
-      const albumStr = coin.series_name || 'PocketAlbum Collection';
-      const linkUrl = this.getPocketAlbumLink(`/user/${user.id}`);
-
-      const template = settings.templates.coin_add;
-      const content = this.formatTemplate(template, {
-        username: user.username,
-        coin: coinName,
-        grade: gradeStr,
-        variety: varietyStr,
-        album: albumStr,
-        link: linkUrl
-      });
-
-      const photoUrl = coin.main_photo && coin.main_photo.startsWith('http') ? coin.main_photo : null;
-      const eventId = `coin_add_${coinId}`;
-
-      const res = this.enqueuePost({
-        event_id: eventId,
-        post_type: 'coin_add',
-        user_id: user.id,
-        username: user.username,
-        coin_id: coinId,
-        album_id: coin.series_id,
-        content,
-        image_url: photoUrl,
-        link_url: linkUrl
-      });
-
-      return { success: res.queued, message: res.message };
-    } catch (err: any) {
-      return { success: false, message: err.message };
-    }
+  public static confirmCoinPost(coinId: string, ownerId: string) {
+    const since = FacebookService.enabledAt;
+    const event = since && firstCoin(ownerId, coinId, since, true);
+    if (!event) return { success: false, message: 'This welcome is no longer eligible.' };
+    const result = this.enqueuePost(event);
+    return { success: result.queued, message: result.message };
   }
 
-  /**
-   * Check album milestones (25%, 50%, 75%, 100%)
-   */
-  public static async checkAndQueueMilestones(userId: string, seriesId: string, seriesName?: string): Promise<void> {
-    try {
-      const user = db.prepare(`SELECT id, username, facebook_sharing_pref FROM users WHERE id = ?`).get(userId) as any;
-      if (!user || user.facebook_sharing_pref === 'never') return;
-
-      const settings = this.getSettings();
-      const totalIssuesRow = db.prepare(`SELECT count(*) as count FROM coin_issues WHERE series_id = ? AND active = 1`).get(seriesId) as any;
-      const total = totalIssuesRow ? totalIssuesRow.count : 0;
-      if (total === 0) return;
-
-      const ownedIssuesRow = db.prepare(`
-        SELECT count(DISTINCT ci.issue_id) as count
-        FROM collection_items ci
-        JOIN coin_issues iss ON ci.issue_id = iss.id
-        WHERE ci.owner_id = ? AND iss.series_id = ? AND iss.active = 1
-      `).get(userId, seriesId) as any;
-
-      const owned = ownedIssuesRow ? ownedIssuesRow.count : 0;
-      const pct = Math.floor((owned / total) * 100);
-
-      const albumName = seriesName || 'Album';
-      const linkUrl = this.getPocketAlbumLink(`/user/${user.id}`);
-
-      // Check 100% completion
-      if (pct >= 100 && settings.milestone_100_enabled) {
-        const eventId = `milestone_100_${userId}_${seriesId}`;
-        const template = settings.templates.album_100;
-        const content = this.formatTemplate(template, {
-          username: user.username,
-          album: albumName,
-          link: linkUrl
-        });
-        this.enqueuePost({
-          event_id: eventId,
-          post_type: 'album_100',
-          user_id: user.id,
-          username: user.username,
-          album_id: seriesId,
-          content,
-          link_url: linkUrl
-        });
-        return;
-      }
-
-      // Check intermediate milestones: 75, 50, 25
-      const milestoneThresholds = [
-        { target: 75, enabled: settings.milestone_75_enabled },
-        { target: 50, enabled: settings.milestone_50_enabled },
-        { target: 25, enabled: settings.milestone_25_enabled }
-      ];
-
-      for (const m of milestoneThresholds) {
-        if (pct >= m.target && m.enabled) {
-          const eventId = `milestone_${m.target}_${userId}_${seriesId}`;
-          const template = settings.templates.milestone;
-          const content = this.formatTemplate(template, {
-            username: user.username,
-            album: albumName,
-            milestone: String(m.target),
-            link: linkUrl
-          });
-          this.enqueuePost({
-            event_id: eventId,
-            post_type: 'milestone',
-            user_id: user.id,
-            username: user.username,
-            album_id: seriesId,
-            content,
-            link_url: linkUrl
-          });
-          break; // only post the highest reached milestone for this event
-        }
-      }
-    } catch (err) {
-      console.error('Error checking milestone completion:', err);
-    }
+  public static adminPost(content: string, requestId: string) {
+    return this.enqueuePost({ post_type: 'admin_post', event_id: 'admin-' + requestId, content });
   }
 
-  /**
-   * New Collector Welcome Post
-   */
-  public static onNewCollectorJoined(userId: string, username: string): void {
-    try {
-      const settings = this.getSettings();
-      if (!settings.new_collectors_welcome_enabled) return;
+  private static lastDaily = '';
+  private static lastWeekly = '';
 
-      const eventId = `welcome_${userId}`;
-      const linkUrl = this.getPocketAlbumLink(`/user/${userId}`);
-      const template = settings.templates.new_collector;
-      const content = this.formatTemplate(template, {
-        username,
-        link: linkUrl
-      });
-
-      this.enqueuePost({
-        event_id: eventId,
-        post_type: 'new_collector',
-        user_id: userId,
-        username,
-        content,
-        link_url: linkUrl
-      });
-    } catch (err) {
-      console.error('Error queuing welcome post:', err);
+  public static async runScheduledPosts(now = new Date()) {
+    const since = FacebookService.enabledAt;
+    if (!since) return;
+    const daily = dailyCutoff(now);
+    const weekly = weekStart(now);
+    if (daily.toISOString() > since && daily.toISOString() !== this.lastDaily) {
+      const event = dailyWinner(daily);
+      if (event) this.enqueuePost(event);
+      this.lastDaily = daily.toISOString();
     }
-  }
-
-  /**
-   * Generate Daily Digest Post
-   */
-  public static generateDailyDigest(): { queued: boolean; message: string; content?: string } {
-    try {
-      const settings = this.getSettings();
-      const oneDayAgo = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
-      const dateKey = new Date().toISOString().slice(0, 10);
-
-      // Find coins added in the last 24h by users who have facebook_sharing_pref != 'never'
-      const rows = db.prepare(`
-        SELECT ci.id, ci.condition_type, ci.tpg, ci.grade,
-               u.username,
-               iss.year, iss.mint, s.name as series_name, iss.issue_name
-        FROM collection_items ci
-        JOIN users u ON ci.owner_id = u.id
-        JOIN coin_issues iss ON ci.issue_id = iss.id
-        JOIN coin_series s ON iss.series_id = s.id
-        WHERE ci.created_at >= ?
-          AND (u.facebook_sharing_pref IS NULL OR u.facebook_sharing_pref != 'never')
-        ORDER BY ci.created_at DESC
-        LIMIT 10
-      `).all(oneDayAgo) as any[];
-
-      if (rows.length === 0) {
-        return { queued: false, message: 'No eligible coins added in the last 24 hours to digest' };
-      }
-
-      const listItems = rows.map(r => {
-        const grade = r.condition_type === 'graded' ? `${r.tpg ? r.tpg + ' ' : ''}${r.grade || 'Graded'}` : 'Raw Specimen';
-        const coinName = `${r.year || ''} ${r.mint || ''} ${r.series_name || r.issue_name || 'Specimen'}`.trim();
-        return `• ${coinName} — ${grade} (@${r.username})`;
-      }).join('\n');
-
-      const linkUrl = this.getPocketAlbumLink();
-      const template = settings.templates.daily_digest;
-      const content = this.formatTemplate(template, {
-        coin_list: listItems,
-        link: linkUrl
-      });
-
-      const eventId = `daily_digest_${dateKey}`;
-      const res = this.enqueuePost({
-        event_id: eventId,
-        post_type: 'daily_digest',
-        content,
-        link_url: linkUrl
-      });
-
-      return { queued: res.queued, message: res.message, content };
-    } catch (err: any) {
-      return { queued: false, message: err.message };
+    if (weekly.toISOString() > since && weekly.toISOString() !== this.lastWeekly) {
+      const event = weeklyRanking(weekly);
+      if (event) this.enqueuePost(event);
+      this.lastWeekly = weekly.toISOString();
     }
-  }
-
-  /**
-   * Generate Weekly Showcase Post
-   */
-  public static generateWeeklyShowcase(): { queued: boolean; message: string; content?: string } {
-    try {
-      const settings = this.getSettings();
-      const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
-      const now = new Date();
-      const weekNumber = Math.ceil((now.getDate() + 6 - now.getDay()) / 7);
-      const weekKey = `${now.getFullYear()}_W${weekNumber}_${now.getMonth() + 1}`;
-
-      const rows = db.prepare(`
-        SELECT ci.id, ci.condition_type, ci.tpg, ci.grade,
-               u.username,
-               iss.year, iss.mint, s.name as series_name, iss.issue_name
-        FROM collection_items ci
-        JOIN users u ON ci.owner_id = u.id
-        JOIN coin_issues iss ON ci.issue_id = iss.id
-        JOIN coin_series s ON iss.series_id = s.id
-        WHERE ci.created_at >= ?
-          AND (u.facebook_sharing_pref IS NULL OR u.facebook_sharing_pref != 'never')
-        ORDER BY ci.created_at DESC
-        LIMIT 12
-      `).all(sevenDaysAgo) as any[];
-
-      if (rows.length === 0) {
-        return { queued: false, message: 'No eligible coins added in the last 7 days for showcase' };
-      }
-
-      const listItems = rows.map(r => {
-        const grade = r.condition_type === 'graded' ? `${r.tpg ? r.tpg + ' ' : ''}${r.grade || 'Graded'}` : 'Raw Specimen';
-        const coinName = `${r.year || ''} ${r.mint || ''} ${r.series_name || r.issue_name || 'Specimen'}`.trim();
-        return `• ${coinName} (${grade}) &bull; Added by @${r.username}`;
-      }).join('\n');
-
-      const linkUrl = this.getPocketAlbumLink();
-      const template = settings.templates.weekly_showcase;
-      const content = this.formatTemplate(template, {
-        coin_list: listItems,
-        link: linkUrl
-      });
-
-      const eventId = `weekly_showcase_${weekKey}`;
-      const res = this.enqueuePost({
-        event_id: eventId,
-        post_type: 'weekly_showcase',
-        content,
-        link_url: linkUrl
-      });
-
-      return { queued: res.queued, message: res.message, content };
-    } catch (err: any) {
-      return { queued: false, message: err.message };
-    }
-  }
-
-  /**
-   * Generate Leaderboard Post (Weekly, Monthly, Overall)
-   */
-  public static generateLeaderboardPost(type: 'weekly' | 'monthly' | 'overall'): { queued: boolean; message: string; content?: string } {
-    try {
-      const settings = this.getSettings();
-      if (type === 'weekly' && !settings.leaderboard_weekly_enabled) {
-        return { queued: false, message: 'Weekly leaderboard posting is disabled in Admin settings' };
-      }
-      if (type === 'monthly' && !settings.leaderboard_monthly_enabled) {
-        return { queued: false, message: 'Monthly leaderboard posting is disabled in Admin settings' };
-      }
-      if (type === 'overall' && !settings.leaderboard_overall_enabled) {
-        return { queued: false, message: 'Overall leaderboard posting is disabled in Admin settings' };
-      }
-
-      // Query top collectors
-      const users = db.prepare(`
-        SELECT u.id, u.username,
-          (SELECT COUNT(*) FROM collection_votes WHERE target_user_id = u.id) as total_votes,
-          (SELECT COUNT(*) FROM collection_items WHERE owner_id = u.id) as coins_count
-        FROM users u
-        ORDER BY total_votes DESC, coins_count DESC
-        LIMIT 3
-      `).all() as any[];
-
-      if (users.length === 0) {
-        return { queued: false, message: 'No collectors found for leaderboard post' };
-      }
-
-      const medals = ['🥇 1st', '🥈 2nd', '🥉 3rd'];
-      const top3Lines = users.map((u, i) => `${medals[i] || '•'} — @${u.username} (${u.total_votes} votes, ${u.coins_count} coins)`).join('\n');
-
-      const templateKey = `leaderboard_${type}`;
-      const template = settings.templates[templateKey] || settings.templates.leaderboard_weekly;
-      const linkUrl = this.getPocketAlbumLink('/leaderboards');
-
-      const content = this.formatTemplate(template, {
-        top3: top3Lines,
-        link: linkUrl
-      });
-
-      const dateKey = new Date().toISOString().slice(0, 10);
-      const eventId = `leaderboard_${type}_${dateKey}`;
-
-      const res = this.enqueuePost({
-        event_id: eventId,
-        post_type: `leaderboard_${type}`,
-        content,
-        link_url: linkUrl
-      });
-
-      return { queued: res.queued, message: res.message, content };
-    } catch (err: any) {
-      return { queued: false, message: err.message };
-    }
-  }
-
-  /**
-   * Generate an Instant Test Post to verify Facebook automation with 1 click
-   */
-  public static async generateTestPost(): Promise<{ success: boolean; message: string; post_id?: string }> {
-    try {
-      const settings = this.getSettings();
-      const testId = `test_coin_${Date.now()}`;
-      const template = settings.templates.coin_add || "🪙 NEW COIN ADDED TO POCKETALBUM! 🪙\n\nCollector: @{username}\n\nCoin:\n{coin}\n\nGrade:\n{grade}\n\nVariety:\n{variety}\n\nAlbum:\n{album}\n\nAnother coin has been added to the PocketAlbum community!\n\nView the collector's PocketAlbum collection:\n{link}";
-
-      const content = this.formatTemplate(template, {
-        username: 'PocketAlbumCollector',
-        coin: '1909-S VDB Lincoln Cent (Sample Showcase)',
-        grade: 'PCGS MS65 Red',
-        variety: 'V.D.B. Key Date',
-        album: 'Lincoln Cents (1909-1958)',
-        link: this.getPocketAlbumLink('/leaderboards')
-      });
-
-      const enqueueRes = this.enqueuePost({
-        event_id: `test_post_${testId}`,
-        post_type: 'coin_add',
-        user_id: 'user_devin',
-        username: 'DevinJenkins',
-        content,
-        link_url: this.getPocketAlbumLink('/leaderboards')
-      });
-
-      // Immediately process queue
-      const processRes = await this.processFacebookQueue();
-      return {
-        success: true,
-        message: `Instant test post generated and published successfully! (${processRes.published} published to Facebook)`,
-        post_id: enqueueRes.queue_id
-      };
-    } catch (err: any) {
-      return { success: false, message: err.message };
-    }
-  }
-
-  /**
-   * Queue Collector Achievement Post (Rank changes, vote milestones, top 10, #1)
-   */
-  public static queueAchievementPost(userId: string, username: string, achievementName: string): void {
-    try {
-      const user = db.prepare(`SELECT facebook_sharing_pref FROM users WHERE id = ?`).get(userId) as any;
-      if (user && user.facebook_sharing_pref === 'never') return;
-
-      const settings = this.getSettings();
-      const linkUrl = this.getPocketAlbumLink(`/user/${userId}`);
-      const template = settings.templates.achievement;
-      const content = this.formatTemplate(template, {
-        username,
-        achievement_name: achievementName,
-        link: linkUrl
-      });
-
-      const eventId = `achievement_${userId}_${achievementName.toLowerCase().replace(/[^a-z0-9]/g, '_')}`;
-      this.enqueuePost({
-        event_id: eventId,
-        post_type: 'achievement',
-        user_id: userId,
-        username,
-        content,
-        link_url: linkUrl
-      });
-    } catch (err) {
-      console.error('Error queuing achievement post:', err);
-    }
+    return this.processFacebookQueue();
   }
 
   /**
@@ -708,29 +227,36 @@ export class FacebookAutomationManager {
    */
   public static async processFacebookQueue(): Promise<{ processed: number; published: number; failed: number }> {
     const now = new Date().toISOString();
-    // Select pending or retrying items whose scheduled time has arrived
+    const since = FacebookService.enabledAt;
+    const prefix = 'page:' + FacebookService.getConnection().page_id + ':';
+    if (!since) return { processed: 0, published: 0, failed: 0 };
     const items = db.prepare(`
       SELECT * FROM facebook_post_queue
-      WHERE status IN ('PENDING', 'RETRYING')
-        AND scheduled_at <= ?
-      ORDER BY scheduled_at ASC
-      LIMIT 10
-    `).all(now) as unknown as QueueItem[];
+      WHERE status IN ('PENDING','RETRYING') AND scheduled_at <= ?
+        AND created_at >= ? AND event_id LIKE ?
+        AND post_type IN ('first_coin','weekly_ranking','top_coin','admin_post')
+      ORDER BY scheduled_at LIMIT 10
+    `).all(now, since, prefix + '%') as unknown as QueueItem[];
 
     let publishedCount = 0;
     let failedCount = 0;
-
     for (const item of items) {
-      // Mark as PROCESSING
-      db.prepare(`UPDATE facebook_post_queue SET status = 'PROCESSING', updated_at = ? WHERE id = ?`).run(now, item.id);
-
-      const result = await FacebookService.publishPost({
-        id: item.id,
-        content: item.content,
-        image_url: item.image_url,
-        link_url: item.link_url
-      });
-
+      if (FacebookService.enabledAt !== since) break;
+      if (item.user_id) {
+        const owner = db.prepare(`
+          SELECT u.facebook_sharing_pref AS pref FROM users u JOIN collection_items c ON u.id=c.owner_id
+          WHERE u.id=? AND c.id=? AND u.is_collection_private=0
+        `).get(item.user_id, item.coin_id);
+        if (!owner || owner.pref === 'never' || (item.post_type === 'top_coin' && owner.pref !== 'auto')) {
+          this.cancelPost(item.id);
+          continue;
+        }
+      }
+      // An interval tick and a newly queued event may overlap.
+      const claim = db.prepare(`UPDATE facebook_post_queue SET status='PROCESSING', updated_at=?
+        WHERE id=? AND status IN ('PENDING','RETRYING')`).run(now, item.id);
+      if (!claim.changes) continue;
+      const result = await FacebookService.publishPost({ content: item.content });
       const updatedNow = new Date().toISOString();
 
       if (result.success) {
@@ -792,8 +318,8 @@ export class FacebookAutomationManager {
             error_message = NULL,
             scheduled_at = ?,
             updated_at = ?
-        WHERE id = ?
-      `).run(now, now, queueId);
+        WHERE id = ? AND status IN ('FAILED','CANCELLED') AND created_at >= ?
+      `).run(now, now, queueId, FacebookService.enabledAt ?? 'never');
 
       if (info.changes > 0) {
         // Trigger queue runner
@@ -818,7 +344,7 @@ export class FacebookAutomationManager {
         UPDATE facebook_post_queue
         SET status = 'CANCELLED',
             updated_at = ?
-        WHERE id = ?
+        WHERE id = ? AND status IN ('PENDING', 'RETRYING')
       `).run(now, queueId);
 
       return { success: info.changes > 0, message: info.changes > 0 ? 'Post cancelled' : 'Post not found' };

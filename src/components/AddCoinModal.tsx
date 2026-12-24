@@ -1,7 +1,10 @@
+import { AttributionFields, dateLabel } from './AttributionFields';
+import { type Attribution, attributionPayload, editAttribution } from '../varietyTypes';
 import React, { useState, useEffect, useRef } from 'react';
-import { CoinIssue, CoinSeries, Denomination, CoinVariety, CollectionItem } from '../types.ts';
-import { fetchVarietiesForIssue, addCoinItem, updateCoinItem } from '../utils/api.ts';
+import { CoinIssue, CoinSeries, Denomination, EntryKind, CollectionItem } from '../types.ts';
+import { addCoinItem, updateCoinItem } from '../utils/api.ts';
 import { fileToBase64 } from '../utils/photoPresets.ts';
+import { CoinPhoto, coinPhotos } from './CoinPhoto';
 import { X, Upload, Camera, Check, Award, Trash2, Plus, Sparkles } from 'lucide-react';
 
 interface AddCoinModalProps {
@@ -12,6 +15,7 @@ interface AddCoinModalProps {
   issue: CoinIssue;
   ownerId: string;
   onCoinSaved: (savedCoin: CollectionItem) => void;
+  entryKind?: EntryKind;
   editingCoin?: CollectionItem | null;
 }
 
@@ -24,17 +28,16 @@ export const AddCoinModal: React.FC<AddCoinModalProps> = ({
   ownerId,
   onCoinSaved,
   editingCoin,
+  entryKind = 'date',
 }) => {
   const [conditionType, setConditionType] = useState<'raw' | 'graded'>('graded');
   const [tpg, setTpg] = useState<string>('PCGS');
   const [grade, setGrade] = useState<string>('MS-64');
   const [certNumber, setCertNumber] = useState<string>('');
-  const [varietyName, setVarietyName] = useState<string>('Normal Strike');
-  const [customVariety, setCustomVariety] = useState<string>('');
+  const [entry, setEntry] = useState<Attribution>({ entry_kind: editingCoin?.entry_kind ?? entryKind });
   const [notes, setNotes] = useState<string>('');
   const [photos, setPhotos] = useState<string[]>([]);
   const [mainPhoto, setMainPhoto] = useState<string>('');
-  const [varieties, setVarieties] = useState<CoinVariety[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -47,35 +50,26 @@ export const AddCoinModal: React.FC<AddCoinModalProps> = ({
 
     setError(null);
 
-    // Fetch varieties for this issue
-    fetchVarietiesForIssue(issue.id)
-      .then(list => setVarieties(list))
-      .catch(() => setVarieties([{ id: 'v_norm', issue_id: issue.id, name: 'Normal Strike', variety_type: 'Standard', display_order: 1, active: 1 }]));
-
+    setEntry(editingCoin ? editAttribution(editingCoin) : { entry_kind: entryKind });
     if (editingCoin) {
       setConditionType(editingCoin.condition_type);
       setTpg(editingCoin.tpg || 'PCGS');
       setGrade(editingCoin.grade || '');
       setCertNumber(editingCoin.certification_number || '');
-      setVarietyName(editingCoin.variety_name || 'Normal Strike');
       setNotes(editingCoin.notes || '');
-      const existingPhotos = editingCoin.photos && editingCoin.photos.length > 0
-        ? editingCoin.photos.map(p => p.photo_url)
-        : (editingCoin.main_photo ? [editingCoin.main_photo] : []);
+      const existingPhotos = coinPhotos(editingCoin);
       setPhotos(existingPhotos);
-      setMainPhoto(editingCoin.main_photo || (existingPhotos.length > 0 ? existingPhotos[0] : ''));
+      setMainPhoto(existingPhotos[0] ?? '');
     } else {
       setConditionType('graded');
       setTpg('PCGS');
       setGrade('MS-64');
       setCertNumber('');
-      setVarietyName('Normal Strike');
-      setCustomVariety('');
       setNotes('');
       setPhotos([]);
       setMainPhoto('');
     }
-  }, [isOpen, issue.id, editingCoin, series.name, denomination.name]);
+  }, [isOpen, issue.id, editingCoin, entryKind, series.name, denomination.name]);
 
   if (!isOpen) return null;
 
@@ -112,13 +106,12 @@ export const AddCoinModal: React.FC<AddCoinModalProps> = ({
     setError(null);
 
     try {
-      const resolvedVariety = varietyName === 'Custom' ? (customVariety.trim() || 'Custom Variety') : varietyName;
       const primaryPhoto = mainPhoto || (photos.length > 0 ? photos[0] : '');
 
       const coinPayload = {
         owner_id: ownerId,
         issue_id: issue.id,
-        variety_name: resolvedVariety,
+        ...attributionPayload(entry),
         condition_type: conditionType,
         tpg: conditionType === 'graded' ? tpg : undefined,
         grade: conditionType === 'graded' ? grade.trim() : undefined,
@@ -145,44 +138,46 @@ export const AddCoinModal: React.FC<AddCoinModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 overflow-y-auto">
-      <div className="bg-gradient-to-b from-[#241a13] via-[#1c140f] to-[#140e0a] border-2 border-[#8f6d33]/60 rounded-3xl max-w-2xl w-full shadow-2xl shadow-black overflow-hidden my-6 animate-in fade-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/55 backdrop-blur-sm p-4 overflow-y-auto">
+      <div className="bg-paper border border-rule/60 rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden max-h-[calc(100dvh-2rem)] flex flex-col">
         {/* Vintage Numismatic Header */}
-        <div className="bg-gradient-to-r from-[#1c140e] via-[#2c1f16] to-[#1c140e] border-b border-[#8f6d33]/40 px-6 py-4 flex items-center justify-between">
+        <div className="shrink-0 bg-sheet border-b border-rule/40 px-4 sm:px-6 py-4 flex items-center justify-between">
           <div>
-            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#dfb86c]">
+            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-pine">
               <span>{denomination.name}</span>
               <span>&bull;</span>
               <span>{series.name}</span>
             </div>
-            <h2 className="font-serif text-lg sm:text-xl font-bold text-[#f7eedd] flex items-center gap-2 mt-0.5">
-              <Sparkles className="w-4 h-4 text-[#cba153]" />
-              {editingCoin ? `Edit ${issue.issue_name}` : `Add Coin: ${issue.issue_name}`}
+            <h2 className="font-serif text-lg sm:text-xl font-bold text-ink flex items-center gap-2 mt-0.5">
+              <Sparkles className="w-4 h-4 text-pine" />
+              {editingCoin ? 'Edit ' : 'Add '}{entry.entry_kind === 'date' ? issue.issue_name : entry.entry_kind + ' · ' + dateLabel(issue)}
             </h2>
-            <p className="text-xs text-[#a89c8d] mt-0.5">
-              Mint: <span className="font-semibold text-[#f7eedd]">{issue.mint || 'Philadelphia (No Mintmark)'}</span> &bull; Year: <span className="font-semibold text-[#f7eedd]">{issue.year}</span>
+            <p className="text-xs text-secondary mt-0.5">
+              Mint: <span className="font-semibold text-ink">{issue.mint || 'Philadelphia (No Mintmark)'}</span> &bull; Year: <span className="font-semibold text-ink">{issue.year}</span>
             </p>
           </div>
           <button
-            onClick={onClose}
-            className="text-[#a89c8d] hover:text-[#f7eedd] p-2 rounded-xl hover:bg-[#2c2017] transition-colors"
+            onClick={onClose} aria-label="Close coin editor"
+            className="text-secondary hover:text-ink p-2 rounded-xl hover:bg-wash transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {error && (
-          <div className="mx-6 mt-4 p-3 bg-red-950/60 border border-red-800/80 rounded-xl text-xs text-red-300">
+          <div className="mx-6 mt-4 p-3 bg-red-100/60 border border-red-400/80 rounded-xl text-xs text-red-800">
             {error}
           </div>
         )}
 
         {/* Form */}
-        <form onSubmit={handleSave} className="p-6 space-y-6">
+        <form onSubmit={handleSave} className="overflow-y-auto overscroll-contain min-h-0 p-4 sm:p-6 space-y-6">
+          <AttributionFields value={entry} onChange={setEntry} />
+
           {/* Photos Management */}
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <label className="block text-sm font-semibold text-[#f7eedd]">
+            <div className="flex items-center flex-wrap gap-2 justify-between mb-2">
+              <label className="block text-sm font-semibold text-ink">
                 Coin Photos ({photos.length})
               </label>
               
@@ -199,9 +194,9 @@ export const AddCoinModal: React.FC<AddCoinModalProps> = ({
                 <button
                   type="button"
                   onClick={() => cameraInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#f7eedd] bg-gradient-to-b from-[#2d2119] to-[#1e1510] hover:from-[#38291f] hover:to-[#261b14] border border-[#8f6d33]/70 hover:border-[#dfb86c] rounded-xl shadow-md transition-all"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-ink bg-sheet hover:bg-wash border border-brass/70 hover:border-pine rounded-xl shadow-md transition-all"
                 >
-                  <Camera className="w-3.5 h-3.5 text-[#dfb86c]" />
+                  <Camera className="w-3.5 h-3.5 text-pine" />
                   Take Photo
                 </button>
 
@@ -216,36 +211,35 @@ export const AddCoinModal: React.FC<AddCoinModalProps> = ({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#f7eedd] bg-gradient-to-b from-[#2d2119] to-[#1e1510] hover:from-[#38291f] hover:to-[#261b14] border border-[#8f6d33]/70 hover:border-[#dfb86c] rounded-xl shadow-md transition-all"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-ink bg-sheet hover:bg-wash border border-brass/70 hover:border-pine rounded-xl shadow-md transition-all"
                 >
-                  <Upload className="w-3.5 h-3.5 text-[#dfb86c]" />
-                  Choose from Gallery / Upload Photo
+                  <Upload className="w-3.5 h-3.5 text-pine" />
+                  Upload photo
                 </button>
               </div>
             </div>
 
             {/* Current Photos Grid */}
-            <div className="grid grid-cols-4 sm:grid-cols-5 gap-3 p-3.5 bg-[#140e0a] border border-[#7a5c28]/40 rounded-2xl">
+            <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 p-3.5 bg-sheet border border-rule/40 rounded-2xl">
               {photos.map((photoUrl, idx) => {
                 const isMain = photoUrl === mainPhoto;
                 return (
                   <div
                     key={idx}
                     className={`group relative aspect-square rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
-                      isMain ? 'border-[#dfb86c] shadow-md shadow-[#cba153]/25' : 'border-[#5a4420]/60 hover:border-[#8f6d33]'
+                      isMain ? 'border-pine shadow-md shadow-pine/25' : 'border-rule/60 hover:border-brass'
                     }`}
                     onClick={() => setMainPhoto(photoUrl)}
                   >
-                    <img
-                      src={photoUrl}
-                      alt={`Photo ${idx + 1}`}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover"
-                    />
+                    {editingCoin ? (
+                      <CoinPhoto coin={editingCoin} src={photoUrl} alt={isMain ? 'Main photo' : 'Photo ' + (idx + 1)} className="w-full h-full object-cover" />
+                    ) : (
+                      <img src={photoUrl} alt={`Photo ${idx + 1}`} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+                    )}
 
                     {/* Main Badge */}
                     {isMain && (
-                      <div className="absolute top-1 left-1 bg-[#dfb86c] text-[#140e08] text-[9px] font-bold px-1.5 py-0.5 rounded shadow flex items-center gap-0.5">
+                      <div className="absolute top-1 left-1 bg-pine text-sheet text-[9px] font-bold px-1.5 py-0.5 rounded shadow flex items-center gap-0.5">
                         <Check className="w-2.5 h-2.5 stroke-[3]" /> Main
                       </div>
                     )}
@@ -253,7 +247,7 @@ export const AddCoinModal: React.FC<AddCoinModalProps> = ({
                     {/* Hover controls */}
                     <div className="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1 p-1">
                       {!isMain && (
-                        <span className="text-[10px] font-semibold text-[#dfb86c] hover:underline">
+                        <span className="text-[11px] font-semibold text-sheet hover:underline">
                           Set Main
                         </span>
                       )}
@@ -263,7 +257,7 @@ export const AddCoinModal: React.FC<AddCoinModalProps> = ({
                           e.stopPropagation();
                           handleRemovePhoto(photoUrl);
                         }}
-                        className="p-1 text-red-400 hover:text-red-300 rounded hover:bg-[#2c1a1a]"
+                        className="p-1 text-red-800 hover:text-red-800 rounded hover:bg-wash"
                         title="Remove photo"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -277,20 +271,20 @@ export const AddCoinModal: React.FC<AddCoinModalProps> = ({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="aspect-square rounded-xl border border-dashed border-[#7a5c28]/70 hover:border-[#dfb86c] bg-[#1c140e]/60 hover:bg-[#261c15] flex flex-col items-center justify-center gap-1 text-[#a89c8d] hover:text-[#dfb86c] transition-all"
+                className="aspect-square rounded-xl border border-dashed border-rule/70 hover:border-pine bg-paper/60 hover:bg-wash flex flex-col items-center justify-center gap-1 text-secondary hover:text-pine transition-all"
               >
                 <Plus className="w-5 h-5" />
                 <span className="text-[10px] font-medium">Add Photo</span>
               </button>
             </div>
-            <p className="text-[11px] text-[#a89c8d] mt-1.5">
-              The <strong className="text-[#dfb86c]">Main Photo</strong> displays in the album slot. Add obverse, reverse, or slab photos for the collector ledger.
+            <p className="text-[11px] text-secondary mt-1.5">
+              The <strong className="text-pine">Main Photo</strong> displays in the album slot. Add obverse, reverse, or slab photos for the collector ledger.
             </p>
           </div>
 
           {/* Condition: Raw vs Graded */}
           <div>
-            <label className="block text-sm font-semibold text-[#f7eedd] mb-2">
+            <label className="block text-sm font-semibold text-ink mb-2">
               Coin Condition
             </label>
             <div className="grid grid-cols-2 gap-3">
@@ -299,8 +293,8 @@ export const AddCoinModal: React.FC<AddCoinModalProps> = ({
                 onClick={() => setConditionType('raw')}
                 className={`py-2.5 px-4 rounded-xl border text-sm font-semibold transition-all flex items-center justify-center gap-2 ${
                   conditionType === 'raw'
-                    ? 'bg-[#2a1e15] border-[#dfb86c] text-[#fae19c] shadow-sm'
-                    : 'bg-[#1a130e] border-[#5a4420]/60 text-[#a89c8d] hover:text-[#f7eedd] hover:bg-[#231a14]'
+                    ? 'bg-wash border-pine text-fir shadow-sm'
+                    : 'bg-paper border-rule/60 text-secondary hover:text-ink hover:bg-wash'
                 }`}
               >
                 Raw (Uncertified)
@@ -310,11 +304,11 @@ export const AddCoinModal: React.FC<AddCoinModalProps> = ({
                 onClick={() => setConditionType('graded')}
                 className={`py-2.5 px-4 rounded-xl border text-sm font-semibold transition-all flex items-center justify-center gap-2 ${
                   conditionType === 'graded'
-                    ? 'bg-[#2a1e15] border-[#dfb86c] text-[#fae19c] shadow-sm'
-                    : 'bg-[#1a130e] border-[#5a4420]/60 text-[#a89c8d] hover:text-[#f7eedd] hover:bg-[#231a14]'
+                    ? 'bg-wash border-pine text-fir shadow-sm'
+                    : 'bg-paper border-rule/60 text-secondary hover:text-ink hover:bg-wash'
                 }`}
               >
-                <Award className="w-4 h-4 text-[#dfb86c]" />
+                <Award className="w-4 h-4 text-pine" />
                 Graded (Certified Slab)
               </button>
             </div>
@@ -322,17 +316,17 @@ export const AddCoinModal: React.FC<AddCoinModalProps> = ({
 
           {/* Graded Form Fields */}
           {conditionType === 'graded' && (
-            <div className="p-4 bg-[#16100c] border border-[#7a5c28]/40 rounded-2xl space-y-4 animate-in fade-in duration-150">
+            <div className="p-4 bg-sheet border border-rule/40 rounded-2xl space-y-4 animate-in fade-in duration-150">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {/* TPG Dropdown */}
                 <div>
-                  <label className="block text-xs font-semibold text-[#d8cdb9] mb-1">
+                  <label className="block text-xs font-semibold text-ink mb-1">
                     TPG (Grading Service)
                   </label>
                   <select
                     value={tpg}
                     onChange={(e) => setTpg(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#1c140e] border border-[#6b4f23]/70 rounded-xl text-sm text-[#f7eedd] focus:outline-none focus:border-[#dfb86c]"
+                    className="w-full px-3 py-2 bg-paper border border-rule/70 rounded-xl text-sm text-ink focus:outline-none focus:border-pine"
                   >
                     <option value="PCGS">PCGS</option>
                     <option value="NGC">NGC</option>
@@ -345,7 +339,7 @@ export const AddCoinModal: React.FC<AddCoinModalProps> = ({
 
                 {/* Grade Input */}
                 <div>
-                  <label className="block text-xs font-semibold text-[#d8cdb9] mb-1">
+                  <label className="block text-xs font-semibold text-ink mb-1">
                     Grade
                   </label>
                   <input
@@ -353,13 +347,13 @@ export const AddCoinModal: React.FC<AddCoinModalProps> = ({
                     value={grade}
                     onChange={(e) => setGrade(e.target.value)}
                     placeholder="e.g. MS-64, AU-58, VF-30"
-                    className="w-full px-3 py-2 bg-[#1c140e] border border-[#6b4f23]/70 rounded-xl text-sm text-[#f7eedd] placeholder-[#736858] focus:outline-none focus:border-[#dfb86c]"
+                    className="w-full px-3 py-2 bg-paper border border-rule/70 rounded-xl text-sm text-ink placeholder-secondary focus:outline-none focus:border-pine"
                   />
                 </div>
 
                 {/* Certification Number */}
                 <div>
-                  <label className="block text-xs font-semibold text-[#d8cdb9] mb-1">
+                  <label className="block text-xs font-semibold text-ink mb-1">
                     Cert Number
                   </label>
                   <input
@@ -367,49 +361,16 @@ export const AddCoinModal: React.FC<AddCoinModalProps> = ({
                     value={certNumber}
                     onChange={(e) => setCertNumber(e.target.value)}
                     placeholder="e.g. 38947102"
-                    className="w-full px-3 py-2 bg-[#1c140e] border border-[#6b4f23]/70 rounded-xl text-sm text-[#f7eedd] placeholder-[#736858] focus:outline-none focus:border-[#dfb86c]"
+                    className="w-full px-3 py-2 bg-paper border border-rule/70 rounded-xl text-sm text-ink placeholder-secondary focus:outline-none focus:border-pine"
                   />
                 </div>
               </div>
             </div>
           )}
 
-          {/* Variety Selection */}
-          <div>
-            <label className="block text-sm font-semibold text-[#f7eedd] mb-1.5">
-              Variety
-            </label>
-            <div className="space-y-2">
-              <select
-                value={varietyName}
-                onChange={(e) => setVarietyName(e.target.value)}
-                className="w-full px-3 py-2 bg-[#1c140e] border border-[#6b4f23]/70 rounded-xl text-sm text-[#f7eedd] focus:outline-none focus:border-[#dfb86c]"
-              >
-                <option value="Normal Strike">Normal Strike</option>
-                {varieties
-                  .filter(v => v.name !== 'Normal Strike')
-                  .map(v => (
-                    <option key={v.id} value={v.name}>{v.name}</option>
-                  ))}
-                <option value="Custom">+ Custom Variety...</option>
-              </select>
-
-              {varietyName === 'Custom' && (
-                <input
-                  type="text"
-                  value={customVariety}
-                  onChange={(e) => setCustomVariety(e.target.value)}
-                  placeholder="Enter custom variety name (e.g. DDO FS-103, Repunched Mintmark)"
-                  className="w-full px-3 py-2 bg-[#1c140e] border border-[#cba153] rounded-xl text-sm text-[#f7eedd] placeholder-[#736858] focus:outline-none focus:border-[#dfb86c]"
-                  autoFocus
-                />
-              )}
-            </div>
-          </div>
-
           {/* Notes */}
           <div>
-            <label className="block text-sm font-semibold text-[#f7eedd] mb-1">
+            <label className="block text-sm font-semibold text-ink mb-1">
               Collector Notes (Optional)
             </label>
             <textarea
@@ -417,23 +378,23 @@ export const AddCoinModal: React.FC<AddCoinModalProps> = ({
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g. Purchased at FUN show, vibrant original mint bloom, CAC sticker..."
               rows={2}
-              className="w-full px-3 py-2 bg-[#1c140e] border border-[#6b4f23]/70 rounded-xl text-sm text-[#f7eedd] placeholder-[#736858] focus:outline-none focus:border-[#dfb86c] resize-none"
+              className="w-full px-3 py-2 bg-paper border border-rule/70 rounded-xl text-sm text-ink placeholder-secondary focus:outline-none focus:border-pine resize-none"
             />
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#8f6d33]/30">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-brass/30">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-[#a89c8d] hover:text-[#f7eedd] hover:bg-[#261b14] rounded-xl transition-colors"
+              className="px-4 py-2 text-sm font-medium text-secondary hover:text-ink hover:bg-wash rounded-xl transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="px-6 py-2.5 text-sm font-bold text-[#140e08] bg-gradient-to-b from-[#d4af37] via-[#cba153] to-[#aa8030] hover:from-[#e2bf4f] hover:to-[#be9238] rounded-xl shadow-lg shadow-[#cba153]/25 transition-all disabled:opacity-50"
+              className="px-6 py-2.5 text-sm font-bold text-sheet bg-pine hover:bg-fir rounded-xl shadow-lg shadow-pine/25 transition-all disabled:opacity-50"
             >
               {isSaving ? 'Saving...' : (editingCoin ? 'Save Changes' : 'Save Coin to Album')}
             </button>

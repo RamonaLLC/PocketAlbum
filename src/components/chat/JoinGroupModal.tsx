@@ -79,31 +79,31 @@ export const JoinGroupModal: React.FC<JoinGroupModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm overflow-y-auto">
-      <div className="relative w-full max-w-lg bg-gradient-to-b from-[#241a13] to-[#140e0a] border border-[#7a5c28]/70 rounded-3xl shadow-2xl overflow-hidden my-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/55 backdrop-blur-sm overflow-y-auto">
+      <div className="relative w-full max-w-lg bg-paper border border-rule/70 rounded-3xl shadow-2xl overflow-hidden my-6">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#7a5c28]/40 bg-[#19110b]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-rule/40 bg-paper">
           <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-xl bg-[#dfb86c]/20 text-[#dfb86c] flex items-center justify-center border border-[#dfb86c]/40">
+            <div className="w-9 h-9 rounded-xl bg-pine/10 text-pine flex items-center justify-center border border-pine/40">
               <Users className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-serif font-bold text-[#f7eedd]">Join a Guild</h3>
-              <p className="text-xs text-[#a89c8d]">Discover and join numismatic community circles</p>
+              <h3 className="text-base font-serif font-bold text-ink">Join a Guild</h3>
+              <p className="text-xs text-secondary">Discover and join numismatic community circles</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-xl text-[#a89c8d] hover:text-[#f7eedd] hover:bg-[#251a13] transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl text-secondary hover:text-ink hover:bg-wash transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Search Bar */}
-        <div className="p-4 border-b border-[#5a4420]/30 bg-[#120d09]">
+        <div className="p-4 border-b border-rule/30 bg-sheet">
           <form onSubmit={handleSearchSubmit} className="relative">
-            <Search className="w-4 h-4 text-[#a89c8d] absolute left-3.5 top-3" />
+            <Search className="w-4 h-4 text-secondary absolute left-3.5 top-3" />
             <input
               type="text"
               value={searchQuery}
@@ -112,7 +112,7 @@ export const JoinGroupModal: React.FC<JoinGroupModalProps> = ({
                 if (!e.target.value) loadGroups('');
               }}
               placeholder="Search groups by name (e.g. Morgan, Colonial, Gold)..."
-              className="w-full pl-10 pr-4 py-2 bg-[#140e0a] border border-[#7a5c28]/50 rounded-xl text-xs text-[#f7eedd] placeholder-[#a89c8d]/50 focus:outline-none focus:border-[#dfb86c]"
+              className="w-full pl-10 pr-4 py-2 bg-sheet border border-rule/50 rounded-xl text-xs text-ink placeholder-secondary/50 focus:outline-none focus:border-pine"
             />
           </form>
         </div>
@@ -120,13 +120,13 @@ export const JoinGroupModal: React.FC<JoinGroupModalProps> = ({
         {/* Group List */}
         <div className="p-4 max-h-[60vh] overflow-y-auto space-y-3">
           {loading ? (
-            <div className="py-16 text-center text-xs text-[#a89c8d] flex flex-col items-center gap-2">
-              <Loader2 className="w-6 h-6 animate-spin text-[#dfb86c]" />
+            <div className="py-16 text-center text-xs text-secondary flex flex-col items-center gap-2">
+              <Loader2 className="w-6 h-6 animate-spin text-pine" />
               Searching communities...
             </div>
           ) : groups.length === 0 ? (
-            <div className="py-16 text-center text-xs text-[#a89c8d]">
-              <Sparkles className="w-8 h-8 mx-auto text-[#7a5c28] mb-2" />
+            <div className="py-16 text-center text-xs text-secondary">
+              <Sparkles className="w-8 h-8 mx-auto text-secondary mb-2" />
               No groups found matching "{searchQuery}".
             </div>
           ) : (
@@ -140,10 +140,10 @@ export const JoinGroupModal: React.FC<JoinGroupModalProps> = ({
               return (
                 <div
                   key={group.id}
-                  className="p-4 rounded-2xl bg-[#140e0a] border border-[#5a4420]/40 hover:border-[#7a5c28] transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="p-4 rounded-2xl bg-sheet border border-rule/40 hover:border-rule transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div className="flex items-start gap-3 min-w-0">
-                    <div className="w-11 h-11 rounded-2xl bg-[#241a13] border border-[#7a5c28]/60 flex items-center justify-center text-2xl shrink-0 overflow-hidden">
+                    <div className="w-11 h-11 rounded-2xl bg-linen border border-rule/60 flex items-center justify-center text-2xl shrink-0 overflow-hidden">
                       {group.icon_url && (group.icon_url.startsWith('http') || group.icon_url.startsWith('data:')) ? (
                         <img src={group.icon_url} alt={group.name} className="w-full h-full object-cover" />
                       ) : (
@@ -152,20 +152,20 @@ export const JoinGroupModal: React.FC<JoinGroupModalProps> = ({
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm font-serif font-bold text-[#f7eedd] truncate">
+                        <span className="text-sm font-serif font-bold text-ink truncate">
                           {group.name}
                         </span>
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#241a13] text-[#dfd4bf]">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-linen text-ink">
                           <Users className="w-2.5 h-2.5" />
                           {group.members_count || 1} {group.members_count === 1 ? 'member' : 'members'}
                         </span>
                         {isGroupPublic ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-800 border border-emerald-500/20">
                             <Globe className="w-2.5 h-2.5" />
                             Public
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#1c130d] text-[#a89c8d] border border-[#5a4420]/40">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-paper text-secondary border border-rule/40">
                             <Lock className="w-2.5 h-2.5" />
                             Private
                           </span>
@@ -173,16 +173,16 @@ export const JoinGroupModal: React.FC<JoinGroupModalProps> = ({
                       </div>
 
                       {group.description && (
-                        <p className="text-xs text-[#a89c8d] mt-1 line-clamp-2 leading-relaxed">
+                        <p className="text-xs text-secondary mt-1 line-clamp-2 leading-relaxed">
                           {group.description}
                         </p>
                       )}
 
-                      <div className="text-[10px] text-[#a89c8d] mt-1.5 flex items-center gap-1 flex-wrap">
-                        <Shield className="w-3 h-3 text-[#dfb86c]" />
-                        Host: <span className="text-[#dfd4bf] font-medium">@{group.leader_username}</span>
+                      <div className="text-[10px] text-secondary mt-1.5 flex items-center gap-1 flex-wrap">
+                        <Shield className="w-3 h-3 text-pine" />
+                        Host: <span className="text-ink font-medium">@{group.leader_username}</span>
                         {!isGroupPublic && (
-                          <span className="text-[#a89c8d]">&bull; Requires leader approval</span>
+                          <span className="text-secondary">&bull; Requires leader approval</span>
                         )}
                       </div>
                     </div>
@@ -191,7 +191,7 @@ export const JoinGroupModal: React.FC<JoinGroupModalProps> = ({
                   {/* Status / Action Button */}
                   <div className="shrink-0 self-end sm:self-center">
                     {feedback && (
-                      <div className="text-[10px] text-[#dfb86c] font-medium mb-1 text-right">
+                      <div className="text-[10px] text-pine font-medium mb-1 text-right">
                         {feedback}
                       </div>
                     )}
@@ -199,14 +199,14 @@ export const JoinGroupModal: React.FC<JoinGroupModalProps> = ({
                     {isMember ? (
                       <button
                         onClick={() => onJoinedOrSelected && onJoinedOrSelected(group)}
-                        className="px-3.5 py-1.5 bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] hover:from-[#fae19c] hover:to-[#dfb86c] text-[#140e08] rounded-xl text-xs font-serif font-bold shadow-md border border-[#fae19c]/70 flex items-center gap-1.5 transition-all cursor-pointer"
+                        className="px-3.5 py-1.5 bg-pine hover:bg-fir text-sheet rounded-xl text-xs font-serif font-bold shadow-md border border-fir/70 flex items-center gap-1.5 transition-all cursor-pointer"
                         title="Jump directly to this group's chat"
                       >
                         <MessageCircle className="w-3.5 h-3.5" />
                         <span>Open Chat</span>
                       </button>
                     ) : hasPending ? (
-                      <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[#241a13] border border-[#dfb86c]/40 text-[#dfb86c] rounded-xl text-xs font-serif font-semibold">
+                      <div className="flex items-center gap-1.5 px-3 py-1.5 bg-linen border border-pine/40 text-pine rounded-xl text-xs font-serif font-semibold">
                         <Clock className="w-3.5 h-3.5 animate-pulse" />
                         Request Pending
                       </div>
@@ -214,7 +214,7 @@ export const JoinGroupModal: React.FC<JoinGroupModalProps> = ({
                       <button
                         onClick={() => handleJoinDirect(group)}
                         disabled={isRequesting}
-                        className="px-4 py-2 bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] hover:from-[#fae19c] hover:to-[#dfb86c] text-[#140e08] rounded-xl text-xs font-serif font-bold shadow-md border border-[#fae19c]/70 disabled:opacity-50 flex items-center gap-1.5 transition-all cursor-pointer"
+                        className="px-4 py-2 bg-pine hover:bg-fir text-sheet rounded-xl text-xs font-serif font-bold shadow-md border border-fir/70 disabled:opacity-50 flex items-center gap-1.5 transition-all cursor-pointer"
                       >
                         {isRequesting ? (
                           <>
@@ -232,7 +232,7 @@ export const JoinGroupModal: React.FC<JoinGroupModalProps> = ({
                       <button
                         onClick={() => handleJoinRequest(group.id)}
                         disabled={isRequesting}
-                        className="px-4 py-2 bg-[#241a13] hover:bg-[#322319] text-[#dfd4bf] hover:text-[#fae19c] border border-[#7a5c28]/60 rounded-xl text-xs font-serif font-bold shadow-md disabled:opacity-50 flex items-center gap-1.5 transition-all cursor-pointer"
+                        className="px-4 py-2 bg-linen hover:bg-wash text-ink hover:text-fir border border-rule/60 rounded-xl text-xs font-serif font-bold shadow-md disabled:opacity-50 flex items-center gap-1.5 transition-all cursor-pointer"
                       >
                         {isRequesting ? (
                           <>
@@ -252,10 +252,10 @@ export const JoinGroupModal: React.FC<JoinGroupModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-[#5a4420]/30 bg-[#120d09] flex justify-end">
+        <div className="p-4 border-t border-rule/30 bg-sheet flex justify-end">
           <button
             onClick={onClose}
-            className="px-4 py-2 bg-[#241a13] hover:bg-[#322319] text-[#dfd4bf] text-xs font-serif font-bold rounded-xl border border-[#7a5c28]/50 transition-colors cursor-pointer"
+            className="px-4 py-2 bg-linen hover:bg-wash text-ink text-xs font-serif font-bold rounded-xl border border-rule/50 transition-colors cursor-pointer"
           >
             Done
           </button>

@@ -22,35 +22,32 @@ import { RecentlyAddedSection } from './components/RecentlyAddedSection.tsx';
 import { FacebookAutomationCenter } from './components/admin/FacebookAutomationCenter.tsx';
 import { FacebookSharingModal } from './components/FacebookSharingModal.tsx';
 import { NewsCenter } from './components/news/NewsCenter.tsx';
-import {
-  Coins,
-  Shield,
-  Compass,
-  Trophy,
-  MessageSquare,
-  Newspaper,
-  Users,
-  Settings,
-  Heart,
-  ArrowLeft,
-  Award,
-  CircleDollarSign,
-  UserPlus,
-  UserCheck,
-  Clock,
-  Check,
-  AlertTriangle,
-  Plus,
-  ShieldAlert,
-  Facebook
-} from 'lucide-react';
+import { Coins, Shield, Compass, Heart, ArrowLeft, Award, UserPlus, UserCheck,
+  Clock, Check, AlertTriangle, ShieldAlert, Eye, EyeOff } from 'lucide-react';
+import { AlbumHeading, FieldGuideHeader, FieldGuideNav, ProfileStats, type Section } from './components/FieldGuide';
 
 export default function App() {
   // Navigation tabs: 'collection' | 'leaderboards' | 'chat' | 'news'
-  const [activeTab, setActiveTab] = useState<'collection' | 'leaderboards' | 'chat' | 'news'>('collection');
+  const [activeTab, setActiveTab] = useState<Section>('collection');
+  const [searching, setSearching] = useState(false);
+
+  const navigate = (section: Section) => {
+    setSearching(false);
+    setActiveTab(section);
+    setViewingUser(null);
+    setScreenHistory([]);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
 
   // Collection sub-categories: 'coins' | 'bullion' | 'colonials' | 'commemoratives'
   const [collectionCategory, setCollectionCategory] = useState<'coins' | 'bullion' | 'colonials' | 'commemoratives'>('coins');
+  const hasSeries = collectionCategory === 'coins' || collectionCategory === 'commemoratives';
+  const [photoMode, setPhotoMode] = useState(() => localStorage.getItem('pocketalbum.seriesView') === 'photos');
+  const togglePhotoMode = () => {
+    setPhotoMode(!photoMode);
+    localStorage.setItem('pocketalbum.seriesView', photoMode ? 'banners' : 'photos');
+  };
 
   // Current logged in user (persisted in localStorage or default to Devin)
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -134,6 +131,7 @@ export default function App() {
   };
 
   const handleSwitchUser = async (newUser: User) => {
+    setSearching(false);
     setCurrentUser(newUser);
     setViewingUser(null);
     setScreenHistory([]);
@@ -149,6 +147,7 @@ export default function App() {
       return;
     }
 
+    setSearching(false);
     // Save previous screen state before navigating to target user
     setScreenHistory(prev => [
       ...prev,
@@ -170,6 +169,7 @@ export default function App() {
   };
 
   const handleReturnToLastScreen = async () => {
+    setSearching(false);
     if (screenHistory.length === 0) {
       setViewingUser(null);
       setActiveTab('collection');
@@ -273,10 +273,10 @@ export default function App() {
 
   if (!currentUser) {
     return (
-      <div className="min-h-screen bg-zinc-950 flex items-center justify-center text-zinc-400">
+      <div className="min-h-screen bg-sheet flex items-center justify-center text-secondary">
         <div className="text-center">
           <div className="w-10 h-10 border-3 border-amber-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-          <p className="text-sm font-semibold tracking-wide text-amber-200">Starting PocketAlbum...</p>
+          <p className="text-sm font-semibold tracking-wide text-brass">Starting PocketAlbum...</p>
         </div>
       </div>
     );
@@ -287,172 +287,44 @@ export default function App() {
   const isViewingSelf = !viewingUser || viewingUser.id === currentUser.id;
 
   return (
-    <div className="min-h-dvh bg-[#0e0c0a] text-[#f7eedd] flex flex-col font-sans selection:bg-[#cba153] selection:text-[#0e0c0a] w-full overflow-x-hidden">
-      {/* Top Main Application Navbar */}
-      <header className="sticky top-0 z-40 bg-[#0e0c0a]/95 backdrop-blur-md border-b border-[#7a5c28]/40 w-full safe-area-top shadow-lg shadow-black/60">
-        <div className="w-full max-w-4xl lg:max-w-5xl mx-auto px-3 sm:px-6">
-          {/* Row 1: Brand Title & Logo on the left, Friends & Profile on the right (NO top search bar) */}
-          <div className="pt-3 pb-2 flex items-center justify-between gap-3">
-            {/* Left: App Brand Logo & Title */}
-            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-[#dfb86c] via-[#cba153] to-[#8f6d33] p-0.5 shadow-md shadow-[#cba153]/20 flex items-center justify-center shrink-0">
-                <div className="w-full h-full bg-[#140e08] rounded-[10px] flex items-center justify-center">
-                  <CircleDollarSign className="w-4 h-4 sm:w-5 sm:h-5 text-[#dfb86c]" />
-                </div>
-              </div>
-              <span className="text-lg sm:text-xl font-serif font-black tracking-tight text-[#f7eedd] flex items-center gap-1.5">
-                PocketAlbum
-                <span className="text-[9px] sm:text-[10px] uppercase tracking-wider bg-[#2a1e15] text-[#dfb86c] border border-[#7a5c28]/60 px-1.5 py-0.2 rounded font-bold font-sans">
-                  PRO
-                </span>
-              </span>
-            </div>
-
-            {/* Right: Friends network trigger & User profile avatar */}
-            <div className="flex items-center gap-2 shrink-0">
-              {Boolean(currentUser.is_admin) && (
-                <button
-                  id="admin-fb-automation-header-btn"
-                  onClick={() => setIsFacebookAdminOpen(true)}
-                  className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#1877F2]/20 hover:bg-[#1877F2]/30 border border-[#1877F2]/60 text-[#1877F2] hover:text-[#549bf5] text-xs font-bold transition-all shadow-sm cursor-pointer"
-                  title="Admin: PocketAlbum Facebook Automation System"
-                >
-                  <Facebook className="w-4 h-4 text-[#1877F2] shrink-0" />
-                  <span className="hidden sm:inline font-serif font-bold">Admin FB</span>
-                </button>
-              )}
-
-              <button
-                onClick={() => setIsFriendsOpen(true)}
-                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#1a130e] hover:bg-[#251b14] border border-[#7a5c28]/50 text-[#dfd4bf] text-xs font-bold transition-all relative shadow-sm"
-                title="Friends & Collector Network"
-              >
-                <Users className="w-4 h-4 text-[#dfb86c] shrink-0" />
-                <span className="hidden sm:inline">Friends</span>
-                <span className="text-[#a89c8d] text-[11px] font-semibold">({friendsCount})</span>
-                {pendingRequestsCount > 0 && (
-                  <span className="px-1.5 py-0.2 text-[9px] font-black rounded-full bg-rose-500 text-white shrink-0 shadow-sm animate-pulse">
-                    {pendingRequestsCount}
-                  </span>
-                )}
-              </button>
-
-              <button
-                onClick={() => setIsProfileOpen(true)}
-                className="flex items-center gap-2 text-left group p-1 rounded-xl hover:bg-[#1f1610] transition-colors"
-                title="Account Settings"
-              >
-                <img
-                  src={currentUser.profile_photo}
-                  alt={currentUser.username}
-                  referrerPolicy="no-referrer"
-                  className="w-8 h-8 rounded-full object-cover border-2 border-[#8f6d33] group-hover:border-[#dfb86c] transition-colors shrink-0 shadow-sm"
-                />
-                <span className="text-xs font-bold text-[#dfd4bf] group-hover:text-[#dfb86c] hidden md:inline truncate max-w-[100px]">
-                  {currentUser.username}
-                </span>
-              </button>
-            </div>
-          </div>
-
-          {/* Row 2: Dedicated Navigation Row underneath PocketAlbum title */}
-          {/* Primary Navigation: 4 Main Sections fit evenly across the available width */}
-          <nav className="w-full grid grid-cols-4 gap-1.5 sm:gap-2.5 pt-1 pb-3">
-            <button
-              onClick={() => {
-                setActiveTab('collection');
-                setViewingUser(null);
-                setScreenHistory([]);
-              }}
-              className={`w-full py-2.5 px-1 sm:px-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 min-w-0 cursor-pointer ${
-                activeTab === 'collection' && isViewingSelf
-                  ? 'bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] text-[#140e08] shadow-md shadow-[#dfb86c]/20 font-black border border-[#fae19c]'
-                  : 'text-[#a89c8d] hover:text-[#f7eedd] hover:bg-[#231a14] bg-[#16110d]/80 border border-[#5a4420]/40'
-              }`}
-            >
-              <Coins className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-              <span className="truncate text-center">
-                <span className="hidden sm:inline">My </span>Collection
-              </span>
-            </button>
-
-            <button
-              onClick={() => {
-                setActiveTab('leaderboards');
-                setViewingUser(null);
-                setScreenHistory([]);
-              }}
-              className={`w-full py-2.5 px-1 sm:px-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 min-w-0 cursor-pointer ${
-                activeTab === 'leaderboards'
-                  ? 'bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] text-[#140e08] shadow-md shadow-[#dfb86c]/20 font-black border border-[#fae19c]'
-                  : 'text-[#a89c8d] hover:text-[#f7eedd] hover:bg-[#231a14] bg-[#16110d]/80 border border-[#5a4420]/40'
-              }`}
-            >
-              <Trophy className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-              <span className="truncate text-center">
-                <span className="hidden sm:inline">Leaderboards</span>
-                <span className="sm:hidden">Leaders</span>
-              </span>
-            </button>
-
-            <button
-              onClick={() => {
-                setActiveTab('chat');
-                setViewingUser(null);
-                setScreenHistory([]);
-              }}
-              className={`w-full py-2.5 px-1 sm:px-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 min-w-0 cursor-pointer ${
-                activeTab === 'chat'
-                  ? 'bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] text-[#140e08] shadow-md shadow-[#dfb86c]/20 font-black border border-[#fae19c]'
-                  : 'text-[#a89c8d] hover:text-[#f7eedd] hover:bg-[#231a14] bg-[#16110d]/80 border border-[#5a4420]/40'
-              }`}
-            >
-              <MessageSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-              <span className="truncate text-center">Chat</span>
-            </button>
-
-            <button
-              onClick={() => {
-                setActiveTab('news');
-                setViewingUser(null);
-                setScreenHistory([]);
-              }}
-              className={`w-full py-2.5 px-1 sm:px-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 min-w-0 cursor-pointer ${
-                activeTab === 'news'
-                  ? 'bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] text-[#140e08] shadow-md shadow-[#dfb86c]/20 font-black border border-[#fae19c]'
-                  : 'text-[#a89c8d] hover:text-[#f7eedd] hover:bg-[#231a14] bg-[#16110d]/80 border border-[#5a4420]/40'
-              }`}
-            >
-              <Newspaper className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-              <span className="truncate text-center">News</span>
-            </button>
-          </nav>
-
-        </div>
-      </header>
-
-      {/* Main Content Area: Centered, responsive container */}
-      <main className={`flex-1 w-full max-w-4xl lg:max-w-5xl mx-auto px-3 sm:px-6 pt-5 sm:pt-7 space-y-6 min-w-0 ${
-        activeTab === 'collection' && isViewingSelf ? 'pb-28 sm:pb-12' : 'pb-6 sm:pb-8'
-      }`}>
+    <div className="guide-shell">
+      <FieldGuideHeader
+        user={currentUser}
+        friends={friendsCount}
+        pending={pendingRequestsCount}
+        searching={searching}
+        onSearch={() => {
+          setActiveTab('collection');
+          setSearching(!searching);
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        }}
+        onSettings={() => setIsProfileOpen(true)}
+        onFriends={() => setIsFriendsOpen(true)}
+        onAdmin={() => setIsFacebookAdminOpen(true)}
+      />
+      <main className={activeTab === 'collection' ? 'guide-content' : 'guide-content secondary-page'}>
         {/* Banner when viewing someone else's public collection */}
         {!isViewingSelf && (
-          <div className="bg-gradient-to-r from-[#241a13] via-[#1c140f] to-[#241a13] border border-[#7a5c28]/60 rounded-2xl p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3.5 sm:gap-4 shadow-xl shadow-black/70 w-full max-w-full overflow-hidden">
+          <div className="bg-paper border border-rule/60 rounded-2xl p-3.5 sm:p-4 flex flex-col gap-3.5 sm:gap-4 mt-5 shadow-xl shadow-ink/10 w-full max-w-full overflow-hidden">
             <div className="flex items-center gap-3 min-w-0">
               <img
                 src={displayUser.profile_photo}
                 alt={displayUser.username}
                 referrerPolicy="no-referrer"
-                className="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover border-2 border-[#8f6d33] shadow-md shrink-0"
+                className="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover border-2 border-brass shadow-md shrink-0"
               />
               <div className="min-w-0 flex-1">
-                <div className="text-[10px] sm:text-xs font-serif font-semibold text-[#dfb86c] uppercase tracking-wider truncate">
+                <div className="text-[10px] sm:text-xs font-serif font-semibold text-pine uppercase tracking-wider truncate">
                   Public Numismatic Registry
                 </div>
-                <h2 className="text-base sm:text-lg font-serif font-bold text-[#f7eedd] truncate">
+                <h2 className="text-base sm:text-lg font-serif font-bold text-ink truncate">
                   Viewing {displayUser.username}'s Collection
                 </h2>
-                <p className="text-xs text-[#a89c8d] truncate">{displayUser.about_me}</p>
+                <details className="mt-1 text-sm">
+                  <summary className="cursor-pointer text-pine">Collector profile</summary>
+                  <p className="my-3 wrap-anywhere">{displayUser.about_me}</p>
+                  <ProfileStats user={displayUser} />
+                </details>
               </div>
             </div>
 
@@ -463,11 +335,11 @@ export default function App() {
                 onClick={handleVoteForViewingUser}
                 className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all border min-w-0 ${
                   displayUser.has_voted
-                    ? 'bg-rose-500/20 border-rose-500 text-rose-300'
-                    : 'bg-[#1a130e] hover:bg-rose-950/40 border-[#5a4420]/60 text-[#dfd4bf]'
+                    ? 'bg-rose-500/20 border-rose-500 text-rose-800'
+                    : 'bg-paper hover:bg-rose-100/40 border-rule/60 text-ink'
                 }`}
               >
-                <Heart className={`w-3.5 h-3.5 shrink-0 ${displayUser.has_voted ? 'fill-rose-500 text-rose-500' : ''}`} />
+                <Heart className={`w-3.5 h-3.5 shrink-0 ${displayUser.has_voted ? 'fill-rose-500 text-rose-800' : ''}`} />
                 <span className="truncate">{displayUser.has_voted ? 'Voted' : 'Vote'} ({displayUser.total_votes || 0})</span>
               </button>
 
@@ -476,22 +348,22 @@ export default function App() {
                 onClick={handleFriendClickViewingUser}
                 className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all border min-w-0 ${
                   displayUser.is_friend
-                    ? 'bg-emerald-950/50 border-emerald-700 text-emerald-300'
+                    ? 'bg-emerald-100/50 border-emerald-400 text-emerald-800'
                     : displayUser.friend_status === 'request_sent'
-                    ? 'bg-amber-950/50 border-amber-700 text-amber-300'
+                    ? 'bg-amber-100/50 border-amber-400 text-brass'
                     : displayUser.friend_status === 'request_received'
                     ? 'bg-emerald-600 border-emerald-500 text-white'
-                    : 'bg-[#1a130e] hover:bg-[#251b14] border-[#5a4420]/60 text-[#dfd4bf]'
+                    : 'bg-paper hover:bg-wash border-rule/60 text-ink'
                 }`}
               >
                 {displayUser.is_friend ? (
                   <>
-                    <UserCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <UserCheck className="w-3.5 h-3.5 text-emerald-800 shrink-0" />
                     <span className="truncate">Friends</span>
                   </>
                 ) : displayUser.friend_status === 'request_sent' ? (
                   <>
-                    <Clock className="w-3.5 h-3.5 text-[#dfb86c] shrink-0" />
+                    <Clock className="w-3.5 h-3.5 text-pine shrink-0" />
                     <span className="truncate">Requested</span>
                   </>
                 ) : displayUser.friend_status === 'request_received' ? (
@@ -510,7 +382,7 @@ export default function App() {
               {/* Return to last screen: spans 2 columns on mobile, auto width on desktop, wrapped text */}
               <button
                 onClick={handleReturnToLastScreen}
-                className="col-span-2 sm:col-auto w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-black bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] hover:from-[#fae19c] hover:to-[#dfb86c] text-[#140e08] flex items-center justify-center gap-1.5 shadow-md transition-all shrink-0 cursor-pointer"
+                className="col-span-2 sm:col-auto w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-bold bg-pine hover:bg-fir text-sheet flex items-center justify-center gap-1.5 shadow-md transition-all shrink-0 cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4 shrink-0" />
                 <span className="whitespace-normal text-center">Return to Last Screen</span>
@@ -521,210 +393,30 @@ export default function App() {
 
         {/* View 1: Collection Dashboard (My Collection or Other User's Collection) */}
         {activeTab === 'collection' && (
-          <div className="space-y-6 w-full max-w-full overflow-hidden">
-            {/* Collector Profile Overview Card */}
-            <div className="bg-gradient-to-b from-[#241a13] via-[#1c140f] to-[#140e0a] border border-[#7a5c28]/45 rounded-3xl p-4 sm:p-6 md:p-8 shadow-2xl shadow-black/80 relative overflow-hidden space-y-4 sm:space-y-5 w-full">
-              {/* Background ambient gold coin rim glow */}
-              <div className="absolute top-0 right-0 w-80 h-80 bg-[#cba153]/5 rounded-full blur-3xl pointer-events-none" />
-
-              {/* 1. Header: Profile photo + username + collection votes + membership length */}
-              <div className="flex items-center gap-4 sm:gap-5 min-w-0">
-                <div className="relative shrink-0">
-                  <img
-                    src={displayUser.profile_photo}
-                    alt={displayUser.username}
-                    referrerPolicy="no-referrer"
-                    className="w-18 h-18 sm:w-22 sm:h-22 rounded-full object-cover border-4 border-[#8f6d33]/80 shadow-xl"
-                    style={{ width: '4.75rem', height: '4.75rem' }}
-                  />
-                  <div className="absolute -bottom-1 -right-1 p-1 bg-[#1a130e] border border-[#dfb86c]/70 rounded-full shadow text-[#dfb86c]">
-                    <Award className="w-3.5 h-3.5" />
-                  </div>
-                </div>
-
-                <div className="min-w-0 flex-1 space-y-1">
-                  <h1 className="text-xl sm:text-2xl md:text-3xl font-serif font-black text-[#f7eedd] tracking-tight truncate">
-                    {displayUser.username}
-                  </h1>
-
-                  {/* Collection Votes - directly to the right of photo */}
-                  <div className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-rose-400">
-                    <Heart className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-rose-500 text-rose-500 shrink-0" />
-                    <span>{displayUser.total_votes || 0} Collection Votes</span>
-                    {displayUser.weekly_votes !== undefined && (
-                      <span className="text-[11px] text-[#dfb86c] font-semibold ml-2 hidden sm:inline">
-                        • {displayUser.weekly_votes} this week
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Length of membership */}
-                  <div className="text-xs text-[#a89c8d] flex items-center gap-1">
-                    <span>Collector since {displayUser.member_since || 'January 2024'}</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* 2. Short About Me */}
-              <div className="text-xs sm:text-sm text-[#dfd4bf] leading-relaxed bg-[#150f0b]/80 p-3 sm:p-4 rounded-2xl border border-[#5a4420]/40">
-                <span className="text-xs font-serif font-bold text-[#dfb86c] block mb-1 uppercase tracking-wider">
-                  Collector Statement
-                </span>
-                <p className="text-[#dfd4bf]">{displayUser.about_me || 'Passionate numismatist preserving rare coinage history.'}</p>
-              </div>
-
-              {/* 3. Quick Action Button (If self: Edit profile; If someone else: Vote & Friend & Return to Last Screen) */}
-              {isViewingSelf ? (
-                <div className="pt-1 flex flex-wrap gap-2">
-                  <button
-                    onClick={() => setIsProfileOpen(true)}
-                    className="flex-1 sm:flex-initial py-2 px-4 rounded-xl bg-gradient-to-b from-[#2d2119] to-[#1e1510] hover:from-[#38291f] hover:to-[#261b14] text-[#f7eedd] border border-[#8f6d33]/70 hover:border-[#dfb86c] text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-sm"
-                  >
-                    <Settings className="w-3.5 h-3.5 text-[#dfb86c]" />
-                    <span>Account Settings</span>
-                  </button>
-                  <button
-                    onClick={() => setIsFriendsOpen(true)}
-                    className="flex-1 sm:flex-initial py-2 px-4 rounded-xl bg-gradient-to-b from-[#2d2119] to-[#1e1510] hover:from-[#38291f] hover:to-[#261b14] text-[#f7eedd] border border-[#8f6d33]/70 hover:border-[#dfb86c] text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-sm"
-                  >
-                    <Users className="w-3.5 h-3.5 text-[#dfb86c]" />
-                    <span>Manage Friends ({friendsCount})</span>
-                  </button>
-                </div>
-              ) : (
-                <div className="space-y-2.5 w-full pt-1">
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      onClick={handleVoteForViewingUser}
-                      className={`w-full py-2.5 px-3 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 ${
-                        displayUser.has_voted
-                          ? 'bg-rose-500/20 border-rose-500 text-rose-300'
-                          : 'bg-[#1a130e] hover:bg-rose-950/40 border-[#5a4420]/60 text-[#dfd4bf]'
-                      }`}
-                    >
-                      <Heart className={`w-3.5 h-3.5 shrink-0 ${displayUser.has_voted ? 'fill-rose-500 text-rose-500' : ''}`} />
-                      <span className="truncate">{displayUser.has_voted ? 'Collection Voted' : 'Vote'} ({displayUser.total_votes || 0})</span>
-                    </button>
-
-                    <button
-                      onClick={handleFriendClickViewingUser}
-                      className={`w-full py-2.5 px-3 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 ${
-                        displayUser.is_friend
-                          ? 'bg-emerald-950/50 border-emerald-700 text-emerald-300'
-                          : displayUser.friend_status === 'request_sent'
-                          ? 'bg-amber-950/50 border-amber-700 text-amber-300'
-                          : displayUser.friend_status === 'request_received'
-                          ? 'bg-emerald-600 border-emerald-500 text-white'
-                          : 'bg-[#1a130e] hover:bg-[#251b14] border-[#5a4420]/60 text-[#dfd4bf]'
-                      }`}
-                    >
-                      {displayUser.is_friend ? (
-                        <>
-                          <UserCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                          <span className="truncate">Friends</span>
-                        </>
-                      ) : displayUser.friend_status === 'request_sent' ? (
-                        <>
-                          <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                          <span className="truncate">Pending</span>
-                        </>
-                      ) : displayUser.friend_status === 'request_received' ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 shrink-0" />
-                          <span className="truncate">Accept Request</span>
-                        </>
-                      ) : (
-                        <>
-                          <UserPlus className="w-3.5 h-3.5 shrink-0" />
-                          <span className="truncate">Add Friend</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-
-                  <button
-                    onClick={handleReturnToLastScreen}
-                    className="w-full py-2.5 sm:py-3 px-4 rounded-xl bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] hover:from-[#fae19c] hover:to-[#dfb86c] text-[#140e08] text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-2 shadow-md shadow-[#dfb86c]/20 cursor-pointer"
-                  >
-                    <ArrowLeft className="w-4 h-4 shrink-0" />
-                    <span>Return to Last Screen</span>
-                  </button>
-                </div>
-              )}
-
-              {/* Collection Statistics */}
-              <div className="pt-2">
-                <div className="text-[11px] sm:text-xs font-serif font-bold uppercase tracking-wider text-[#dfb86c] mb-2.5">
-                  Collection Statistics
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
-                  <div className="bg-[#150f0b]/90 p-3 sm:p-3.5 rounded-xl border border-[#5a4420]/40 text-center min-w-0 shadow-sm">
-                    <span className="text-[10px] sm:text-[11px] uppercase font-bold text-[#a89c8d] block tracking-wider truncate">
-                      Total Coins
-                    </span>
-                    <span className="text-lg sm:text-xl font-serif font-black text-[#f7eedd] mt-0.5 block truncate">
-                      {displayUser.coins_count || 0}
-                    </span>
-                  </div>
-
-                  <div className="bg-[#150f0b]/90 p-3 sm:p-3.5 rounded-xl border border-[#5a4420]/40 text-center min-w-0 shadow-sm">
-                    <span className="text-[10px] sm:text-[11px] uppercase font-bold text-[#a89c8d] block tracking-wider truncate">
-                      Certified Graded
-                    </span>
-                    <span className="text-lg sm:text-xl font-serif font-black text-[#dfb86c] mt-0.5 block truncate">
-                      {displayUser.graded_count || 0}
-                    </span>
-                  </div>
-
-                  <div className="bg-[#150f0b]/90 p-3 sm:p-3.5 rounded-xl border border-[#5a4420]/40 text-center min-w-0 shadow-sm">
-                    <span className="text-[10px] sm:text-[11px] uppercase font-bold text-[#a89c8d] block tracking-wider truncate">
-                      Bullion Pieces
-                    </span>
-                    <span className="text-lg sm:text-xl font-serif font-black text-[#dfd4bf] mt-0.5 block truncate">
-                      {displayUser.bullion_count || 0}
-                    </span>
-                  </div>
-
-                  <div className="bg-[#150f0b]/90 p-3 sm:p-3.5 rounded-xl border border-[#5a4420]/40 text-center min-w-0 shadow-sm">
-                    <span className="text-[10px] sm:text-[11px] uppercase font-bold text-[#a89c8d] block tracking-wider truncate">
-                      Colonial Issues
-                    </span>
-                    <span className="text-lg sm:text-xl font-serif font-black text-[#dfd4bf] mt-0.5 block truncate">
-                      {displayUser.colonials_count || 0}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Social / Collector Bio Info & Collector Score */}
-              <div className="pt-2 border-t border-[#5a4420]/30 flex flex-wrap items-center justify-between gap-3 text-xs text-[#a89c8d]">
-                <div className="flex items-center gap-3">
-                  <span className="font-semibold text-[#dfd4bf]">
-                    Collector Score: <span className="text-[#dfb86c] font-bold">{displayUser.score || 0}</span>
-                  </span>
-                  <span>•</span>
-                  <span>{displayUser.account_info || 'Numismatic Scholar'}</span>
-                </div>
-              </div>
-            </div>
+          <div className={photoMode && hasSeries ? 'min-w-0 photo-view' : 'min-w-0'}>
+            <AlbumHeading user={displayUser} />
 
             {/* If other user's collection is private, show private notification */}
             {!isViewingSelf && Boolean(displayUser.is_collection_private) ? (
-              <div className="rounded-3xl bg-gradient-to-b from-[#241a13] via-[#1c140f] to-[#140e0a] border border-[#7a5c28]/45 p-8 text-center shadow-2xl shadow-black/80 space-y-3 my-6">
-                <div className="w-14 h-14 mx-auto rounded-full bg-[#18110b] border border-[#8f6d33]/50 flex items-center justify-center text-[#dfb86c]">
+              <div className="rounded-3xl bg-paper border border-rule/45 p-8 text-center shadow-2xl shadow-ink/10 space-y-3 my-6">
+                <div className="w-14 h-14 mx-auto rounded-full bg-sheet border border-brass/50 flex items-center justify-center text-pine">
                   <ShieldAlert className="w-7 h-7" />
                 </div>
-                <h3 className="font-serif text-lg text-[#f7eedd] tracking-wide">
+                <h3 className="font-serif text-lg text-ink tracking-wide">
                   Private Numismatic Collection
                 </h3>
-                <p className="text-xs text-[#a89c8d] max-w-md mx-auto leading-relaxed">
+                <p className="text-xs text-secondary max-w-md mx-auto leading-relaxed">
                   {displayUser.username} has configured their coin album and acquisitions to private. Only verified profile overview and summary statistics are visible.
                 </p>
               </div>
             ) : (
               <>
-                {/* Recently Added Section (Vintage leather styling, displays recent acquisitions) */}
                 <RecentlyAddedSection
+                  key={displayUser.id}
+                  searching={searching}
+                  onCloseSearch={() => setSearching(false)}
+                  totalCount={displayUser.coins_count ?? 0}
+                  onAdd={isViewingSelf ? () => setIsQuickAddOpen(true) : undefined}
                   userId={displayUser.id}
                   currentUserId={currentUser.id}
                   isCollectionPrivate={Boolean(displayUser.is_collection_private)}
@@ -742,62 +434,40 @@ export default function App() {
                   }}
                 />
 
-                {/* Collection Sub-navigation: 4 distinct categories */}
-                <div className="flex items-center justify-between border-b border-[#5a4420]/40 pb-3 pt-2">
-                  <div className="flex items-center gap-2 overflow-x-auto max-w-full scrollbar-none py-1">
-                    <button
-                      onClick={() => setCollectionCategory('coins')}
-                      className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 shrink-0 ${
-                        collectionCategory === 'coins'
-                          ? 'bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] text-[#140e08] shadow-md shadow-[#dfb86c]/20 border border-[#fae19c]'
-                          : 'bg-[#18120d] text-[#a89c8d] hover:text-[#f7eedd] hover:bg-[#231a14] border border-[#5a4420]/40'
-                      }`}
-                    >
-                      <Coins className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      <span>Coins & Official Albums</span>
-                    </button>
-
-                    <button
-                      onClick={() => setCollectionCategory('bullion')}
-                      className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 shrink-0 ${
-                        collectionCategory === 'bullion'
-                          ? 'bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] text-[#140e08] shadow-md shadow-[#dfb86c]/20 border border-[#fae19c]'
-                          : 'bg-[#18120d] text-[#a89c8d] hover:text-[#f7eedd] hover:bg-[#231a14] border border-[#5a4420]/40'
-                      }`}
-                    >
-                      <Shield className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      <span>Bullion Collection</span>
-                    </button>
-
-                    <button
-                      onClick={() => setCollectionCategory('colonials')}
-                      className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 shrink-0 ${
-                        collectionCategory === 'colonials'
-                          ? 'bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] text-[#140e08] shadow-md shadow-[#dfb86c]/20 border border-[#fae19c]'
-                          : 'bg-[#18120d] text-[#a89c8d] hover:text-[#f7eedd] hover:bg-[#231a14] border border-[#5a4420]/40'
-                      }`}
-                    >
-                      <Compass className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      <span>Colonial Coinage</span>
-                    </button>
-
-                    <button
-                      onClick={() => setCollectionCategory('commemoratives')}
-                      className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 shrink-0 ${
-                        collectionCategory === 'commemoratives'
-                          ? 'bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] text-[#140e08] shadow-md shadow-[#dfb86c]/20 border border-[#fae19c]'
-                          : 'bg-[#18120d] text-[#a89c8d] hover:text-[#f7eedd] hover:bg-[#231a14] border border-[#5a4420]/40'
-                      }`}
-                    >
-                      <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      <span>Commemoratives</span>
-                    </button>
+                <section className="catalog-page">
+                <div className="catalog-toolbar">
+                  <header>
+                    <h2>Browse albums</h2>
+                    {hasSeries && (
+                      <button type="button" className="series-toggle" onClick={togglePhotoMode}
+                        aria-label="Coin photo view" aria-pressed={photoMode}
+                        title={photoMode ? 'Show series banners' : 'Show coin photos and facts'}>
+                        {photoMode ? <EyeOff size={21} /> : <Eye size={21} />}
+                      </button>
+                    )}
+                  </header>
+                  <div role="group" aria-label="Collection category">
+                    {([
+                      ['coins', 'Coins', Coins],
+                      ['bullion', 'Bullion', Shield],
+                      ['colonials', 'Colonials', Compass],
+                      ['commemoratives', 'Commemoratives', Award],
+                    ] as const).map(([value, label, Icon]) => (
+                      <button key={value} aria-pressed={collectionCategory === value}
+                        onClick={() => setCollectionCategory(value)}>
+                        <Icon size={16} />{label}
+                      </button>
+                    ))}
                   </div>
                 </div>
 
                 {/* Render Category View */}
                 {collectionCategory === 'coins' && (
                   <CoinsExplorer
+                    layout={currentUser.album_layout}
+                    refreshKey={displayUser.coins_count}
+                    photoMode={photoMode}
+                    viewerId={currentUser.id}
                     userId={displayUser.id}
                     isReadOnly={!isViewingSelf}
                     onCollectionUpdated={() => loadUser(currentUser.id)}
@@ -824,6 +494,10 @@ export default function App() {
 
                 {collectionCategory === 'commemoratives' && (
                   <CoinsExplorer
+                    layout={currentUser.album_layout}
+                    refreshKey={displayUser.coins_count}
+                    photoMode={photoMode}
+                    viewerId={currentUser.id}
                     userId={displayUser.id}
                     isReadOnly={!isViewingSelf}
                     onCollectionUpdated={() => loadUser(currentUser.id)}
@@ -834,6 +508,7 @@ export default function App() {
                     onClearTargetSeries={() => setTargetSeriesId(null)}
                   />
                 )}
+                </section>
               </>
             )}
           </div>
@@ -871,28 +546,11 @@ export default function App() {
       </main>
 
 
-      {/* Floating Action Button (FAB) on 'My Collection' tab to quickly add a new coin entry without navigating through menus */}
-      {activeTab === 'collection' && isViewingSelf && (
-        <div className="fixed right-5 sm:right-8 z-40 fab-safe">
-          <button
-            id="quick-add-coin-fab"
-            onClick={() => setIsQuickAddOpen(true)}
-            className="group relative flex items-center gap-2 sm:gap-2.5 px-4 py-3.5 sm:px-5 sm:py-4 rounded-full bg-gradient-to-r from-[#dfb86c] via-[#fae19c] to-[#cba153] hover:from-[#fae19c] hover:to-[#dfb86c] text-[#140e08] font-black text-xs sm:text-sm tracking-wide shadow-xl shadow-black/80 hover:shadow-2xl border border-[#fae19c]/80 transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer focus:outline-none focus:ring-4 focus:ring-[#dfb86c]/40"
-            title="Quick Add Coin to Collection"
-            aria-label="Quick Add Coin"
-          >
-            <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#18110b] text-[#dfb86c] flex items-center justify-center transition-transform group-hover:rotate-90 duration-300 shadow-inner">
-              <Plus className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[3]" />
-            </span>
-            <span className="hidden xs:inline font-serif font-extrabold uppercase tracking-wider text-[11px] sm:text-xs">
-              Quick Add Coin
-            </span>
-            <span className="xs:hidden font-serif font-extrabold uppercase tracking-wider text-[11px]">
-              Add
-            </span>
-          </button>
-        </div>
-      )}
+      <FieldGuideNav
+        active={activeTab}
+        onSelect={navigate}
+        onAdd={isViewingSelf ? () => setIsQuickAddOpen(true) : undefined}
+      />
 
       {/* Quick Add Coin Modal */}
       {currentUser && (
@@ -930,9 +588,11 @@ export default function App() {
 
       {/* Profile & Account Switcher Modal */}
       <ProfileModal
+        key={currentUser.id}
         isOpen={isProfileOpen}
         onClose={() => setIsProfileOpen(false)}
         currentUser={currentUser}
+        onLayoutChanged={layout => setCurrentUser(user => user?.id === currentUser.id ? { ...user, album_layout: layout } : user)}
         onUserChanged={handleSwitchUser}
         onOpenFacebookAdmin={() => setIsFacebookAdminOpen(true)}
       />
@@ -950,18 +610,18 @@ export default function App() {
 
       {/* GLOBAL FRIEND REMOVAL CONFIRMATION MODAL */}
       {friendConfirmModal && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-gradient-to-b from-[#241a13] to-[#140e0a] border border-rose-900/60 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl text-center">
-            <div className="w-12 h-12 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-400 flex items-center justify-center mx-auto">
+        <div className="fixed inset-0 z-50 bg-scrim/55 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-paper border border-rose-400/60 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl text-center">
+            <div className="w-12 h-12 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-800 flex items-center justify-center mx-auto">
               <AlertTriangle className="w-6 h-6" />
             </div>
 
             <div className="space-y-1">
-              <h4 className="text-base font-serif font-bold text-[#f7eedd]">
+              <h4 className="text-base font-serif font-bold text-ink">
                 Remove Friend?
               </h4>
-              <p className="text-xs text-[#a89c8d] leading-relaxed">
-                Are you sure you want to remove <span className="text-[#dfb86c] font-bold">{friendConfirmModal.username}</span> from your friends list? You will need to send a new friend request to reconnect.
+              <p className="text-xs text-secondary leading-relaxed">
+                Are you sure you want to remove <span className="text-pine font-bold">{friendConfirmModal.username}</span> from your friends list? You will need to send a new friend request to reconnect.
               </p>
             </div>
 
@@ -969,14 +629,14 @@ export default function App() {
               <button
                 onClick={() => setFriendConfirmModal(null)}
                 disabled={isRemovingFriend}
-                className="w-full py-2 bg-[#1d1611] hover:bg-[#281e17] text-[#dfd4bf] border border-[#5a4420]/50 rounded-xl text-xs font-bold transition-all"
+                className="w-full py-2 bg-paper hover:bg-wash text-ink border border-rule/50 rounded-xl text-xs font-bold transition-all"
               >
                 Cancel
               </button>
               <button
                 onClick={handleConfirmRemoveFriendFromBanner}
                 disabled={isRemovingFriend}
-                className="w-full py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 shadow"
+                className="w-full py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 shadow"
               >
                 <span>{isRemovingFriend ? 'Removing...' : 'Yes, Remove'}</span>
               </button>

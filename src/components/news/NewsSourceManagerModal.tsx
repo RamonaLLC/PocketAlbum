@@ -251,29 +251,29 @@ export function NewsSourceManagerModal({
     switch (status) {
       case 'CONNECTED':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-950/80 border border-emerald-600/70 text-emerald-300">
-            <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100/80 border border-emerald-600/70 text-emerald-800">
+            <CheckCircle2 className="w-3 h-3 text-emerald-800" />
             CONNECTED
           </span>
         );
       case 'NEEDS_VERIFICATION':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-950/80 border border-amber-600/70 text-amber-300">
-            <AlertTriangle className="w-3 h-3 text-amber-400" />
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100/80 border border-amber-600/70 text-brass">
+            <AlertTriangle className="w-3 h-3 text-brass" />
             NEEDS VERIFICATION
           </span>
         );
       case 'FAILED':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-950/80 border border-rose-600/70 text-rose-300">
-            <XCircle className="w-3 h-3 text-rose-400" />
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100/80 border border-rose-600/70 text-rose-800">
+            <XCircle className="w-3 h-3 text-rose-800" />
             FAILED
           </span>
         );
       case 'DISABLED':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-zinc-900 border border-zinc-700 text-zinc-400">
-            <Power className="w-3 h-3 text-zinc-500" />
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sheet border border-rule text-secondary">
+            <Power className="w-3 h-3 text-secondary" />
             DISABLED
           </span>
         );
@@ -281,19 +281,19 @@ export function NewsSourceManagerModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
-      <div className="relative w-full max-w-5xl bg-gradient-to-b from-[#241a13] via-[#1c140f] to-[#140e0a] border border-[#8f6d33]/80 rounded-2xl shadow-2xl flex flex-col max-h-[92vh] overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-scrim/55 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+      <div className="relative w-full max-w-5xl bg-paper border border-brass/80 rounded-2xl shadow-2xl flex flex-col max-h-[92vh] overflow-hidden">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-[#5a4420]/60 flex items-center justify-between bg-[#19110b]/80 shrink-0">
+        <div className="px-5 py-4 border-b border-rule/60 flex items-center justify-between bg-paper/80 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#dfb86c] to-[#b88c3a] text-[#140e08] flex items-center justify-center font-bold shadow-md">
+            <div className="w-10 h-10 rounded-xl bg-pine text-sheet flex items-center justify-center font-bold shadow-md">
               <Radio className="w-5 h-5 stroke-[2.5]" />
             </div>
             <div>
-              <div className="text-[11px] font-serif uppercase tracking-widest text-[#dfb86c] font-bold">
+              <div className="text-[11px] font-serif uppercase tracking-widest text-pine font-bold">
                 Admin Center
               </div>
-              <h2 className="text-lg sm:text-xl font-serif font-black text-[#f7eedd] tracking-tight">
+              <h2 className="text-lg sm:text-xl font-serif font-bold text-ink tracking-tight">
                 News Source Manager
               </h2>
             </div>
@@ -313,7 +313,7 @@ export function NewsSourceManagerModal({
                 });
                 setIsAddOpen(true);
               }}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] text-[#140e08] text-xs font-black shadow-md hover:from-[#fae19c] hover:to-[#dfb86c] transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-pine text-sheet text-xs font-bold shadow-md hover:bg-fir transition-all cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5 stroke-[3]" />
               <span className="hidden sm:inline">Add Custom Source</span>
@@ -321,7 +321,7 @@ export function NewsSourceManagerModal({
             </button>
             <button
               onClick={onClose}
-              className="p-2 rounded-xl text-[#a89c8d] hover:text-[#f7eedd] hover:bg-[#281d15] transition-colors cursor-pointer"
+              className="p-2 rounded-xl text-secondary hover:text-ink hover:bg-wash transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -329,17 +329,17 @@ export function NewsSourceManagerModal({
         </div>
 
         {/* Filter bar */}
-        <div className="p-3 sm:p-4 border-b border-[#5a4420]/40 bg-[#160f0b]/90 space-y-3 shrink-0">
+        <div className="p-3 sm:p-4 border-b border-rule/40 bg-sheet/90 space-y-3 shrink-0">
           <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
             {/* Search Input */}
             <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#8f6d33]" />
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-brass" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search sources by name, website, or endpoint..."
-                className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-[#1f1611] border border-[#5a4420]/60 text-xs text-[#f7eedd] placeholder-[#7d6952] focus:outline-none focus:border-[#dfb86c]"
+                className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-paper border border-rule/60 text-xs text-ink placeholder-secondary focus:outline-none focus:border-pine"
               />
             </div>
 
@@ -351,8 +351,8 @@ export function NewsSourceManagerModal({
                   onClick={() => setStatusFilter(status)}
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer flex items-center justify-center text-center ${
                     statusFilter === status
-                      ? 'bg-[#dfb86c] text-[#140e08] font-black'
-                      : 'bg-[#1e1510] text-[#a89c8d] hover:text-[#f7eedd] border border-[#5a4420]/40'
+                      ? 'bg-pine text-sheet font-bold'
+                      : 'bg-paper text-secondary hover:text-ink border border-rule/40'
                   }`}
                 >
                   {status === 'ALL' ? 'All Sources' : status.replace('_', ' ')}
@@ -366,13 +366,13 @@ export function NewsSourceManagerModal({
         <div className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-3.5 scrollbar-thin">
           {isLoading ? (
             <div className="py-16 text-center space-y-3">
-              <RefreshCw className="w-8 h-8 text-[#dfb86c] animate-spin mx-auto" />
-              <p className="text-xs text-[#a89c8d]">Loading registered numismatic sources...</p>
+              <RefreshCw className="w-8 h-8 text-pine animate-spin mx-auto" />
+              <p className="text-xs text-secondary">Loading registered numismatic sources...</p>
             </div>
           ) : filteredSources.length === 0 ? (
-            <div className="py-12 text-center space-y-2 border border-dashed border-[#5a4420]/60 rounded-2xl p-6">
-              <p className="text-sm font-serif font-bold text-[#dfd4bf]">No news sources found</p>
-              <p className="text-xs text-[#a89c8d]">
+            <div className="py-12 text-center space-y-2 border border-dashed border-rule/60 rounded-2xl p-6">
+              <p className="text-sm font-serif font-bold text-ink">No news sources found</p>
+              <p className="text-xs text-secondary">
                 Try adjusting your search criteria or add an authorized feed URL.
               </p>
             </div>
@@ -380,38 +380,38 @@ export function NewsSourceManagerModal({
             filteredSources.map((source) => (
               <div
                 key={source.id}
-                className="bg-gradient-to-r from-[#1c130d] via-[#17100b] to-[#1c130d] border border-[#5a4420]/60 hover:border-[#8f6d33]/80 rounded-2xl p-3.5 sm:p-4 space-y-3 transition-all shadow-md"
+                className="bg-sheet border border-rule/60 hover:border-brass/80 rounded-2xl p-3.5 sm:p-4 space-y-3 transition-all shadow-md"
               >
                 {/* Row 1: Name, Badges, Actions */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-sm sm:text-base font-serif font-black text-[#f7eedd] truncate">
+                      <h3 className="text-sm sm:text-base font-serif font-bold text-ink truncate">
                         {source.name}
                       </h3>
                       {getStatusBadge(source.status)}
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#261b13] border border-[#5a4420]/40 text-[#dfb86c] truncate">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-linen border border-rule/40 text-pine truncate">
                         {source.credibility_tier.split('—')[0]?.trim()}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2 text-xs text-[#a89c8d] truncate">
+                    <div className="flex items-center gap-2 text-xs text-secondary truncate">
                       <a
                         href={source.website_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-1 hover:text-[#dfb86c] transition-colors truncate"
+                        className="flex items-center gap-1 hover:text-pine transition-colors truncate"
                       >
-                        <Globe className="w-3 h-3 text-[#8f6d33] shrink-0" />
+                        <Globe className="w-3 h-3 text-brass shrink-0" />
                         <span className="truncate">{source.website_url}</span>
                         <ExternalLink className="w-2.5 h-2.5 shrink-0 opacity-60" />
                       </a>
-                      <span className="text-[#5a4420]">•</span>
-                      <span className="text-[11px] font-mono text-[#dfd4bf]/80">
+                      <span className="text-secondary">•</span>
+                      <span className="text-[11px] font-mono text-ink/80">
                         {source.connection_type}
                       </span>
-                      <span className="text-[#5a4420]">•</span>
-                      <span className="text-[11px] font-bold text-[#dfb86c]">
+                      <span className="text-secondary">•</span>
+                      <span className="text-[11px] font-bold text-pine">
                         {source.article_count} articles
                       </span>
                     </div>
@@ -423,11 +423,11 @@ export function NewsSourceManagerModal({
                     <button
                       onClick={() => handleVerify(source)}
                       disabled={verifyingId === source.id}
-                      className="px-2.5 py-1.5 rounded-xl bg-[#281d15] hover:bg-[#34261c] text-[#dfd4bf] hover:text-[#f7eedd] border border-[#5a4420]/60 text-xs font-bold transition-all flex items-center justify-center text-center gap-1 disabled:opacity-50 cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-xl bg-linen hover:bg-wash text-ink hover:text-ink border border-rule/60 text-xs font-bold transition-all flex items-center justify-center text-center gap-1 disabled:opacity-50 cursor-pointer"
                       title="Test connection and parse feed"
                     >
                       <RefreshCw
-                        className={`w-3.5 h-3.5 text-[#dfb86c] ${
+                        className={`w-3.5 h-3.5 text-pine ${
                           verifyingId === source.id ? 'animate-spin' : ''
                         }`}
                       />
@@ -439,7 +439,7 @@ export function NewsSourceManagerModal({
                       <button
                         onClick={() => handleIngest(source)}
                         disabled={ingestingId === source.id}
-                        className="px-2.5 py-1.5 rounded-xl bg-[#221710] hover:bg-[#2e2016] text-[#dfb86c] border border-[#7a5c28]/60 text-xs font-bold transition-all flex items-center justify-center text-center gap-1 disabled:opacity-50 cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-xl bg-linen hover:bg-wash text-pine border border-rule/60 text-xs font-bold transition-all flex items-center justify-center text-center gap-1 disabled:opacity-50 cursor-pointer"
                         title="Fetch latest articles immediately"
                       >
                         <Sparkles className="w-3.5 h-3.5" />
@@ -452,8 +452,8 @@ export function NewsSourceManagerModal({
                       onClick={() => handleToggleEnable(source)}
                       className={`px-2.5 py-1.5 rounded-xl border text-xs font-bold transition-all flex items-center justify-center text-center gap-1 cursor-pointer ${
                         source.enabled
-                          ? 'bg-zinc-900/80 hover:bg-zinc-800 text-zinc-300 border-zinc-700'
-                          : 'bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 border-emerald-700'
+                          ? 'bg-sheet/80 hover:bg-linen text-ink border-rule'
+                          : 'bg-emerald-100/80 hover:bg-emerald-100 text-emerald-800 border-emerald-400'
                       }`}
                       title={source.enabled ? 'Disable source ingestion' : 'Enable source ingestion'}
                     >
@@ -464,7 +464,7 @@ export function NewsSourceManagerModal({
                     {/* Edit */}
                     <button
                       onClick={() => handleOpenEdit(source)}
-                      className="p-1.5 rounded-xl bg-[#261b13] hover:bg-[#332419] text-[#dfb86c] border border-[#5a4420]/60 text-xs font-bold transition-all flex items-center justify-center cursor-pointer"
+                      className="p-1.5 rounded-xl bg-linen hover:bg-wash text-pine border border-rule/60 text-xs font-bold transition-all flex items-center justify-center cursor-pointer"
                       title="Edit source endpoint or details"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
@@ -473,16 +473,16 @@ export function NewsSourceManagerModal({
                 </div>
 
                 {/* Row 2: Endpoint display & Last fetch info */}
-                <div className="bg-[#120b08]/80 p-2.5 rounded-xl border border-[#3e2e18]/40 space-y-1.5">
+                <div className="bg-sheet/80 p-2.5 rounded-xl border border-wash/40 space-y-1.5">
                   <div className="flex items-center justify-between text-[11px] gap-2">
-                    <div className="truncate flex-1 text-[#a89c8d]">
-                      <span className="font-semibold text-[#8f6d33]">Endpoint: </span>
+                    <div className="truncate flex-1 text-secondary">
+                      <span className="font-semibold text-brass">Endpoint: </span>
                       {source.endpoint ? (
-                        <span className="font-mono text-[#dfd4bf] select-all">
+                        <span className="font-mono text-ink select-all">
                           {source.endpoint}
                         </span>
                       ) : (
-                        <span className="italic text-amber-500/80">
+                        <span className="italic text-brass/80">
                           (No endpoint configured — click Edit to enter verified feed URL)
                         </span>
                       )}
@@ -490,12 +490,12 @@ export function NewsSourceManagerModal({
                   </div>
 
                   {/* Status message / Last fetch */}
-                  <div className="flex flex-wrap items-center justify-between text-[10px] text-[#7d6952] pt-0.5 gap-2">
+                  <div className="flex flex-wrap items-center justify-between text-[11px] text-secondary pt-0.5 gap-2">
                     <div className="flex items-center gap-3">
                       {source.last_successful_fetch && (
                         <span>
                           Last success:{' '}
-                          <span className="text-[#a89c8d]">
+                          <span className="text-secondary">
                             {new Date(source.last_successful_fetch).toLocaleDateString()}{' '}
                             {new Date(source.last_successful_fetch).toLocaleTimeString([], {
                               hour: '2-digit',
@@ -505,7 +505,7 @@ export function NewsSourceManagerModal({
                         </span>
                       )}
                       {source.last_failed_fetch && (
-                        <span className="text-rose-400">
+                        <span className="text-rose-800">
                           Failed:{' '}
                           {new Date(source.last_failed_fetch).toLocaleTimeString([], {
                             hour: '2-digit',
@@ -516,7 +516,7 @@ export function NewsSourceManagerModal({
                     </div>
 
                     {source.last_error && (
-                      <span className="text-rose-400 font-mono truncate max-w-sm" title={source.last_error}>
+                      <span className="text-rose-800 font-mono truncate max-w-sm" title={source.last_error}>
                         Error: {source.last_error}
                       </span>
                     )}
@@ -528,8 +528,8 @@ export function NewsSourceManagerModal({
                   <div
                     className={`p-2 rounded-xl text-xs flex items-center justify-between gap-2 border ${
                       actionMessage.type === 'success'
-                        ? 'bg-emerald-950/70 border-emerald-600 text-emerald-200'
-                        : 'bg-rose-950/70 border-rose-600 text-rose-200'
+                        ? 'bg-emerald-100/70 border-emerald-600 text-emerald-800'
+                        : 'bg-rose-100/70 border-rose-600 text-rose-800'
                     }`}
                   >
                     <span>{actionMessage.text}</span>
@@ -548,10 +548,10 @@ export function NewsSourceManagerModal({
 
         {/* Edit / Add Modal */}
         {(editingSource || isAddOpen) && (
-          <div className="fixed inset-0 z-60 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3">
-            <div className="bg-[#241a13] border border-[#8f6d33] rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
-              <div className="flex items-center justify-between border-b border-[#5a4420]/60 pb-3">
-                <h3 className="font-serif font-black text-base text-[#f7eedd]">
+          <div className="fixed inset-0 z-60 bg-scrim/55 backdrop-blur-sm flex items-center justify-center p-3">
+            <div className="bg-linen border border-brass rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+              <div className="flex items-center justify-between border-b border-rule/60 pb-3">
+                <h3 className="font-serif font-bold text-base text-ink">
                   {isAddOpen ? 'Add Numismatic News Source' : `Edit Source: ${editingSource?.name}`}
                 </h3>
                 <button
@@ -559,7 +559,7 @@ export function NewsSourceManagerModal({
                     setEditingSource(null);
                     setIsAddOpen(false);
                   }}
-                  className="text-[#a89c8d] hover:text-[#f7eedd]"
+                  className="text-secondary hover:text-ink"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -567,30 +567,30 @@ export function NewsSourceManagerModal({
 
               <div className="space-y-3 text-xs">
                 <div>
-                  <label className="block text-[#dfb86c] font-bold mb-1">Source Name</label>
+                  <label className="block text-pine font-bold mb-1">Source Name</label>
                   <input
                     type="text"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#160f0b] border border-[#5a4420]/60 text-[#f7eedd]"
+                    className="w-full px-3 py-2 rounded-xl bg-sheet border border-rule/60 text-ink"
                     placeholder="e.g. United States Mint, Coin World"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[#dfb86c] font-bold mb-1">Website URL</label>
+                  <label className="block text-pine font-bold mb-1">Website URL</label>
                   <input
                     type="text"
                     value={formData.website_url}
                     onChange={(e) => setFormData({ ...formData, website_url: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#160f0b] border border-[#5a4420]/60 text-[#f7eedd]"
+                    className="w-full px-3 py-2 rounded-xl bg-sheet border border-rule/60 text-ink"
                     placeholder="https://..."
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[#dfb86c] font-bold mb-1">Connection Type</label>
+                    <label className="block text-pine font-bold mb-1">Connection Type</label>
                     <select
                       value={formData.connection_type}
                       onChange={(e) =>
@@ -599,7 +599,7 @@ export function NewsSourceManagerModal({
                           connection_type: e.target.value as NewsSourceConnectionType,
                         })
                       }
-                      className="w-full px-3 py-2 rounded-xl bg-[#160f0b] border border-[#5a4420]/60 text-[#f7eedd]"
+                      className="w-full px-3 py-2 rounded-xl bg-sheet border border-rule/60 text-ink"
                     >
                       <option value="OFFICIAL_RSS">OFFICIAL_RSS</option>
                       <option value="AUTHORIZED_FEED">AUTHORIZED_FEED</option>
@@ -611,7 +611,7 @@ export function NewsSourceManagerModal({
                   </div>
 
                   <div>
-                    <label className="block text-[#dfb86c] font-bold mb-1">Approval Mode</label>
+                    <label className="block text-pine font-bold mb-1">Approval Mode</label>
                     <select
                       value={formData.approval_mode}
                       onChange={(e) =>
@@ -620,7 +620,7 @@ export function NewsSourceManagerModal({
                           approval_mode: e.target.value as 'AUTOMATIC' | 'REQUIRE_APPROVAL',
                         })
                       }
-                      className="w-full px-3 py-2 rounded-xl bg-[#160f0b] border border-[#5a4420]/60 text-[#f7eedd]"
+                      className="w-full px-3 py-2 rounded-xl bg-sheet border border-rule/60 text-ink"
                     >
                       <option value="AUTOMATIC">AUTOMATIC (Instant)</option>
                       <option value="REQUIRE_APPROVAL">REQUIRE_APPROVAL</option>
@@ -629,27 +629,27 @@ export function NewsSourceManagerModal({
                 </div>
 
                 <div>
-                  <label className="block text-[#dfb86c] font-bold mb-1">
+                  <label className="block text-pine font-bold mb-1">
                     Feed / API Endpoint
                   </label>
                   <input
                     type="text"
                     value={formData.endpoint}
                     onChange={(e) => setFormData({ ...formData, endpoint: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#160f0b] border border-[#5a4420]/60 text-[#f7eedd] font-mono text-xs"
+                    className="w-full px-3 py-2 rounded-xl bg-sheet border border-rule/60 text-ink font-mono text-xs"
                     placeholder="https://example.com/feed or https://api... (no guessing)"
                   />
-                  <p className="text-[10px] text-[#8f6d33] mt-1">
+                  <p className="text-[10px] text-brass mt-1">
                     Administrators can enter or update authorized endpoints here without altering code.
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-[#dfb86c] font-bold mb-1">Credibility Tier</label>
+                  <label className="block text-pine font-bold mb-1">Credibility Tier</label>
                   <select
                     value={formData.credibility_tier}
                     onChange={(e) => setFormData({ ...formData, credibility_tier: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#160f0b] border border-[#5a4420]/60 text-[#f7eedd]"
+                    className="w-full px-3 py-2 rounded-xl bg-sheet border border-rule/60 text-ink"
                   >
                     <option value="TIER 1 — GOVERNMENT / PRIMARY">
                       TIER 1 — GOVERNMENT / PRIMARY
@@ -676,33 +676,33 @@ export function NewsSourceManagerModal({
                 </div>
 
                 <div>
-                  <label className="block text-[#dfb86c] font-bold mb-1">
+                  <label className="block text-pine font-bold mb-1">
                     Categories (comma-separated)
                   </label>
                   <input
                     type="text"
                     value={formData.categories}
                     onChange={(e) => setFormData({ ...formData, categories: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#160f0b] border border-[#5a4420]/60 text-[#f7eedd]"
+                    className="w-full px-3 py-2 rounded-xl bg-sheet border border-rule/60 text-ink"
                     placeholder="U.S. Coins, Auctions, Grading, VAM, Errors"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#5a4420]/40">
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-rule/40">
                 <button
                   onClick={() => {
                     setEditingSource(null);
                     setIsAddOpen(false);
                   }}
-                  className="px-4 py-2 rounded-xl bg-[#19110b] hover:bg-[#251a12] text-[#a89c8d] font-bold text-xs flex items-center justify-center text-center cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-paper hover:bg-wash text-secondary font-bold text-xs flex items-center justify-center text-center cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={isAddOpen ? handleCreateSource : handleSaveEdit}
                   disabled={isSaving}
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] text-[#140e08] font-black text-xs shadow-md disabled:opacity-50 flex items-center justify-center text-center cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-pine text-sheet font-bold text-xs shadow-md disabled:opacity-50 flex items-center justify-center text-center cursor-pointer"
                 >
                   {isSaving ? 'Saving...' : isAddOpen ? 'Add Source' : 'Save Changes'}
                 </button>

@@ -1,3 +1,4 @@
+import { bullionOunces, formatOunces } from '../utils/bullion.ts';
 import React, { useState, useEffect, useRef } from 'react';
 import { BullionItem } from '../types.ts';
 import { fetchBullion, addBullion, updateBullion, deleteBullion } from '../utils/api.ts';
@@ -111,6 +112,10 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
       return;
     }
 
+    if (bullionOunces(weightOz) === null) {
+      setFormError('Enter a positive weight such as 1 oz, 1/2 oz, 100 g or 1 kg.');
+      return;
+    }
     setIsSaving(true);
     setFormError(null);
 
@@ -160,21 +165,22 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
   return (
     <div className="space-y-6">
       {/* Header with Category Filter and Add Button */}
-      <div className="flex flex-wrap items-center justify-between gap-4 bg-gradient-to-b from-[#241a13] via-[#1c140f] to-[#140e0a] border border-[#7a5c28]/45 p-5 sm:p-6 rounded-3xl shadow-xl shadow-black/70">
+      <div className="flex flex-wrap items-center justify-between gap-4 bg-paper border border-rule/45 p-5 sm:p-6 rounded-3xl shadow-xl shadow-ink/10">
         <div>
-          <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#f7eedd] flex items-center gap-2">
-            <Shield className="w-5 h-5 text-[#dfb86c]" />
+          <h2 className="text-xl sm:text-2xl font-serif font-bold text-ink flex items-center gap-2">
+            <Shield className="w-5 h-5 text-pine" />
             Bullion & Precious Metal Bars
           </h2>
-          <p className="text-xs text-[#a89c8d] mt-1">
-            Organize and display your precious metal ingots, bars, and bullion rounds
+          <p className="text-xs text-secondary mt-1">
+            {!loading && formatOunces(bullionList.reduce((sum, item) => sum + (bullionOunces(item.weight_oz) ?? 0), 0))}
+            {bullionList.some(item => bullionOunces(item.weight_oz) === null) && ' · Excludes entries with unknown weights'}
           </p>
         </div>
 
         {!isReadOnly && (
           <button
             onClick={openAddModal}
-            className="px-4 py-2.5 text-xs font-serif font-bold text-[#140e08] bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] hover:from-[#fae19c] hover:to-[#dfb86c] rounded-xl shadow-md border border-[#fae19c]/70 transition-all flex items-center gap-2 cursor-pointer"
+            className="px-4 py-2.5 text-xs font-serif font-bold text-sheet bg-pine hover:bg-fir rounded-xl shadow-md border border-fir/70 transition-all flex items-center gap-2 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Add Bullion / Bar
@@ -190,8 +196,8 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
             onClick={() => setSelectedMaterial(mat)}
             className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all shrink-0 cursor-pointer ${
               selectedMaterial === mat
-                ? 'bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] text-[#140e08] border-[#fae19c] shadow-sm'
-                : 'bg-[#18120d] border-[#5a4420]/40 text-[#a89c8d] hover:text-[#f7eedd] hover:bg-[#231a14]'
+                ? 'bg-pine text-sheet border-fir shadow-sm'
+                : 'bg-sheet border-rule/40 text-secondary hover:text-ink hover:bg-wash'
             }`}
           >
             {mat}
@@ -201,12 +207,12 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
 
       {/* Bullion Gallery / Rows */}
       {loading ? (
-        <div className="py-20 text-center text-xs text-[#a89c8d]">Loading bullion vault inventory...</div>
+        <div className="py-20 text-center text-xs text-secondary">Loading bullion vault inventory...</div>
       ) : bullionList.length === 0 ? (
-        <div className="py-20 text-center bg-[#150f0b]/70 border border-[#5a4420]/40 rounded-3xl p-8">
-          <Scale className="w-12 h-12 text-[#7a5c28] mx-auto mb-3" />
-          <h3 className="text-base font-serif font-bold text-[#f7eedd]">No Bullion Items Found</h3>
-          <p className="text-xs text-[#a89c8d] max-w-sm mx-auto mt-1 mb-4">
+        <div className="py-20 text-center bg-sheet/70 border border-rule/40 rounded-3xl p-8">
+          <Scale className="w-12 h-12 text-secondary mx-auto mb-3" />
+          <h3 className="text-base font-serif font-bold text-ink">No Bullion Items Found</h3>
+          <p className="text-xs text-secondary max-w-sm mx-auto mt-1 mb-4">
             {selectedMaterial === 'All'
               ? "Your bullion vault is currently empty. Add your first gold, silver, or platinum bar to display here!"
               : `No ${selectedMaterial} items in this category yet.`}
@@ -214,7 +220,7 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
           {!isReadOnly && (
             <button
               onClick={openAddModal}
-              className="px-4 py-2 text-xs font-semibold text-[#dfb86c] bg-[#221812] hover:bg-[#2d2018] border border-[#7a5c28]/60 rounded-xl cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold text-pine bg-linen hover:bg-wash border border-rule/60 rounded-xl cursor-pointer"
             >
               Add Bullion Item
             </button>
@@ -226,7 +232,7 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
             <div
               key={item.id}
               onClick={() => setInspectingItem(item)}
-              className="group bg-gradient-to-b from-[#221812] to-[#17100b] border border-[#7a5c28]/40 hover:border-[#dfb86c]/70 rounded-2xl overflow-hidden shadow-lg shadow-black/60 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+              className="group bg-sheet border border-rule/40 hover:border-pine/70 rounded-2xl overflow-hidden shadow-lg shadow-ink/10 transition-all duration-200 cursor-pointer flex flex-col justify-between"
             >
               <div>
                 {/* Photo Aspect Container */}
@@ -237,11 +243,11 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                  <div className="absolute top-2 left-2 bg-[#120d09]/90 backdrop-blur-sm border border-[#7a5c28]/60 px-2 py-0.5 rounded text-[11px] font-serif font-bold text-[#dfb86c]">
+                  <div className="absolute top-2 left-2 bg-sheet/90 backdrop-blur-sm border border-rule/60 px-2 py-0.5 rounded text-[11px] font-serif font-bold text-pine">
                     {item.material}
                   </div>
                   {item.photos && item.photos.length > 1 && (
-                    <div className="absolute bottom-2 right-2 bg-black/80 backdrop-blur-sm text-[#dfd4bf] text-[10px] font-medium px-2 py-0.5 rounded border border-[#5a4420]/50">
+                    <div className="absolute bottom-2 right-2 bg-scrim/85 backdrop-blur-sm text-sheet text-[11px] font-medium px-2 py-0.5 rounded border border-rule/50">
                       {item.photos.length} photos
                     </div>
                   )}
@@ -249,14 +255,14 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
 
                 {/* Info */}
                 <div className="p-4 space-y-2">
-                  <h3 className="text-sm font-serif font-bold text-[#f7eedd] group-hover:text-[#fae19c] transition-colors line-clamp-1">
+                  <h3 className="text-sm font-serif font-bold text-ink group-hover:text-fir transition-colors line-clamp-1">
                     {item.label}
                   </h3>
 
-                  <div className="flex items-center gap-3 text-xs text-[#a89c8d]">
+                  <div className="flex items-center gap-3 text-xs text-secondary">
                     {item.weight_oz && (
-                      <span className="font-semibold text-[#dfd4bf]">
-                        {item.weight_oz} oz
+                      <span className="font-semibold text-ink">
+                        {bullionOunces(item.weight_oz) == null ? item.weight_oz : formatOunces(bullionOunces(item.weight_oz)!)}
                       </span>
                     )}
                     {item.fineness && (
@@ -265,7 +271,7 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
                   </div>
 
                   {item.notes && (
-                    <p className="text-xs text-[#a89c8d] line-clamp-2 italic">
+                    <p className="text-xs text-secondary line-clamp-2 italic">
                       "{item.notes}"
                     </p>
                   )}
@@ -273,22 +279,22 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
               </div>
 
               {/* Card Footer */}
-              <div className="p-3 bg-[#120d09]/80 border-t border-[#5a4420]/30 flex items-center justify-between text-xs">
-                <span className="text-[#dfb86c] font-serif font-medium group-hover:text-[#fae19c]">
+              <div className="p-3 bg-sheet/80 border-t border-rule/30 flex items-center justify-between text-xs">
+                <span className="text-pine font-serif font-medium group-hover:text-fir">
                   Inspect Specimen
                 </span>
                 {!isReadOnly && (
                   <div className="flex items-center gap-1.5" onClick={e => e.stopPropagation()}>
                     <button
                       onClick={() => openEditModal(item)}
-                      className="p-1.5 text-[#a89c8d] hover:text-[#dfb86c] rounded hover:bg-[#251a13]"
+                      className="p-1.5 text-secondary hover:text-pine rounded hover:bg-wash"
                       title="Edit"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => handleDelete(item.id)}
-                      className="p-1.5 text-[#a89c8d] hover:text-rose-400 rounded hover:bg-[#251a13]"
+                      className="p-1.5 text-secondary hover:text-rose-800 rounded hover:bg-wash"
                       title="Delete"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -303,23 +309,23 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
 
       {/* Add / Edit Bullion Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="bg-gradient-to-b from-[#241a13] to-[#140e0a] border border-[#7a5c28]/60 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-6">
-            <div className="bg-gradient-to-r from-[#241a13] via-[#2d2119] to-[#241a13] border-b border-[#7a5c28]/40 px-6 py-4 flex items-center justify-between">
-              <h3 className="text-lg font-serif font-bold text-[#f7eedd] flex items-center gap-2">
-                <Shield className="w-5 h-5 text-[#dfb86c]" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/55 backdrop-blur-sm p-4 overflow-y-auto">
+          <div className="bg-paper border border-rule/60 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-6">
+            <div className="bg-paper border-b border-rule/40 px-6 py-4 flex items-center justify-between">
+              <h3 className="text-lg font-serif font-bold text-ink flex items-center gap-2">
+                <Shield className="w-5 h-5 text-pine" />
                 {editingItem ? 'Edit Bullion Item' : 'Add Bullion / Ingot / Bar'}
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="text-[#a89c8d] hover:text-[#f7eedd] p-1.5 rounded-lg"
+                className="text-secondary hover:text-ink p-1.5 rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {formError && (
-              <div className="mx-6 mt-4 p-3 bg-red-950/50 border border-red-800 rounded-xl text-xs text-red-300">
+              <div className="mx-6 mt-4 p-3 bg-red-100/50 border border-red-400 rounded-xl text-xs text-red-800">
                 {formError}
               </div>
             )}
@@ -328,13 +334,13 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
               {/* Material and Weight */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-serif font-semibold text-[#dfd4bf] mb-1">
+                  <label className="block text-xs font-serif font-semibold text-ink mb-1">
                     Precious Metal
                   </label>
                   <select
                     value={material}
                     onChange={e => setMaterial(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#140e0a] border border-[#7a5c28]/50 rounded-xl text-sm text-[#f7eedd] focus:outline-none focus:border-[#dfb86c]"
+                    className="w-full px-3 py-2 bg-sheet border border-rule/50 rounded-xl text-sm text-ink focus:outline-none focus:border-pine"
                   >
                     <option value="Gold">Gold</option>
                     <option value="Silver">Silver</option>
@@ -345,15 +351,15 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-serif font-semibold text-[#dfd4bf] mb-1">
-                    Weight (oz / grams)
+                  <label className="block text-xs font-serif font-semibold text-ink mb-1">
+                    Weight (troy oz, g or kg)
                   </label>
                   <input
                     type="text"
                     value={weightOz}
                     onChange={e => setWeightOz(e.target.value)}
                     placeholder="e.g. 1.0 oz, 100g, 10 oz"
-                    className="w-full px-3 py-2 bg-[#140e0a] border border-[#7a5c28]/50 rounded-xl text-sm text-[#f7eedd] focus:outline-none focus:border-[#dfb86c]"
+                    className="w-full px-3 py-2 bg-sheet border border-rule/50 rounded-xl text-sm text-ink focus:outline-none focus:border-pine"
                   />
                 </div>
               </div>
@@ -361,7 +367,7 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
               {/* Label and Fineness */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-serif font-semibold text-[#dfd4bf] mb-1">
+                  <label className="block text-xs font-serif font-semibold text-ink mb-1">
                     Item Label / Brand
                   </label>
                   <input
@@ -370,12 +376,12 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
                     onChange={e => setLabel(e.target.value)}
                     placeholder="e.g. Engelhard Poured Bar, PAMP Suisse"
                     required
-                    className="w-full px-3 py-2 bg-[#140e0a] border border-[#7a5c28]/50 rounded-xl text-sm text-[#f7eedd] focus:outline-none focus:border-[#dfb86c]"
+                    className="w-full px-3 py-2 bg-sheet border border-rule/50 rounded-xl text-sm text-ink focus:outline-none focus:border-pine"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-serif font-semibold text-[#dfd4bf] mb-1">
+                  <label className="block text-xs font-serif font-semibold text-ink mb-1">
                     Purity / Fineness
                   </label>
                   <input
@@ -383,7 +389,7 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
                     value={fineness}
                     onChange={e => setFineness(e.target.value)}
                     placeholder="e.g. .999 Fine, .9999 Pure"
-                    className="w-full px-3 py-2 bg-[#140e0a] border border-[#7a5c28]/50 rounded-xl text-sm text-[#f7eedd] focus:outline-none focus:border-[#dfb86c]"
+                    className="w-full px-3 py-2 bg-sheet border border-rule/50 rounded-xl text-sm text-ink focus:outline-none focus:border-pine"
                   />
                 </div>
               </div>
@@ -391,7 +397,7 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
               {/* Photos */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-serif font-semibold text-[#f7eedd]">Photos ({photos.length})</label>
+                  <label className="text-xs font-serif font-semibold text-ink">Photos ({photos.length})</label>
                   <div className="flex items-center gap-2">
                     <input
                       ref={cameraInputRef}
@@ -404,7 +410,7 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
                     <button
                       type="button"
                       onClick={() => cameraInputRef.current?.click()}
-                      className="text-xs text-[#dfb86c] hover:text-[#fae19c] font-semibold flex items-center gap-1 bg-[#281c14] border border-[#7a5c28]/60 px-2 py-1 rounded-lg cursor-pointer"
+                      className="text-xs text-pine hover:text-fir font-semibold flex items-center gap-1 bg-linen border border-rule/60 px-2 py-1 rounded-lg cursor-pointer"
                     >
                       <Camera className="w-3.5 h-3.5" /> Take Photo
                     </button>
@@ -420,16 +426,16 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="text-xs text-[#f7eedd] hover:text-white font-semibold flex items-center gap-1 bg-[#281c14] border border-[#7a5c28]/60 px-2 py-1 rounded-lg cursor-pointer"
+                      className="text-xs text-ink hover:text-fir font-semibold flex items-center gap-1 bg-linen border border-rule/60 px-2 py-1 rounded-lg cursor-pointer"
                     >
-                      <Upload className="w-3.5 h-3.5 text-[#dfb86c]" /> Upload Photo
+                      <Upload className="w-3.5 h-3.5 text-pine" /> Upload Photo
                     </button>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-4 gap-2 p-2.5 bg-[#120d09] border border-[#7a5c28]/40 rounded-xl min-h-[50px]">
+                <div className="grid grid-cols-4 gap-2 p-2.5 bg-sheet border border-rule/40 rounded-xl min-h-[50px]">
                   {photos.length === 0 ? (
-                    <div className="col-span-4 py-2 text-center text-xs text-[#a89c8d] italic">
+                    <div className="col-span-4 py-2 text-center text-xs text-secondary italic">
                       No photos added yet
                     </div>
                   ) : (
@@ -438,12 +444,12 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
                         key={idx}
                         onClick={() => setMainPhoto(p)}
                         className={`relative aspect-square rounded-lg overflow-hidden border-2 cursor-pointer ${
-                          p === mainPhoto ? 'border-[#dfb86c]' : 'border-[#5a4420]/60'
+                          p === mainPhoto ? 'border-pine' : 'border-rule/60'
                         }`}
                       >
                         <img src={p} alt="" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                         {p === mainPhoto && (
-                          <span className="absolute top-1 left-1 bg-[#dfb86c] text-[#140e08] text-[9px] font-bold px-1 rounded">
+                          <span className="absolute top-1 left-1 bg-pine text-sheet text-[9px] font-bold px-1 rounded">
                             Main
                           </span>
                         )}
@@ -455,7 +461,7 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
 
               {/* Notes */}
               <div>
-                <label className="block text-xs font-serif font-semibold text-[#dfd4bf] mb-1">
+                <label className="block text-xs font-serif font-semibold text-ink mb-1">
                   Personal Notes / Serial Number
                 </label>
                 <textarea
@@ -463,22 +469,22 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
                   onChange={e => setNotes(e.target.value)}
                   placeholder="e.g. Serial #A38291, purchased from local coin shop..."
                   rows={2}
-                  className="w-full px-3 py-2 bg-[#140e0a] border border-[#7a5c28]/50 rounded-xl text-sm text-[#f7eedd] focus:outline-none focus:border-[#dfb86c] resize-none"
+                  className="w-full px-3 py-2 bg-sheet border border-rule/50 rounded-xl text-sm text-ink focus:outline-none focus:border-pine resize-none"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#5a4420]/40">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-rule/40">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 text-xs font-medium text-[#a89c8d] hover:text-[#f7eedd] cursor-pointer"
+                  className="px-4 py-2 text-xs font-medium text-secondary hover:text-ink cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="px-5 py-2 text-xs font-serif font-bold text-[#140e08] bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] hover:from-[#fae19c] hover:to-[#dfb86c] rounded-xl shadow cursor-pointer border border-[#fae19c]/70"
+                  className="px-5 py-2 text-xs font-serif font-bold text-sheet bg-pine hover:bg-fir rounded-xl shadow cursor-pointer border border-fir/70"
                 >
                   {isSaving ? 'Saving...' : (editingItem ? 'Save Changes' : 'Save Bullion')}
                 </button>
@@ -490,23 +496,23 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
 
       {/* Inspect Bullion Specimen Modal */}
       {inspectingItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
-          <div className="bg-gradient-to-b from-[#241a13] to-[#140e0a] border border-[#7a5c28]/60 rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden">
-            <div className="bg-[#19110b] border-b border-[#7a5c28]/40 px-6 py-4 flex items-center justify-between">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/55 backdrop-blur-sm p-4">
+          <div className="bg-paper border border-rule/60 rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden">
+            <div className="bg-paper border-b border-rule/40 px-6 py-4 flex items-center justify-between">
               <div>
-                <span className="text-xs font-serif font-semibold text-[#dfb86c] uppercase">{inspectingItem.material}</span>
-                <h3 className="text-lg font-serif font-bold text-[#f7eedd]">{inspectingItem.label}</h3>
+                <span className="text-xs font-serif font-semibold text-pine uppercase">{inspectingItem.material}</span>
+                <h3 className="text-lg font-serif font-bold text-ink">{inspectingItem.label}</h3>
               </div>
               <button
                 onClick={() => setInspectingItem(null)}
-                className="text-[#a89c8d] hover:text-[#f7eedd] p-1.5 rounded-lg cursor-pointer"
+                className="text-secondary hover:text-ink p-1.5 rounded-lg cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <div className="p-6 space-y-4">
-              <div className="w-full aspect-video rounded-xl overflow-hidden bg-black border border-[#7a5c28]/40">
+              <div className="w-full aspect-video rounded-xl overflow-hidden bg-black border border-rule/40">
                 <img
                   src={inspectingItem.main_photo}
                   alt={inspectingItem.label}
@@ -515,29 +521,29 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3 bg-[#150f0b]/80 p-4 rounded-xl border border-[#5a4420]/40 text-xs">
+              <div className="grid grid-cols-2 gap-3 bg-sheet/80 p-4 rounded-xl border border-rule/40 text-xs">
                 <div>
-                  <span className="text-[#a89c8d] block">Weight:</span>
-                  <span className="text-sm font-bold text-[#f7eedd]">{inspectingItem.weight_oz || 'N/A'}</span>
+                  <span className="text-secondary block">Weight:</span>
+                  <span className="text-sm font-bold text-ink">{bullionOunces(inspectingItem.weight_oz) == null ? inspectingItem.weight_oz || 'N/A' : formatOunces(bullionOunces(inspectingItem.weight_oz)!)}</span>
                 </div>
                 <div>
-                  <span className="text-[#a89c8d] block">Fineness:</span>
-                  <span className="text-sm font-bold text-[#dfb86c]">{inspectingItem.fineness || 'N/A'}</span>
+                  <span className="text-secondary block">Fineness:</span>
+                  <span className="text-sm font-bold text-pine">{inspectingItem.fineness || 'N/A'}</span>
                 </div>
               </div>
 
               {inspectingItem.notes && (
-                <div className="p-3 bg-[#150f0b]/80 rounded-xl border border-[#5a4420]/40 text-xs">
-                  <span className="text-[#dfb86c] font-semibold block mb-1">Notes:</span>
-                  <p className="text-[#dfd4bf] italic">"{inspectingItem.notes}"</p>
+                <div className="p-3 bg-sheet/80 rounded-xl border border-rule/40 text-xs">
+                  <span className="text-pine font-semibold block mb-1">Notes:</span>
+                  <p className="text-ink italic">"{inspectingItem.notes}"</p>
                 </div>
               )}
             </div>
 
-            <div className="bg-[#19110b] px-6 py-3 border-t border-[#7a5c28]/40 flex items-center justify-between">
+            <div className="bg-paper px-6 py-3 border-t border-rule/40 flex items-center justify-between">
               <button
                 onClick={() => setInspectingItem(null)}
-                className="text-xs text-[#a89c8d] hover:text-[#f7eedd] cursor-pointer"
+                className="text-xs text-secondary hover:text-ink cursor-pointer"
               >
                 Close
               </button>
@@ -548,7 +554,7 @@ export const BullionSection: React.FC<BullionSectionProps> = ({
                     setInspectingItem(null);
                     openEditModal(item);
                   }}
-                  className="px-3 py-1.5 text-xs font-semibold text-[#140e08] bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] hover:from-[#fae19c] hover:to-[#dfb86c] border border-[#fae19c]/70 rounded-lg cursor-pointer"
+                  className="px-3 py-1.5 text-xs font-semibold text-sheet bg-pine hover:bg-fir border border-fir/70 rounded-lg cursor-pointer"
                 >
                   Edit Item
                 </button>

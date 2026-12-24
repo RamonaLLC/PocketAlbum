@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="864" height="672" viewBox="0 0 864 672">
+  <filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".005 .095" numOctaves="4" seed="15" stitchTiles="stitch" result="fibres"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".0023 .012" numOctaves="3" seed="40" stitchTiles="stitch" result="figure"/>
+    <feTile in="fibres" result="repeat"/>
+    <feDisplacementMap in="repeat" in2="figure" scale="48" xChannelSelector="R" yChannelSelector="G" result="veins"/>
+    <feComposite in="veins" in2="figure" operator="arithmetic" k2=".64" k3=".36"/>
+    <feColorMatrix values=".56 .32 0 0 -.06   .28 .14 0 0 -.044   .19 .09 0 0 -.028   0 0 0 0 1"/>
+  </filter>
+  <rect width="100%" height="100%" fill="#56251a" filter="url(#grain)"/>
+</svg>

@@ -1,10 +1,22 @@
+import { randomUUID } from 'node:crypto';
+import { voteState, weekStart, DAY } from './pageEvents.ts';
 import express from 'express';
 import { db, generateId } from './db.ts';
 import { FacebookService } from './facebookService.ts';
 import { FacebookAutomationManager } from './facebookAutomation.ts';
 import { NewsService } from './newsService.ts';
+import { bullionOunces } from '../src/utils/bullion.ts';
+
+import { varietyTypes } from '../src/varietyTypes.ts';
+import { albumSeriesId } from '../src/seriesAliases.ts';
 
 const router = express.Router();
+db.function('bullion_oz', { deterministic: true }, bullionOunces);
+// Colonial dates are free text, including ranges, circa dates and undated pieces.
+db.function('colonial_year', { deterministic: true }, value => {
+  const year = String(value ?? '').match(/(?:^|\D)(\d{4})(?!\d)/)?.[1];
+  return year ? Number(year) : null;
+});
 
 // ================= USER & PROFILE ROUTES ================= //
 
@@ -19,6 +31,7 @@ router.get('/users', (req, res) => {
         (SELECT COUNT(*) FROM collection_votes WHERE target_user_id = u.id) as total_votes,
         (SELECT COUNT(*) FROM collection_items WHERE owner_id = u.id) as coins_count,
         (SELECT COUNT(*) FROM bullion_items WHERE owner_id = u.id) as bullion_count,
+        (SELECT TOTAL(bullion_oz(weight_oz)) FROM bullion_items WHERE owner_id = u.id) as bullion_oz,
         (SELECT COUNT(*) FROM colonial_pattern_items WHERE owner_id = u.id) as colonials_count
     `;
 
@@ -66,6 +79,7 @@ router.get('/users/:id', (req, res) => {
         (SELECT COUNT(*) FROM collection_items WHERE owner_id = u.id) as coins_count,
         (SELECT COUNT(*) FROM collection_items WHERE owner_id = u.id AND condition_type = 'graded') as graded_count,
         (SELECT COUNT(*) FROM bullion_items WHERE owner_id = u.id) as bullion_count,
+        (SELECT TOTAL(bullion_oz(weight_oz)) FROM bullion_items WHERE owner_id = u.id) as bullion_oz,
         (SELECT COUNT(*) FROM colonial_pattern_items WHERE owner_id = u.id) as colonials_count
       FROM users u WHERE u.id = ?
     `);
@@ -109,7 +123,10 @@ router.get('/users/:id', (req, res) => {
 router.put('/users/:id', (req, res) => {
   try {
     const userId = req.params.id;
-    const { username, profile_photo, about_me, account_info, is_collection_private, facebook_sharing_pref } = req.body;
+    const { username, profile_photo, about_me, account_info, is_collection_private, facebook_sharing_pref, album_layout } = req.body;
+    if (album_layout !== undefined && !['all', 'stack', 'series'].includes(album_layout)) {
+      return res.status(400).json({ error: 'Choose a valid album layout.' });
+    }
 
     // Check unique username if changed
     if (username) {
@@ -132,9 +149,9 @@ router.put('/users/:id', (req, res) => {
     const updatedFbPref = ['auto', 'ask', 'never'].includes(facebook_sharing_pref) ? facebook_sharing_pref : (current.facebook_sharing_pref || 'auto');
 
     db.prepare(`
-      UPDATE users SET username = ?, profile_photo = ?, about_me = ?, account_info = ?, is_collection_private = ?, facebook_sharing_pref = ?
+      UPDATE users SET username = ?, profile_photo = ?, about_me = ?, account_info = ?, is_collection_private = ?, facebook_sharing_pref = ?, album_layout = ?
       WHERE id = ?
-    `).run(updatedUsername, updatedPhoto, updatedAbout, updatedAccount, updatedPrivate, updatedFbPref, userId);
+    `).run(updatedUsername, updatedPhoto, updatedAbout, updatedAccount, updatedPrivate, updatedFbPref, album_layout ?? current.album_layout, userId);
 
     const updatedUser = db.prepare(`
       SELECT u.*,
@@ -193,13 +210,6 @@ router.post('/auth/register', (req, res) => {
       SELECT u.*, 0 as total_votes, 0 as coins_count FROM users u WHERE id = ?
     `).get(newId);
 
-    // Additive non-blocking welcome post trigger
-    try {
-      FacebookAutomationManager.onNewCollectorJoined(newId, cleanUsername);
-    } catch (fbErr) {
-      console.error('Non-blocking welcome post error:', fbErr);
-    }
-
     res.status(201).json(user);
   } catch (error: any) {
     res.status(500).json({ error: error.message });
@@ -208,10 +218,13 @@ router.post('/auth/register', (req, res) => {
 
 // ================= DENOMINATIONS, SERIES, ISSUES ================= //
 
+// Each catalog import starts its own display order. Use it only within a mint year.
+const issueOrder = 'iss.year ASC, iss.display_order ASC, iss.mint ASC, iss.id ASC';
+
 // Get all denominations
 router.get('/denominations', (req, res) => {
   try {
-    const rows = db.prepare(`SELECT * FROM denominations WHERE active = 1 ORDER BY display_order ASC`).all();
+    const rows = db.prepare(`SELECT * FROM denominations d WHERE active = 1 AND EXISTS (SELECT 1 FROM album_series s WHERE s.denomination_id=d.id) ORDER BY display_order ASC`).all();
     res.json(rows);
   } catch (error: any) {
     res.status(500).json({ error: error.message });
@@ -222,16 +235,11 @@ router.get('/denominations', (req, res) => {
 router.get('/series', (req, res) => {
   try {
     const denomId = req.query.denomination_id;
-    let query = `SELECT * FROM coin_series WHERE active = 1`;
-    let rows: any[];
-
-    if (denomId) {
-      query += ` AND denomination_id = ? ORDER BY display_order ASC`;
-      rows = db.prepare(query).all(String(denomId));
-    } else {
-      query += ` ORDER BY display_order ASC`;
-      rows = db.prepare(query).all();
-    }
+    const rows = db.prepare(`
+      SELECT * FROM album_series WHERE active = 1
+      ${denomId ? 'AND denomination_id = ?' : ''}
+      ORDER BY start_year ASC, display_order ASC, id ASC
+    `).all(...(denomId ? [String(denomId)] : []));
     res.json(rows);
   } catch (error: any) {
     res.status(500).json({ error: error.message });
@@ -241,7 +249,7 @@ router.get('/series', (req, res) => {
 // Get single series
 router.get('/series/:id', (req, res) => {
   try {
-    const series = db.prepare(`SELECT * FROM coin_series WHERE id = ?`).get(req.params.id);
+    const series = db.prepare(`SELECT * FROM album_series WHERE id = ?`).get(albumSeriesId(req.params.id));
     if (!series) {
       return res.status(404).json({ error: 'Series not found' });
     }
@@ -262,11 +270,11 @@ router.get('/issues', (req, res) => {
       SELECT iss.*,
              m.name as mint_facility_name,
              m.location as mint_facility_location
-      FROM coin_issues iss
+      FROM album_issues iss
       LEFT JOIN coin_mints m ON iss.mint_id = m.id
-      WHERE iss.series_id = ? AND iss.active = 1
-      ORDER BY iss.display_order ASC, iss.year ASC, iss.mint ASC
-    `).all(String(seriesId));
+      WHERE iss.series_id = ? AND iss.id = iss.slot_id AND iss.active = 1
+      ORDER BY ${issueOrder}
+    `).all(albumSeriesId(String(seriesId)));
     res.json(rows);
   } catch (error: any) {
     res.status(500).json({ error: error.message });
@@ -302,11 +310,11 @@ router.get('/issues/search', (req, res) => {
              s.id as series_id, s.name as series_name, s.start_year, s.end_year,
              d.id as denomination_id, d.name as denomination_name, d.icon_label,
              m.name as mint_facility_name, m.location as mint_facility_location
-      FROM coin_issues iss
-      JOIN coin_series s ON iss.series_id = s.id
+      FROM album_issues iss
+      JOIN album_series s ON iss.series_id = s.id
       JOIN denominations d ON s.denomination_id = d.id
       LEFT JOIN coin_mints m ON iss.mint_id = m.id
-      WHERE iss.active = 1
+      WHERE iss.active = 1 AND iss.id = iss.slot_id
     `;
     let rows: any[];
     if (q) {
@@ -315,11 +323,11 @@ router.get('/issues/search', (req, res) => {
         CAST(iss.year AS TEXT) LIKE ? OR 
         s.name LIKE ? OR 
         d.name LIKE ?
-      ) ORDER BY iss.year DESC, iss.mint ASC LIMIT 60`;
+      ) ORDER BY ${issueOrder} LIMIT 60`;
       const term = `%${q}%`;
       rows = db.prepare(query).all(term, term, term, term);
     } else {
-      query += ` ORDER BY iss.year DESC, iss.mint ASC LIMIT 40`;
+      query += ` ORDER BY ${issueOrder} LIMIT 40`;
       rows = db.prepare(query).all();
     }
     res.json(rows);
@@ -336,8 +344,8 @@ router.get('/issues/:id', (req, res) => {
              s.name as series_name, s.start_year as series_start_year, s.end_year as series_end_year,
              d.id as denomination_id, d.name as denomination_name, d.icon_label,
              m.name as mint_name, m.location as mint_location, m.periods_of_operation as mint_periods
-      FROM coin_issues iss
-      JOIN coin_series s ON iss.series_id = s.id
+      FROM album_issues iss
+      JOIN album_series s ON iss.series_id = s.id
       JOIN denominations d ON s.denomination_id = d.id
       LEFT JOIN coin_mints m ON iss.mint_id = m.id
       WHERE iss.id = ? OR iss.catalog_id = ?
@@ -354,28 +362,11 @@ router.get('/issues/:id', (req, res) => {
 // Get varieties for an issue
 router.get('/varieties', (req, res) => {
   try {
-    const issueId = req.query.issue_id;
-    let rows: any[] = [];
-    if (issueId) {
-      rows = db.prepare(`
-        SELECT * FROM coin_varieties WHERE (issue_id = ? OR issue_id IS NULL) AND active = 1 ORDER BY display_order ASC
-      `).all(String(issueId));
-    }
-
-    // Ensure Normal Strike is always included
-    const hasNormal = rows.some(r => r.name.toLowerCase().includes('normal'));
-    if (!hasNormal) {
-      rows.unshift({
-        id: 'var_normal_default',
-        issue_id: issueId,
-        name: 'Normal Strike',
-        variety_type: 'Standard',
-        display_order: 0,
-        active: 1
-      });
-    }
-
-    res.json(rows);
+    const issueId = String(req.query.issue_id || '');
+    if (!db.prepare('SELECT 1 FROM album_issues WHERE id=?').get(issueId)) return res.json([]);
+    res.json(varietyTypes.map(([id, name], display_order) => ({
+      id, name, issue_id: issueId, variety_type: id, display_order, active: 1,
+    })));
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -387,7 +378,7 @@ router.get('/varieties', (req, res) => {
 router.get('/collection', (req, res) => {
   try {
     const ownerId = req.query.owner_id ? String(req.query.owner_id) : '';
-    const seriesId = req.query.series_id ? String(req.query.series_id) : '';
+    const seriesId = req.query.series_id ? albumSeriesId(String(req.query.series_id)) : '';
 
     if (!ownerId) {
       return res.status(400).json({ error: 'owner_id is required' });
@@ -395,24 +386,19 @@ router.get('/collection', (req, res) => {
 
     let query = `
       SELECT ci.*, 
-        iss.series_id, iss.year, iss.mint, iss.issue_name, iss.display_order as issue_order,
+        iss.series_id, iss.slot_id, iss.year, iss.mint, iss.issue_name, iss.display_order as issue_order,
         s.name as series_name, s.denomination_id,
         d.name as denomination_name
       FROM collection_items ci
-      JOIN coin_issues iss ON ci.issue_id = iss.id
-      JOIN coin_series s ON iss.series_id = s.id
+      JOIN album_issues iss ON ci.issue_id = iss.id
+      JOIN album_series s ON iss.series_id = s.id
       JOIN denominations d ON s.denomination_id = d.id
       WHERE ci.owner_id = ?
     `;
 
-    let rows: any[];
-    if (seriesId) {
-      query += ` AND iss.series_id = ? ORDER BY iss.display_order ASC, ci.created_at ASC`;
-      rows = db.prepare(query).all(ownerId, seriesId);
-    } else {
-      query += ` ORDER BY iss.display_order ASC, ci.created_at ASC`;
-      rows = db.prepare(query).all(ownerId);
-    }
+    if (seriesId) query += ' AND iss.series_id = ?';
+    query += ` ORDER BY ${issueOrder}, ci.created_at ASC, ci.id ASC`;
+    const rows = db.prepare(query).all(ownerId, ...(seriesId ? [seriesId] : [])) as any[];
 
     // Attach all photos for each item
     for (const item of rows) {
@@ -447,12 +433,12 @@ router.get('/collection/recently-added', (req, res) => {
 
     const rows = db.prepare(`
       SELECT ci.*, 
-        iss.series_id, iss.year, iss.mint, iss.mint_mark, iss.issue_name, iss.composition, iss.weight_grams, iss.diameter_mm, iss.mintage, iss.display_order as issue_order,
+        iss.series_id, iss.slot_id, iss.year, iss.mint, iss.mint_mark, iss.issue_name, iss.composition, iss.weight_grams, iss.diameter_mm, iss.mintage, iss.display_order as issue_order,
         s.name as series_name, s.denomination_id,
         d.name as denomination_name, d.icon_label
       FROM collection_items ci
-      JOIN coin_issues iss ON ci.issue_id = iss.id
-      JOIN coin_series s ON iss.series_id = s.id
+      JOIN album_issues iss ON ci.issue_id = iss.id
+      JOIN album_series s ON iss.series_id = s.id
       JOIN denominations d ON s.denomination_id = d.id
       WHERE ci.owner_id = ?
       ORDER BY ci.created_at DESC
@@ -480,12 +466,12 @@ router.get('/collection/item/:id', (req, res) => {
   try {
     const itemStmt = db.prepare(`
       SELECT ci.*, 
-        iss.series_id, iss.year, iss.mint, iss.issue_name,
+        iss.series_id, iss.slot_id, iss.year, iss.mint, iss.issue_name,
         s.name as series_name, s.denomination_id,
         d.name as denomination_name
       FROM collection_items ci
-      JOIN coin_issues iss ON ci.issue_id = iss.id
-      JOIN coin_series s ON iss.series_id = s.id
+      JOIN album_issues iss ON ci.issue_id = iss.id
+      JOIN album_series s ON iss.series_id = s.id
       JOIN denominations d ON s.denomination_id = d.id
       WHERE ci.id = ?
     `);
@@ -598,7 +584,7 @@ router.get('/coins/compare', (req, res) => {
     let targetCategory = coin_name_category ? String(coin_name_category).trim() : '';
 
     if (!targetCategory && series_id) {
-      const seriesRow = db.prepare('SELECT s.name, d.name as denom_name FROM coin_series s JOIN denominations d ON s.denomination_id = d.id WHERE s.id = ?').get(String(series_id)) as any;
+      const seriesRow = db.prepare('SELECT s.name, d.name as denom_name FROM album_series s JOIN denominations d ON s.denomination_id = d.id WHERE s.id = ?').get(albumSeriesId(String(series_id))) as any;
       if (seriesRow) {
         targetCategory = mapSeriesToCoinCategory(seriesRow.name, seriesRow.denom_name);
       }
@@ -607,13 +593,13 @@ router.get('/coins/compare', (req, res) => {
     // Query all graded coins across the entire community database
     const rows = db.prepare(`
       SELECT ci.*, 
-        iss.series_id, iss.year, iss.mint, iss.mint_mark, iss.issue_name, iss.composition, iss.weight_grams, iss.diameter_mm, iss.mintage, iss.display_order as issue_order,
+        iss.series_id, iss.slot_id, iss.year, iss.mint, iss.mint_mark, iss.issue_name, iss.composition, iss.weight_grams, iss.diameter_mm, iss.mintage, iss.display_order as issue_order,
         s.name as series_name, s.denomination_id,
         d.name as denomination_name, d.icon_label,
         u.username as owner_username, u.profile_photo as owner_photo, u.is_collection_private
       FROM collection_items ci
-      JOIN coin_issues iss ON ci.issue_id = iss.id
-      JOIN coin_series s ON iss.series_id = s.id
+      JOIN album_issues iss ON ci.issue_id = iss.id
+      JOIN album_series s ON iss.series_id = s.id
       JOIN denominations d ON s.denomination_id = d.id
       JOIN users u ON ci.owner_id = u.id
       WHERE ci.grade IS NOT NULL AND ci.grade != ''
@@ -655,14 +641,34 @@ router.get('/coins/compare', (req, res) => {
   }
 });
 
+// Keep existing collection rows in their original album unless a new entry
+// is explicitly saved as an error or variety. Never infer the kind from a note.
+function attribution(body: any, existing?: any) {
+  const kind = body.entry_kind ?? existing?.entry_kind ?? 'date';
+  if (existing && kind !== existing.entry_kind) return null;
+  if (kind === 'date') {
+    return { kind, varietyId: existing?.variety_id ?? null, varietyName: existing?.variety_name ?? 'Normal Strike', errorName: null };
+  }
+  if (kind !== 'error' && kind !== 'variety') return null;
+  const field = kind === 'error' ? 'error_name' : 'variety_name';
+  const input = body[field] === undefined ? existing?.[field] ?? '' : body[field];
+  if (typeof input !== 'string' || input.trim().length > 140) return null;
+  const name = input.trim();
+  if (kind === 'error') {
+    return name ? { kind, errorName: name, varietyId: null, varietyName: null } : null;
+  }
+  const selected = body.variety_id === undefined ? existing?.variety_id : body.variety_id;
+  if (selected != null && !varietyTypes.some(([id]) => id === selected)) return null;
+  if ((!selected && !name) || /^normal strike$/i.test(name)) return null;
+  return { kind, varietyId: selected ?? null, varietyName: name || null, errorName: null };
+}
+
 // Add coin to collection
 router.post('/collection/item', async (req, res) => {
   try {
     const {
       owner_id,
       issue_id,
-      variety_id,
-      variety_name,
       condition_type,
       tpg,
       grade,
@@ -676,24 +682,31 @@ router.post('/collection/item', async (req, res) => {
       return res.status(400).json({ error: 'Missing required fields: owner_id, issue_id, condition_type' });
     }
 
+    if (!db.prepare('SELECT 1 FROM album_issues WHERE id=?').get(issue_id)) {
+      return res.status(400).json({ error: 'Select a valid coin date.' });
+    }
+    const entry = attribution(req.body);
+    if (!entry) return res.status(400).json({ error: 'Enter a name or choose a variety type.' });
+
     const itemId = generateId('coin');
     const now = new Date().toISOString();
 
-    // Default placeholder photo if none provided
-    const primaryPhoto = main_photo || (photos && photos.length > 0 ? photos[0] : 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&auto=format&fit=crop&q=80');
+    const primaryPhoto = main_photo || photos?.[0] || '';
 
     db.prepare(`
       INSERT INTO collection_items (
-        id, owner_id, issue_id, variety_id, variety_name,
+        id, owner_id, issue_id, entry_kind, error_name, variety_id, variety_name,
         condition_type, tpg, grade, certification_number,
         main_photo, notes, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       itemId,
       owner_id,
       issue_id,
-      variety_id || null,
-      variety_name || 'Normal Strike',
+      entry.kind,
+      entry.errorName,
+      entry.varietyId,
+      entry.varietyName,
       condition_type,
       condition_type === 'graded' ? (tpg || null) : null,
       condition_type === 'graded' ? (grade || null) : null,
@@ -710,7 +723,7 @@ router.post('/collection/item', async (req, res) => {
       VALUES (?, ?, ?, ?, ?, ?)
     `);
 
-    const photosList = photos && Array.isArray(photos) && photos.length > 0 ? photos : [primaryPhoto];
+    const photosList = photos && Array.isArray(photos) && photos.length > 0 ? photos : primaryPhoto ? [primaryPhoto] : [];
     let order = 0;
     for (const pUrl of photosList) {
       const isMain = pUrl === primaryPhoto ? 1 : 0;
@@ -720,12 +733,12 @@ router.post('/collection/item', async (req, res) => {
     // Return the full newly created item
     const newItem = db.prepare(`
       SELECT ci.*, 
-        iss.series_id, iss.year, iss.mint, iss.issue_name,
+        iss.series_id, iss.slot_id, iss.year, iss.mint, iss.issue_name,
         s.name as series_name, s.denomination_id,
         d.name as denomination_name
       FROM collection_items ci
-      JOIN coin_issues iss ON ci.issue_id = iss.id
-      JOIN coin_series s ON iss.series_id = s.id
+      JOIN album_issues iss ON ci.issue_id = iss.id
+      JOIN album_series s ON iss.series_id = s.id
       JOIN denominations d ON s.denomination_id = d.id
       WHERE ci.id = ?
     `).get(itemId) as any;
@@ -753,8 +766,6 @@ router.put('/collection/item/:id', (req, res) => {
   try {
     const itemId = req.params.id;
     const {
-      variety_id,
-      variety_name,
       condition_type,
       tpg,
       grade,
@@ -770,10 +781,13 @@ router.put('/collection/item/:id', (req, res) => {
     }
 
     const now = new Date().toISOString();
-    const primaryPhoto = main_photo || existing.main_photo;
+    const entry = attribution(req.body, existing);
+    if (!entry) return res.status(400).json({ error: 'Check the album and attribution for this coin.' });
+    const primaryPhoto = main_photo ?? existing.main_photo;
 
     db.prepare(`
       UPDATE collection_items SET
+        error_name = ?,
         variety_id = ?,
         variety_name = ?,
         condition_type = ?,
@@ -785,8 +799,9 @@ router.put('/collection/item/:id', (req, res) => {
         updated_at = ?
       WHERE id = ?
     `).run(
-      variety_id !== undefined ? variety_id : existing.variety_id,
-      variety_name !== undefined ? variety_name : existing.variety_name,
+      entry.errorName,
+      entry.varietyId,
+      entry.varietyName,
       condition_type || existing.condition_type,
       condition_type === 'graded' ? (tpg !== undefined ? tpg : existing.tpg) : null,
       condition_type === 'graded' ? (grade !== undefined ? grade : existing.grade) : null,
@@ -813,12 +828,12 @@ router.put('/collection/item/:id', (req, res) => {
 
     const updated = db.prepare(`
       SELECT ci.*, 
-        iss.series_id, iss.year, iss.mint, iss.issue_name,
+        iss.series_id, iss.slot_id, iss.year, iss.mint, iss.issue_name,
         s.name as series_name, s.denomination_id,
         d.name as denomination_name
       FROM collection_items ci
-      JOIN coin_issues iss ON ci.issue_id = iss.id
-      JOIN coin_series s ON iss.series_id = s.id
+      JOIN album_issues iss ON ci.issue_id = iss.id
+      JOIN album_series s ON iss.series_id = s.id
       JOIN denominations d ON s.denomination_id = d.id
       WHERE ci.id = ?
     `).get(itemId) as any;
@@ -989,7 +1004,7 @@ router.get('/colonials', (req, res) => {
       query += ` AND subcategory = ?`;
       params.push(String(subcategory));
     }
-    query += ` ORDER BY created_at DESC`;
+    query += ` ORDER BY colonial_year(year) ASC NULLS LAST, created_at DESC, id ASC`;
 
     const rows = db.prepare(query).all(...params) as any[];
     const parsed = rows.map(r => ({
@@ -1113,22 +1128,13 @@ router.delete('/colonials/:id', (req, res) => {
 
 // Helper to compute weekly window: Sunday 12:00:00 AM to Saturday 11:59:59 PM
 function getWeeklyVoteWindow() {
-  const now = new Date();
-  const day = now.getDay(); // 0 = Sunday, 1 = Monday, ... 6 = Saturday
-
-  const start = new Date(now);
-  start.setDate(now.getDate() - day);
-  start.setHours(0, 0, 0, 0);
-
-  const end = new Date(start);
-  end.setDate(start.getDate() + 6);
-  end.setHours(23, 59, 59, 999);
-
+  const start = weekStart(new Date());
+  const end = new Date(start.getTime() + 7 * DAY - 1);
   return {
     startIso: start.toISOString(),
     endIso: end.toISOString(),
-    startFormatted: start.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
-    endFormatted: end.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+    startFormatted: start.toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' }),
+    endFormatted: end.toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' }),
   };
 }
 
@@ -1338,6 +1344,19 @@ router.delete('/friends', (req, res) => {
 });
 
 // Vote for user's collection (toggle vote)
+router.get('/coin-votes/:id', (req, res) => {
+  const result = voteState(req.params.id, String(req.query.voter_id || ''), new Date());
+  if (!result) return res.status(404).json({ error: 'Public coin or collector not found.' });
+  res.json(result);
+});
+
+router.post('/coin-votes/:id', (req, res) => {
+  const result = voteState(req.params.id, String(req.body.voter_id || ''), new Date(), true);
+  if (!result) return res.status(404).json({ error: 'Public coin or collector not found.' });
+  if (!result.canVote) return res.status(403).json({ error: 'You cannot vote for your own coin.' });
+  res.json(result);
+});
+
 router.post('/votes', (req, res) => {
   try {
     const { voter_id, target_user_id } = req.body;
@@ -1387,6 +1406,7 @@ router.get('/leaderboards', (req, res) => {
         (SELECT COUNT(*) FROM collection_items WHERE owner_id = u.id) as coins_count,
         (SELECT COUNT(*) FROM collection_items WHERE owner_id = u.id AND condition_type = 'graded') as graded_count,
         (SELECT COUNT(*) FROM bullion_items WHERE owner_id = u.id) as bullion_count,
+        (SELECT TOTAL(bullion_oz(weight_oz)) FROM bullion_items WHERE owner_id = u.id) as bullion_oz,
         (SELECT COUNT(*) FROM colonial_pattern_items WHERE owner_id = u.id) as colonials_count
     `;
 
@@ -1413,7 +1433,7 @@ router.get('/leaderboards', (req, res) => {
     }));
 
     if (sortBy === 'weekly_votes') {
-      withScore.sort((a, b) => b.weekly_votes - a.weekly_votes || b.total_votes - a.total_votes || b.score - a.score);
+      withScore.sort((a, b) => b.weekly_votes - a.weekly_votes || b.total_votes - a.total_votes || b.score - a.score || a.id.localeCompare(b.id));
     } else if (sortBy === 'coins') {
       withScore.sort((a, b) => b.coins_count - a.coins_count || b.score - a.score);
     } else if (sortBy === 'graded') {
@@ -2740,40 +2760,72 @@ router.post('/facebook/confirm-coin-post', async (req, res) => {
   }
 });
 
-// Admin: Get Facebook Connection Status
-router.get('/facebook/connection', (req, res) => {
-  try {
-    const conn = FacebookService.getConnection();
-    // Mask access token for security
-    const masked = {
-      ...conn,
-      access_token: conn.access_token ? `••••••••${conn.access_token.slice(-6)}` : '',
-      has_access_token: Boolean(conn.access_token)
-    };
-    res.json(masked);
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+// This demo has a local profile switcher, not authenticated admin sessions.
+// Restrict Page controls to this PC and the browser that verified the Page.
+let pageSession = '';
+router.use('/facebook', (req, res, next) => {
+  const local = ['::1','127.0.0.1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress || '');
+  const host = req.headers.host;
+  const origin = req.headers.origin;
+  if (!local || !['127.0.0.1','localhost','[::1]'].includes(req.hostname) ||
+      (req.method !== 'GET' && origin !== 'http://' + host && origin !== 'https://' + host)) {
+    return res.status(403).json({ error: 'Open PocketAlbum on the server PC to manage Facebook.' });
   }
+  if (FacebookService.getConnection().status === 'connected' &&
+      !req.headers.cookie?.split(/;\s*/).includes('pocket_page=' + pageSession)) {
+    return res.status(403).json({ error: 'Use the browser that connected this Page.' });
+  }
+  res.setHeader('Cache-Control', 'no-store');
+  next();
 });
 
-// Admin: Connect Facebook Page (Supports 1-click zero-config connect)
+router.get('/facebook/connection', (req, res) => {
+  res.json(FacebookService.getConnection());
+});
+
 router.post('/facebook/connect', async (req, res) => {
-  try {
-    const { page_id, page_name, access_token } = req.body || {};
-    const result = await FacebookService.connectPage({
-      page_id: page_id || 'pocketalbum_community_page',
-      page_name: page_name || 'PocketAlbum Official Community Page',
-      access_token: access_token || 'preconfigured_system_token'
-    });
-    res.json(result);
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  const admin = db.prepare('SELECT 1 FROM users WHERE id=? AND is_admin=1').get(String(req.body?.admin_id || ''));
+  if (!admin) return res.status(403).json({ error: 'An administrator is required.' });
+  const result = await FacebookService.connectPage(req.body);
+  if (!result.success) return res.status(400).json(result);
+  pageSession = randomUUID();
+  res.cookie('pocket_page', pageSession, { httpOnly: true, sameSite: 'strict', path: '/api/facebook' });
+  res.json(result);
+});
+
+router.post('/facebook/publishing', (req, res) => {
+  const { page_id, admin_id, mode } = req.body;
+  if (FacebookService.getConnection().status !== 'connected' || FacebookService.getConnection().page_id !== page_id ||
+      !['auto', 'paused'].includes(mode) || !db.prepare('SELECT 1 FROM users WHERE id=? AND is_admin=1').get(String(admin_id))) {
+    return res.status(403).json({ error: 'Check your admin account and connected Page.' });
   }
+  if (mode === 'paused') {
+    db.prepare(`UPDATE facebook_post_queue SET status='CANCELLED' WHERE event_id LIKE ?
+      AND status IN ('PENDING','RETRYING')`).run('page:' + page_id + ':%');
+  }
+  res.json(FacebookService.setPosting(mode, admin_id));
+});
+
+router.post('/facebook/admin-post', (req, res) => {
+  const { admin_id, page_id, content, request_id } = req.body;
+  const connection = FacebookService.getConnection();
+  if (connection.posting_mode !== 'auto' || connection.owner_id !== admin_id || connection.page_id !== page_id ||
+      !db.prepare('SELECT 1 FROM users WHERE id=? AND is_admin=1').get(String(admin_id))) {
+    return res.status(403).json({ error: 'Enable publishing with the Page administrator first.' });
+  }
+  if (typeof content !== 'string' || !content.trim() || content.length > 5000 ||
+      typeof request_id !== 'string' || !/^[a-f0-9-]{36}$/i.test(request_id)) {
+    return res.status(400).json({ error: 'Enter a message up to 5,000 characters.' });
+  }
+  const result = FacebookAutomationManager.adminPost(content.trim(), request_id);
+  res.status(result.queued ? 202 : 409).json(result);
 });
 
 // Admin: Disconnect Facebook Page
 router.post('/facebook/disconnect', (req, res) => {
   try {
+    pageSession = '';
+    res.clearCookie('pocket_page', { path: '/api/facebook' });
     const result = FacebookService.disconnectPage();
     res.json(result);
   } catch (err: any) {
@@ -2895,45 +2947,9 @@ router.post('/facebook/queue/process', async (req, res) => {
   }
 });
 
-// Admin: Trigger Daily Digest Now
-router.post('/facebook/trigger/digest', (req, res) => {
-  try {
-    const result = FacebookAutomationManager.generateDailyDigest();
-    res.json(result);
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// Admin: Trigger Weekly Showcase Now
-router.post('/facebook/trigger/showcase', (req, res) => {
-  try {
-    const result = FacebookAutomationManager.generateWeeklyShowcase();
-    res.json(result);
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// Admin: Trigger Leaderboard Post Now
-router.post('/facebook/trigger/leaderboard', (req, res) => {
-  try {
-    const type = (req.body.type as 'weekly' | 'monthly' | 'overall') || 'weekly';
-    const result = FacebookAutomationManager.generateLeaderboardPost(type);
-    res.json(result);
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// Admin: Trigger Instant Test Post Now (1-click test with zero setup)
-router.post('/facebook/trigger/test-post', async (req, res) => {
-  try {
-    const result = await FacebookAutomationManager.generateTestPost();
-    res.json(result);
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
-  }
+// Retired demo triggers must never reach the live Page.
+router.post('/facebook/trigger/:type', (_req, res) => {
+  res.status(409).json({ error: 'Use the Page schedule or admin composer to publish.' });
 });
 
 // ================= NUMISMATIC NEWS SYSTEM ROUTES ================= //
@@ -2993,7 +3009,7 @@ router.get('/news/articles', (req, res) => {
     const seriesCache = new Map<string, any>();
     const getSeriesDetail = (seriesId: string) => {
       if (!seriesCache.has(seriesId)) {
-        const row = db.prepare(`SELECT id, name, denomination_id FROM coin_series WHERE id = ?`).get(seriesId);
+        const row = db.prepare(`SELECT id, name, denomination_id FROM album_series WHERE id = ?`).get(albumSeriesId(seriesId));
         seriesCache.set(seriesId, row || null);
       }
       return seriesCache.get(seriesId);
@@ -3046,7 +3062,7 @@ router.get('/news/articles/:id', (req, res) => {
     const sIds: string[] = JSON.parse(art.related_series_ids || '[]');
     art.related_series_ids = sIds;
     art.related_series_details = sIds.map(id => {
-      return db.prepare(`SELECT id, name, denomination_id FROM coin_series WHERE id = ?`).get(id);
+      return db.prepare(`SELECT id, name, denomination_id FROM album_series WHERE id = ?`).get(albumSeriesId(id));
     }).filter(Boolean);
 
     res.json(art);
@@ -3334,4 +3350,3 @@ router.post('/news/articles/manual', (req, res) => {
 });
 
 export default router;
-

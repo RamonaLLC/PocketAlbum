@@ -1,14 +1,16 @@
+import { AttributionFields } from './AttributionFields';
+import { type Attribution, attributionPayload } from '../varietyTypes';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   X, Plus, Search, Check, Camera, Upload,
   Award, Coins, ChevronRight, Layers, ArrowLeft, Loader2, AlertCircle
 } from 'lucide-react';
 import {
-  Denomination, CoinSeries, CoinIssue, CoinVariety, CollectionItem, User
+  Denomination, CoinSeries, CoinIssue, EntryKind, CollectionItem, User
 } from '../types.ts';
 import {
   searchCoinIssues, fetchDenominations, fetchSeriesByDenomination,
-  fetchIssuesForSeries, fetchVarietiesForIssue, addCoinItem
+  fetchIssuesForSeries, addCoinItem
 } from '../utils/api.ts';
 import { fileToBase64 } from '../utils/photoPresets.ts';
 
@@ -64,12 +66,10 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
   const [tpg, setTpg] = useState<string>('PCGS');
   const [grade, setGrade] = useState<string>('MS-64');
   const [certNumber, setCertNumber] = useState<string>('');
-  const [varietyName, setVarietyName] = useState<string>('Normal Strike');
-  const [customVariety, setCustomVariety] = useState<string>('');
+  const [entry, setEntry] = useState<Attribution>({ entry_kind: 'date' });
   const [notes, setNotes] = useState<string>('');
   const [photos, setPhotos] = useState<string[]>([]);
   const [mainPhoto, setMainPhoto] = useState<string>('');
-  const [varieties, setVarieties] = useState<CoinVariety[]>([]);
 
   // Submission state
   const [isSaving, setIsSaving] = useState(false);
@@ -97,7 +97,7 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
     setTpg('PCGS');
     setGrade('MS-64');
 
-    // Run initial search for popular issues
+    // Start with the earliest issues in the catalog.
     runSearch('');
 
     // Fetch denominations for browse mode
@@ -160,25 +160,11 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
   }, [searchQuery, mode]);
 
   // Handle selecting an issue to advance to form
-  const handleSelectIssue = async (issueItem: any) => {
+  const handleSelectIssue = (issueItem: any) => {
     setSelectedIssue(issueItem);
     setStep('details');
 
-    // Fetch varieties for this issue
-    try {
-      const vList = await fetchVarietiesForIssue(issueItem.id);
-      setVarieties(vList);
-      if (vList.length > 0) {
-        setVarietyName(vList[0].name);
-      } else {
-        setVarietyName('Normal Strike');
-      }
-    } catch (_err) {
-      setVarieties([
-        { id: 'v_norm', issue_id: issueItem.id, name: 'Normal Strike', variety_type: 'Standard', display_order: 1, active: 1 }
-      ]);
-      setVarietyName('Normal Strike');
-    }
+    setEntry({ entry_kind: 'date' });
   };
 
   // Handle file photo uploads
@@ -211,13 +197,12 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
     setError(null);
     setFeedback(null);
 
-    const chosenVariety = customVariety.trim() ? customVariety.trim() : varietyName;
 
     try {
       const saved = await addCoinItem({
         owner_id: effectiveOwnerId,
         issue_id: selectedIssue.id,
-        variety_id: varieties.find(v => v.name === chosenVariety)?.id || undefined,
+        ...attributionPayload(entry),
         condition_type: conditionType,
         tpg: conditionType === 'graded' ? tpg : undefined,
         grade: conditionType === 'graded' ? grade : undefined,
@@ -243,52 +228,45 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto">
-      <div className="relative w-full max-w-2xl bg-gradient-to-b from-[#241a13] to-[#140e0a] border border-[#7a5c28]/70 rounded-3xl shadow-2xl overflow-hidden my-4 sm:my-8 flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-scrim/55 backdrop-blur-sm overflow-y-auto">
+      <div className="relative w-full max-w-2xl bg-paper border border-rule/70 rounded-3xl shadow-2xl overflow-hidden my-4 sm:my-8 flex flex-col max-h-[90vh]">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-[#7a5c28]/40 bg-[#19110b] shrink-0">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-rule/40 bg-paper shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#dfb86c] to-[#b88c3a] text-[#140e08] flex items-center justify-center shadow-md shadow-[#dfb86c]/20 font-black">
+            <div className="w-10 h-10 rounded-2xl bg-pine text-sheet flex items-center justify-center shadow-md shadow-pine/20 font-bold">
               <Plus className="w-5 h-5 stroke-[2.5]" />
             </div>
             <div>
-              <h3 className="text-base font-serif font-bold text-[#f7eedd] flex items-center gap-2">
-                Quick Add Coin Entry
-                <span className="text-[10px] font-bold uppercase tracking-wider bg-[#dfb86c]/20 text-[#fae19c] border border-[#dfb86c]/40 px-2 py-0.5 rounded-full">
-                  Fast Registry
-                </span>
-              </h3>
-              <p className="text-xs text-[#a89c8d]">
-                Add coins directly to your collection without navigating albums
-              </p>
+              <h3 className="text-2xl font-serif tracking-tight text-ink">Quick add</h3>
             </div>
           </div>
           <button
+            aria-label="Close quick add"
             onClick={onClose}
-            className="p-2 rounded-xl text-[#a89c8d] hover:text-[#f7eedd] hover:bg-[#251a13] transition-colors cursor-pointer"
+            className="p-2 rounded-xl text-secondary hover:text-ink hover:bg-wash transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Step Indicator */}
-        <div className="px-6 py-2.5 bg-[#140e0a] border-b border-[#5a4420]/40 flex items-center justify-between text-xs shrink-0">
+        <div className="px-6 py-2.5 bg-sheet border-b border-rule/40 flex items-center justify-between text-xs shrink-0">
           <div className="flex items-center gap-2">
-            <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
-              step === 'select' ? 'bg-[#dfb86c] text-[#140e08]' : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
+            <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${
+              step === 'select' ? 'bg-pine text-sheet' : 'bg-emerald-500/20 text-emerald-800 border border-emerald-500/40'
             }`}>
               1
             </span>
-            <span className={`font-serif font-semibold ${step === 'select' ? 'text-[#dfb86c]' : 'text-[#a89c8d]'}`}>
+            <span className={`font-serif font-semibold ${step === 'select' ? 'text-pine' : 'text-secondary'}`}>
               Select Coin Issue
             </span>
-            <ChevronRight className="w-3.5 h-3.5 text-[#5a4420]" />
-            <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
-              step === 'details' ? 'bg-[#dfb86c] text-[#140e08]' : 'bg-[#251a13] text-[#a89c8d]'
+            <ChevronRight className="w-3.5 h-3.5 text-secondary" />
+            <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${
+              step === 'details' ? 'bg-pine text-sheet' : 'bg-linen text-secondary'
             }`}>
               2
             </span>
-            <span className={`font-serif font-semibold ${step === 'details' ? 'text-[#dfb86c]' : 'text-[#a89c8d]'}`}>
+            <span className={`font-serif font-semibold ${step === 'details' ? 'text-pine' : 'text-secondary'}`}>
               Condition, Grade & Photos
             </span>
           </div>
@@ -296,7 +274,7 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
           {step === 'details' && (
             <button
               onClick={() => setStep('select')}
-              className="text-[#dfb86c] hover:text-[#fae19c] text-xs font-serif font-semibold flex items-center gap-1 cursor-pointer"
+              className="text-pine hover:text-fir text-xs font-serif font-semibold flex items-center gap-1 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> Back to Search
             </button>
@@ -304,17 +282,17 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
         </div>
 
         {/* Modal Body */}
-        <div className="p-5 sm:p-6 overflow-y-auto flex-1 space-y-4">
+        <div key={step} className="p-5 sm:p-6 overflow-y-auto flex-1 space-y-4">
           {feedback && (
-            <div className="p-4 bg-emerald-950/60 border border-emerald-700/60 rounded-2xl text-xs text-emerald-200 flex items-center gap-2 animate-fadeIn font-serif">
-              <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+            <div className="p-4 bg-emerald-100/60 border border-emerald-400/60 rounded-2xl text-xs text-emerald-800 flex items-center gap-2 animate-fadeIn font-serif">
+              <Check className="w-4 h-4 text-emerald-800 shrink-0" />
               <span>{feedback}</span>
             </div>
           )}
 
           {error && (
-            <div className="p-4 bg-rose-950/60 border border-rose-800 rounded-2xl text-xs text-rose-200 flex items-center gap-2 font-serif">
-              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+            <div className="p-4 bg-rose-100/60 border border-rose-400 rounded-2xl text-xs text-rose-800 flex items-center gap-2 font-serif">
+              <AlertCircle className="w-4 h-4 text-rose-800 shrink-0" />
               <span>{error}</span>
             </div>
           )}
@@ -323,14 +301,14 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
           {step === 'select' && (
             <div className="space-y-4">
               {/* Toggle Search vs Browse */}
-              <div className="flex items-center gap-2 p-1 bg-[#140e0a] rounded-2xl border border-[#5a4420]/40 w-fit">
+              <div className="flex items-center gap-2 p-1 bg-sheet rounded-2xl border border-rule/40 w-fit">
                 <button
                   type="button"
                   onClick={() => setMode('search')}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-serif font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                     mode === 'search'
-                      ? 'bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] text-[#140e08] shadow'
-                      : 'text-[#a89c8d] hover:text-[#f7eedd]'
+                      ? 'bg-pine text-sheet shadow'
+                      : 'text-secondary hover:text-ink'
                   }`}
                 >
                   <Search className="w-3.5 h-3.5" />
@@ -341,8 +319,8 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
                   onClick={() => setMode('browse')}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-serif font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                     mode === 'browse'
-                      ? 'bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] text-[#140e08] shadow'
-                      : 'text-[#a89c8d] hover:text-[#f7eedd]'
+                      ? 'bg-pine text-sheet shadow'
+                      : 'text-secondary hover:text-ink'
                   }`}
                 >
                   <Layers className="w-3.5 h-3.5" />
@@ -354,24 +332,24 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
               {mode === 'search' && (
                 <div className="space-y-3">
                   <div className="relative">
-                    <Search className="w-4 h-4 text-[#a89c8d] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Search className="w-4 h-4 text-secondary absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       value={searchQuery}
                       onChange={e => setSearchQuery(e.target.value)}
                       placeholder="Type year or coin name (e.g., 1909-S VDB, 1921 Morgan, Buffalo, Walking Liberty)..."
-                      className="w-full pl-10 pr-4 py-3 bg-[#140e0a] border border-[#5a4420]/60 rounded-2xl text-xs sm:text-sm text-[#f7eedd] placeholder-[#a89c8d]/60 focus:outline-none focus:border-[#dfb86c] shadow-inner"
+                      className="w-full pl-10 pr-4 py-3 bg-sheet border border-rule/60 rounded-2xl text-xs sm:text-sm text-ink placeholder-secondary/60 focus:outline-none focus:border-pine shadow-inner"
                       autoFocus
                     />
                     {isSearching && (
-                      <Loader2 className="w-4 h-4 text-[#dfb86c] animate-spin absolute right-3.5 top-1/2 -translate-y-1/2" />
+                      <Loader2 className="w-4 h-4 text-pine animate-spin absolute right-3.5 top-1/2 -translate-y-1/2" />
                     )}
                   </div>
 
                   {/* Results List */}
                   <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
                     {searchResults.length === 0 ? (
-                      <div className="py-12 text-center text-xs text-[#a89c8d] bg-[#140e0a]/50 rounded-2xl border border-[#5a4420]/40 font-serif">
+                      <div className="py-12 text-center text-xs text-secondary bg-sheet/50 rounded-2xl border border-rule/40 font-serif">
                         {isSearching ? 'Searching coin registry...' : 'No matching coin issues found. Try typing a year like "1921" or "1909".'}
                       </div>
                     ) : (
@@ -379,30 +357,30 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
                         <button
                           key={item.id}
                           onClick={() => handleSelectIssue(item)}
-                          className="w-full text-left p-3 rounded-2xl bg-[#140e0a] hover:bg-[#251a13] border border-[#5a4420]/40 hover:border-[#dfb86c]/70 transition-all flex items-center justify-between group cursor-pointer shadow-sm"
+                          className="w-full text-left p-3 rounded-2xl bg-sheet hover:bg-wash border border-rule/40 hover:border-pine/70 transition-all flex items-center justify-between group cursor-pointer shadow-sm"
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-10 h-10 rounded-xl bg-[#241a13] border border-[#7a5c28]/60 flex items-center justify-center text-xs font-black text-[#dfb86c] shrink-0 group-hover:scale-105 group-hover:border-[#dfb86c] transition-all">
+                            <div className="w-10 h-10 rounded-xl bg-linen border border-rule/60 flex items-center justify-center text-xs font-bold text-pine shrink-0 group-hover:scale-105 group-hover:border-pine transition-all">
                               {item.icon_label || '$'}
                             </div>
                             <div className="min-w-0">
                               <div className="flex items-center gap-2">
-                                <span className="text-sm font-serif font-bold text-[#f7eedd] group-hover:text-[#fae19c] truncate">
+                                <span className="text-sm font-serif font-bold text-ink group-hover:text-fir truncate">
                                   {item.issue_name || `${item.year}${item.mint ? `-${item.mint}` : ''}`}
                                 </span>
                                 {item.proof === 1 && (
-                                  <span className="px-1.5 py-0.2 rounded text-[9px] font-serif font-bold bg-[#dfb86c]/20 text-[#fae19c] border border-[#dfb86c]/30">
+                                  <span className="px-1.5 py-0.2 rounded text-[9px] font-serif font-bold bg-pine/10 text-fir border border-pine/30">
                                     Proof
                                   </span>
                                 )}
                               </div>
-                              <div className="text-[11px] text-[#a89c8d] truncate mt-0.5">
+                              <div className="text-[11px] text-secondary truncate mt-0.5">
                                 {item.series_name} &bull; {item.denomination_name}
                                 {item.mintage ? ` &bull; Mintage: ${Number(item.mintage).toLocaleString()}` : ''}
                               </div>
                             </div>
                           </div>
-                          <div className="flex items-center gap-1 text-xs font-serif font-bold text-[#dfb86c] opacity-80 group-hover:opacity-100 shrink-0 pl-2">
+                          <div className="flex items-center gap-1 text-xs font-serif font-bold text-pine opacity-80 group-hover:opacity-100 shrink-0 pl-2">
                             <span>Select</span>
                             <ChevronRight className="w-4 h-4" />
                           </div>
@@ -418,7 +396,7 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
                 <div className="space-y-4">
                   {/* Denominations horizontal selector */}
                   <div>
-                    <span className="text-[10px] font-serif font-bold text-[#a89c8d] uppercase tracking-wider block mb-1.5">
+                    <span className="text-[10px] font-serif font-bold text-secondary uppercase tracking-wider block mb-1.5">
                       1. Denomination
                     </span>
                     <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto">
@@ -428,8 +406,8 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
                           onClick={() => setSelectedDenom(d)}
                           className={`px-3 py-1.5 rounded-xl text-xs font-serif font-bold border transition-all cursor-pointer ${
                             selectedDenom?.id === d.id
-                              ? 'bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] text-[#140e08] border-[#fae19c] shadow'
-                              : 'bg-[#140e0a] border-[#5a4420]/40 text-[#a89c8d] hover:text-[#f7eedd]'
+                              ? 'bg-pine text-sheet border-fir shadow'
+                              : 'bg-sheet border-rule/40 text-secondary hover:text-ink'
                           }`}
                         >
                           {d.name}
@@ -441,7 +419,7 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
                   {/* Series selector */}
                   {selectedDenom && (
                     <div>
-                      <span className="text-[10px] font-serif font-bold text-[#a89c8d] uppercase tracking-wider block mb-1.5">
+                      <span className="text-[10px] font-serif font-bold text-secondary uppercase tracking-wider block mb-1.5">
                         2. Series ({seriesList.length})
                       </span>
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-36 overflow-y-auto pr-1">
@@ -451,12 +429,12 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
                             onClick={() => setSelectedSeries(s)}
                             className={`p-2.5 rounded-xl text-left border transition-all cursor-pointer ${
                               selectedSeries?.id === s.id
-                                ? 'bg-[#dfb86c]/20 border-[#dfb86c] text-[#fae19c] shadow'
-                                : 'bg-[#140e0a] border-[#5a4420]/40 text-[#a89c8d] hover:text-[#f7eedd]'
+                                ? 'bg-pine/10 border-pine text-fir shadow'
+                                : 'bg-sheet border-rule/40 text-secondary hover:text-ink'
                             }`}
                           >
-                            <div className="text-xs font-serif font-bold truncate text-[#f7eedd]">{s.name}</div>
-                            <div className="text-[10px] text-[#dfb86c]/90">{s.start_year}–{s.end_year > 2024 ? 'Present' : s.end_year}</div>
+                            <div className="text-xs font-serif font-bold truncate text-ink">{s.name}</div>
+                            <div className="text-[10px] text-pine/90">{s.start_year}–{s.end_year > 2024 ? 'Present' : s.end_year}</div>
                           </button>
                         ))}
                       </div>
@@ -466,12 +444,12 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
                   {/* Issues List */}
                   {selectedSeries && (
                     <div>
-                      <span className="text-[10px] font-serif font-bold text-[#a89c8d] uppercase tracking-wider block mb-1.5">
+                      <span className="text-[10px] font-serif font-bold text-secondary uppercase tracking-wider block mb-1.5">
                         3. Issue / Date ({issuesList.length} issues)
                       </span>
                       {isLoadingBrowse ? (
-                        <div className="py-8 text-center text-xs text-[#a89c8d] flex items-center justify-center gap-2">
-                          <Loader2 className="w-4 h-4 animate-spin text-[#dfb86c]" />
+                        <div className="py-8 text-center text-xs text-secondary flex items-center justify-center gap-2">
+                          <Loader2 className="w-4 h-4 animate-spin text-pine" />
                           Loading issues...
                         </div>
                       ) : (
@@ -485,12 +463,12 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
                                 denomination_name: selectedDenom?.name,
                                 denomination_id: selectedDenom?.id
                               })}
-                              className="p-2 rounded-xl bg-[#140e0a] border border-[#5a4420]/40 hover:border-[#dfb86c] text-left hover:bg-[#251a13] transition-all group cursor-pointer shadow-sm"
+                              className="p-2 rounded-xl bg-sheet border border-rule/40 hover:border-pine text-left hover:bg-wash transition-all group cursor-pointer shadow-sm"
                             >
-                              <div className="text-xs font-serif font-bold text-[#f7eedd] group-hover:text-[#fae19c]">
+                              <div className="text-xs font-serif font-bold text-ink group-hover:text-fir">
                                 {iss.issue_name || `${iss.year}${iss.mint ? `-${iss.mint}` : ''}`}
                               </div>
-                              <div className="text-[10px] text-[#a89c8d]">
+                              <div className="text-[10px] text-secondary">
                                 {iss.mintage ? `${(iss.mintage / 1000000).toFixed(1)}M` : 'Standard'}
                               </div>
                             </button>
@@ -508,16 +486,16 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
           {step === 'details' && selectedIssue && (
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Selected Coin Header Card */}
-              <div className="p-3.5 rounded-2xl bg-[#140e0a] border border-[#7a5c28]/50 flex items-center justify-between shadow-sm">
+              <div className="p-3.5 rounded-2xl bg-sheet border border-rule/50 flex items-center justify-between shadow-sm">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#dfb86c]/20 text-[#dfb86c] border border-[#dfb86c]/40 flex items-center justify-center font-black text-sm">
+                  <div className="w-10 h-10 rounded-xl bg-pine/10 text-pine border border-pine/40 flex items-center justify-center font-bold text-sm">
                     {selectedIssue.icon_label || '🪙'}
                   </div>
                   <div>
-                    <h4 className="text-sm font-serif font-bold text-[#f7eedd]">
+                    <h4 className="text-sm font-serif font-bold text-ink">
                       {selectedIssue.issue_name || `${selectedIssue.year}${selectedIssue.mint ? `-${selectedIssue.mint}` : ''}`}
                     </h4>
-                    <p className="text-xs text-[#a89c8d]">
+                    <p className="text-xs text-secondary">
                       {selectedIssue.series_name} &bull; {selectedIssue.denomination_name}
                     </p>
                   </div>
@@ -525,15 +503,26 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setStep('select')}
-                  className="px-2.5 py-1 rounded-lg bg-[#241a13] hover:bg-[#322319] border border-[#5a4420]/50 text-[#dfd4bf] text-[11px] font-serif font-semibold transition-colors cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-linen hover:bg-wash border border-rule/50 text-ink text-[11px] font-serif font-semibold transition-colors cursor-pointer"
                 >
                   Change Coin
                 </button>
               </div>
 
+              <label className="block text-sm font-semibold text-pine">
+                Album entry
+                <select className="mt-1.5 w-full rounded-xl border border-rule bg-sheet px-3 py-2.5 text-ink"
+                  value={entry.entry_kind} onChange={e => setEntry({ entry_kind: e.target.value as EntryKind })}>
+                  <option value="date">Date album</option>
+                  <option value="variety">Variety</option>
+                  <option value="error">Error</option>
+                </select>
+              </label>
+              <AttributionFields value={entry} onChange={setEntry} />
+
               {/* Condition Mode Selector: Graded vs Raw */}
               <div>
-                <label className="block text-xs font-serif font-semibold text-[#f7eedd] mb-1.5">
+                <label className="block text-xs font-serif font-semibold text-ink mb-1.5">
                   Certification Status
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -542,11 +531,11 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
                     onClick={() => setConditionType('graded')}
                     className={`p-3 rounded-xl border text-xs font-serif font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                       conditionType === 'graded'
-                        ? 'bg-[#dfb86c]/20 border-[#dfb86c] text-[#fae19c] shadow'
-                        : 'bg-[#140e0a] border-[#5a4420]/40 text-[#a89c8d] hover:text-[#f7eedd]'
+                        ? 'bg-pine/10 border-pine text-fir shadow'
+                        : 'bg-sheet border-rule/40 text-secondary hover:text-ink'
                     }`}
                   >
-                    <Award className="w-4 h-4 text-[#dfb86c]" />
+                    <Award className="w-4 h-4 text-pine" />
                     Certified Graded (Slabbed)
                   </button>
                   <button
@@ -554,11 +543,11 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
                     onClick={() => setConditionType('raw')}
                     className={`p-3 rounded-xl border text-xs font-serif font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                       conditionType === 'raw'
-                        ? 'bg-[#dfb86c]/20 border-[#dfb86c] text-[#fae19c] shadow'
-                        : 'bg-[#140e0a] border-[#5a4420]/40 text-[#a89c8d] hover:text-[#f7eedd]'
+                        ? 'bg-pine/10 border-pine text-fir shadow'
+                        : 'bg-sheet border-rule/40 text-secondary hover:text-ink'
                     }`}
                   >
-                    <Coins className="w-4 h-4 text-[#dfb86c]" />
+                    <Coins className="w-4 h-4 text-pine" />
                     Raw / Uncertified Coin
                   </button>
                 </div>
@@ -566,15 +555,15 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
 
               {/* Graded Details */}
               {conditionType === 'graded' && (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 bg-[#140e0a] rounded-2xl border border-[#5a4420]/40">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 bg-sheet rounded-2xl border border-rule/40">
                   <div>
-                    <label className="block text-xs font-serif font-semibold text-[#a89c8d] mb-1">
+                    <label className="block text-xs font-serif font-semibold text-secondary mb-1">
                       TPG Service
                     </label>
                     <select
                       value={tpg}
                       onChange={e => setTpg(e.target.value)}
-                      className="w-full px-3 py-2 bg-[#1d1510] border border-[#5a4420]/60 rounded-xl text-xs text-[#f7eedd] focus:outline-none focus:border-[#dfb86c]"
+                      className="w-full px-3 py-2 bg-paper border border-rule/60 rounded-xl text-xs text-ink focus:outline-none focus:border-pine"
                     >
                       <option value="PCGS">PCGS</option>
                       <option value="NGC">NGC</option>
@@ -586,13 +575,13 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-serif font-semibold text-[#a89c8d] mb-1">
+                    <label className="block text-xs font-serif font-semibold text-secondary mb-1">
                       Certified Grade
                     </label>
                     <select
                       value={grade}
                       onChange={e => setGrade(e.target.value)}
-                      className="w-full px-3 py-2 bg-[#1d1510] border border-[#5a4420]/60 rounded-xl text-xs text-[#f7eedd] focus:outline-none focus:border-[#dfb86c]"
+                      className="w-full px-3 py-2 bg-paper border border-rule/60 rounded-xl text-xs text-ink focus:outline-none focus:border-pine"
                     >
                       {COMMON_GRADES.map(g => (
                         <option key={g} value={g}>{g}</option>
@@ -601,7 +590,7 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-serif font-semibold text-[#a89c8d] mb-1">
+                    <label className="block text-xs font-serif font-semibold text-secondary mb-1">
                       Certification #
                     </label>
                     <input
@@ -609,7 +598,7 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
                       value={certNumber}
                       onChange={e => setCertNumber(e.target.value)}
                       placeholder="e.g. 48291048"
-                      className="w-full px-3 py-2 bg-[#1d1510] border border-[#5a4420]/60 rounded-xl text-xs text-[#f7eedd] focus:outline-none focus:border-[#dfb86c]"
+                      className="w-full px-3 py-2 bg-paper border border-rule/60 rounded-xl text-xs text-ink focus:outline-none focus:border-pine"
                     />
                   </div>
                 </div>
@@ -617,14 +606,14 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
 
               {/* Raw Coin Estimated Grade */}
               {conditionType === 'raw' && (
-                <div className="p-3 bg-[#140e0a] rounded-2xl border border-[#5a4420]/40">
-                  <label className="block text-xs font-serif font-semibold text-[#a89c8d] mb-1">
+                <div className="p-3 bg-sheet rounded-2xl border border-rule/40">
+                  <label className="block text-xs font-serif font-semibold text-secondary mb-1">
                     Estimated / Binder Grade
                   </label>
                   <select
                     value={grade}
                     onChange={e => setGrade(e.target.value)}
-                    className="w-full sm:w-1/2 px-3 py-2 bg-[#1d1510] border border-[#5a4420]/60 rounded-xl text-xs text-[#f7eedd] focus:outline-none focus:border-[#dfb86c]"
+                    className="w-full sm:w-1/2 px-3 py-2 bg-paper border border-rule/60 rounded-xl text-xs text-ink focus:outline-none focus:border-pine"
                   >
                     <option value="Raw Uncirculated">Raw Uncirculated (BU)</option>
                     <option value="Raw About Uncirculated">Raw AU (About Uncirculated)</option>
@@ -638,28 +627,10 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
                 </div>
               )}
 
-              {/* Varieties */}
-              {varieties.length > 1 && (
-                <div>
-                  <label className="block text-xs font-serif font-semibold text-[#a89c8d] mb-1">
-                    Variety
-                  </label>
-                  <select
-                    value={varietyName}
-                    onChange={e => setVarietyName(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#140e0a] border border-[#5a4420]/60 rounded-xl text-xs text-[#f7eedd] focus:outline-none focus:border-[#dfb86c]"
-                  >
-                    {varieties.map(v => (
-                      <option key={v.id} value={v.name}>{v.name}</option>
-                    ))}
-                  </select>
-                </div>
-              )}
-
               {/* Photos Section */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="block text-xs font-serif font-semibold text-[#f7eedd]">
+                  <label className="block text-xs font-serif font-semibold text-ink">
                     Coin Photos ({photos.length})
                   </label>
                   <div className="flex items-center gap-2">
@@ -674,9 +645,9 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
                     <button
                       type="button"
                       onClick={() => cameraInputRef.current?.click()}
-                      className="px-2.5 py-1 bg-[#241a13] hover:bg-[#322319] text-[#dfb86c] border border-[#7a5c28]/70 hover:border-[#dfb86c] rounded-xl text-xs font-serif font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="px-2.5 py-1 bg-linen hover:bg-wash text-pine border border-rule/70 hover:border-pine rounded-xl text-xs font-serif font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
-                      <Camera className="w-3.5 h-3.5 text-[#dfb86c]" />
+                      <Camera className="w-3.5 h-3.5 text-pine" />
                       Take Photo
                     </button>
 
@@ -691,18 +662,18 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="px-2.5 py-1 bg-[#241a13] hover:bg-[#322319] text-[#f7eedd] border border-[#7a5c28]/70 hover:border-[#dfb86c] rounded-xl text-xs font-serif font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="px-2.5 py-1 bg-linen hover:bg-wash text-ink border border-rule/70 hover:border-pine rounded-xl text-xs font-serif font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
-                      <Upload className="w-3.5 h-3.5 text-[#dfb86c]" />
+                      <Upload className="w-3.5 h-3.5 text-pine" />
                       Choose from Gallery
                     </button>
                   </div>
                 </div>
 
                 {/* Thumbnails */}
-                <div className="flex items-center gap-2 flex-wrap min-h-[50px] p-2 bg-[#140e0a] border border-[#5a4420]/40 rounded-xl">
+                <div className="flex items-center gap-2 flex-wrap min-h-[50px] p-2 bg-sheet border border-rule/40 rounded-xl">
                   {photos.length === 0 ? (
-                    <span className="text-[11px] text-[#a89c8d] italic px-1 font-serif">
+                    <span className="text-[11px] text-secondary italic px-1 font-serif">
                       No photos uploaded yet. You can add photos later from the album view.
                     </span>
                   ) : (
@@ -713,11 +684,11 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
                           alt={`Photo ${idx + 1}`}
                           referrerPolicy="no-referrer"
                           className={`w-12 h-12 object-cover rounded-xl border-2 transition-all ${
-                            mainPhoto === p ? 'border-[#dfb86c] ring-2 ring-[#dfb86c]/40' : 'border-[#5a4420]/60'
+                            mainPhoto === p ? 'border-pine ring-2 ring-pine/40' : 'border-rule/60'
                           }`}
                         />
                         {mainPhoto === p && (
-                          <div className="absolute top-0.5 left-0.5 bg-[#dfb86c] text-[#140e08] text-[8px] font-bold px-1 rounded">
+                          <div className="absolute top-0.5 left-0.5 bg-pine text-sheet text-[8px] font-bold px-1 rounded">
                             Main
                           </div>
                         )}
@@ -741,7 +712,7 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
 
               {/* Collector Notes */}
               <div>
-                <label className="block text-xs font-serif font-semibold text-[#a89c8d] mb-1">
+                <label className="block text-xs font-serif font-semibold text-secondary mb-1">
                   Personal Notes / Acquisition (Optional)
                 </label>
                 <textarea
@@ -750,23 +721,23 @@ export const QuickAddCoinModal: React.FC<QuickAddCoinModalProps> = ({
                   rows={2}
                   maxLength={500}
                   placeholder="e.g. Purchased at Baltimore Whitman Expo, lustrous cartwheel surfaces, CAC stickered..."
-                  className="w-full px-3 py-2 bg-[#140e0a] border border-[#5a4420]/60 rounded-xl text-xs text-[#f7eedd] placeholder-[#a89c8d]/60 focus:outline-none focus:border-[#dfb86c] resize-none"
+                  className="w-full px-3 py-2 bg-sheet border border-rule/60 rounded-xl text-xs text-ink placeholder-secondary/60 focus:outline-none focus:border-pine resize-none"
                 />
               </div>
 
               {/* Footer Actions */}
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#5a4420]/40">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-rule/40">
                 <button
                   type="button"
                   onClick={() => setStep('select')}
-                  className="px-4 py-2 text-xs font-serif font-semibold text-[#a89c8d] hover:text-[#f7eedd] cursor-pointer"
+                  className="px-4 py-2 text-xs font-serif font-semibold text-secondary hover:text-ink cursor-pointer"
                 >
                   Back
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="px-5 py-2.5 bg-gradient-to-r from-[#dfb86c] to-[#b88c3a] hover:from-[#fae19c] hover:to-[#dfb86c] text-[#140e08] font-serif font-bold text-xs rounded-xl shadow-lg shadow-[#dfb86c]/20 disabled:opacity-50 flex items-center gap-1.5 transition-all cursor-pointer"
+                  className="px-5 py-2.5 bg-pine hover:bg-fir text-sheet font-bold text-xs rounded-xl shadow-lg shadow-pine/20 disabled:opacity-50 flex items-center gap-1.5 transition-all cursor-pointer"
                 >
                   {isSaving ? (
                     <>
